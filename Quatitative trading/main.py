@@ -88,9 +88,8 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
             return False
         self.data = data.sort_index()
         return True
-    def \
-            update(self,start_date ):  ##handle the case where the data is stale
-        if not self.loadfromdatabase():
+    def update(self,start_date ):  ##handle the case where the data is stale
+        if self.data is None and not self.loadfromdatabase():
             return False
         latest_date = self.data.index.max()
         earliest_date= self.data.index.min()
@@ -181,20 +180,6 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
             self.data.loc[result.index,column] = result[column]
         return result
 
-##=========================================class portfolio==============================
-class Portfolio:
-    def __init__(self):
-        self.stocks = None
-        self.positions = None
-        self.transactions = None
-    def addstock(self,sts: list[Stock]):
-        self.stocks = sts
-##==========================================class strategy==================================
-class Strategy:
-    def __init__(self,name):
-        self.name = name
-
-
 ##==========================================================================================
 ## Operation
 ## take paremeters and do stimulation
@@ -244,6 +229,9 @@ class Operation:
             "buy": pd.Series(dtype="bool"),
             "totalprice": pd.Series(dtype="float64"),
         })
+        self.all_dates = None
+        self.closing_prices = None
+        self.operation_rows = []
         ##dataframe storing comprehensive transaction details
     def addcash(self,money: int):
         self.money += money
@@ -265,25 +253,24 @@ class Operation:
                     *[f"MA{window}" for window in self.ma_calculation],
                     *[f"VMA{window}" for window in self.vma_calculation],
                 ]
-                if not set(indicator_columns).issubset(stock.data.columns):
-                    stock.calculateallIndex(macd=self.macd_calculation, ma=self.ma_calculation,
-                                            vma=self.vma_calculation)
-                    stock.committodatabase()
-                else:
-                    missing_rows = stock.data[indicator_columns].isna().any(axis=1)
-                    if missing_rows.any():
-                        first_missing_date = stock.data.index[missing_rows][0]
-                        stock.calculateallIndex(
-                            macd=self.macd_calculation,
-                            ma=self.ma_calculation,
-                            vma=self.vma_calculation,
-                            start_timestamp=first_missing_date,
-                            )
-                    stock.committodatabase()
+                indicator_data = stock.data[indicator_columns]
+                missing = indicator_data.isna().any(axis=1).to_numpy()
+                cursor = len(missing) -1
+                while cursor >= 0 and missing[cursor]:
+                    cursor -= 1
+                tail_start = cursor+1
+                if tail_start < len(missing):
+                    first_missing_date = stock.data.index[tail_start]
+                    stock.calculateallIndex(
+                        macd=self.macd_calculation,
+                        ma=self.ma_calculation,
+                        vma=self.vma_calculation,
+                        start_timestamp=first_missing_date,
+                    )
+
             else:
                 stock.download(timespan=self.timespan)
                 stock.calculateallIndex(macd = self.macd_calculation,ma = self.ma_calculation,vma = self.vma_calculation)
-                stock.committodatabase()
             self.transactions.loc[stock.name] = [0.0,0,pd.Timestamp.today().normalize(),0.0,0.0]
         for index in self.indexs:
             index_stock = Stock(index)
@@ -317,6 +304,22 @@ class Operation:
             columns = ["stop","target"],
             dtype = "float64",
         )
+        self.all_dates = sorted(
+            {
+                date
+                for stock in self.port
+                for date in stock.data.index
+                if date >= self.start_date
+            }
+        )
+        self.all_dates = pd.DatetimeIndex(self.all_dates,name = "date")
+        self.closing_prices = self.prepare_closing_price(all_dates = self.all_dates)
+        self._precompute_signals()
+        self.reset_run(
+            strategy = self.strategy,
+            stop = self.stop,
+            target = self.target,
+        )
             ## initialize transactions dataframe, add more attributes later
     def buy(self, chosenstock: Stock,date: int, price: float, volume: int, show = False) -> bool:
         old_volume = self.transactions.loc[chosenstock.name,"volume"]
@@ -328,7 +331,8 @@ class Operation:
         if volume == 0:
             return False
         if self.money < price * volume:
-            print("run out of money")
+            if show:
+                print("run out of money")
             return False
         self.money -= price*volume
         self.totalprofit -= price*volume
@@ -354,7 +358,8 @@ class Operation:
             return False
         sn = chosenstock.name
         if volume > self.transactions.loc[sn,"volume"]:
-            print("volume exceeds")
+            if show:
+                print("volume exceeds")
             return False
         self.money += price*volume
         self.totalprofit += price * volume
@@ -380,8 +385,169 @@ class Operation:
         closing_prices = closing_prices.sort_index()
         closing_prices = closing_prices.reindex(all_dates).ffill()
         return closing_prices ##return a pd containing closing_prices only
+
+    def reset_run(self, strategy, stop, target):
+        self.strategy = list(dict.fromkeys(strategy))
+        self.stop = float(stop)
+        self.target = float(target)
+
+        self.money = self.initial_money
+        self.totalprofit = 0
+        self.operation_rows = []
+
+        stock_names = [stock.name for stock in self.port]
+
+        self.transactions = pd.DataFrame({
+            "averageprice": [0.0] * len(stock_names),
+            "volume": [0] * len(stock_names),
+            "date": [
+                pd.Timestamp.today().normalize()
+                for _ in stock_names
+            ],
+            "unrealizedprofit": [0.0] * len(stock_names),
+            "realizedprofit": [0.0] * len(stock_names),
+        }, index=stock_names)
+
+        self.operations = pd.DataFrame({
+            "name": pd.Series(dtype="object"),
+            "date": pd.Series(dtype="datetime64[ns]"),
+            "price": pd.Series(dtype="float64"),
+            "volume": pd.Series(dtype="int64"),
+            "buy": pd.Series(dtype="bool"),
+            "totalprice": pd.Series(dtype="float64"),
+        })
+
+        self.weight = pd.DataFrame(
+            0.0,
+            index=self.all_dates,
+            columns=stock_names,
+            dtype="float64",
+        )
+
+        self.price_flunctuating_scope = pd.DataFrame(
+            {
+                "stop": [self.stop] * len(stock_names),
+                "target": [self.target] * len(stock_names),
+            },
+            index=stock_names,
+        )
+
+        self.equity_curve = pd.DataFrame(
+            index=self.all_dates,
+            columns=[
+                "cash",
+                "position_value",
+                "portfolio_value",
+                "profit",
+            ],
+            dtype="float64",
+        )
     ##====================================== weight > 0: weight*self.money represents how much money would be used to purchase,
     # weight < 0: what's the proportion of current holding volume needed to be sold
+    def _precompute_signals(self):
+        for stock in self.port:
+            data = stock.data.sort_index()
+            previous = data.shift(1)
+            before_previous = data.shift(2)
+
+            data["signal_macd"] = (
+                    previous["goldencross"].fillna(False).astype(bool)
+                    & (-self.macd[0] < previous["DIF"])
+                    & (previous["DIF"] < self.macd[0])
+                    & (before_previous["DEA"] < self.macd[1])
+                    & (before_previous["DIF"] < self.macd[1])
+                    & (
+                            previous[f"VMA{self.vma_calculation[0]}"]
+                            > previous[f"VMA{self.vma_calculation[1]}"]
+                    )
+                    & (
+                            before_previous[f"VMA{self.vma_calculation[0]}"]
+                            <= before_previous[f"VMA{self.vma_calculation[1]}"]
+                    )
+                    & (data["Open"] >= previous["Close"] * 0.99)
+            )
+
+            data["signal_devour"] = (
+                    (previous["Open"] <= before_previous["Low"])
+                    & (previous["Close"] >= before_previous["High"])
+            )
+
+            data["signal_ma"] = (
+                    (
+                            previous[f"MA{self.ma_calculation[0]}"]
+                            >= previous[f"MA{self.ma_calculation[1]}"]
+                    )
+                    & (
+                            before_previous[f"MA{self.ma_calculation[0]}"]
+                            <= before_previous[f"MA{self.ma_calculation[1]}"]
+                    )
+            )
+
+            data["signal_sell_devour"] = (
+                    (previous["Open"] >= before_previous["High"])
+                    & (previous["Close"] <= before_previous["Low"])
+            )
+
+            data["signal_sell_macd"] = (
+                    previous["deadcross"].fillna(False).astype(bool)
+                    & (
+                            (previous["DEA"] < -self.macd[1])
+                            | (previous["DEA"] > self.macd[1])
+                    )
+            )
+
+            data["signal_sell_ma"] = (
+                    (
+                            previous[f"MA{self.ma_calculation[0]}"]
+                            <= previous[f"MA{self.ma_calculation[1]}"]
+                    )
+                    & (
+                            before_previous[f"MA{self.ma_calculation[0]}"]
+                            >= before_previous[f"MA{self.ma_calculation[1]}"]
+                    )
+            )
+
+            related_changes = []
+
+            for index_stock in self.indexsdata:
+                if index_stock.name in stock.related_index:
+                    related_changes.append(
+                        index_stock.data["Weekly_pct_change"]
+                        .reindex(data.index)
+                    )
+
+            if related_changes:
+                average_index_change = pd.concat(
+                    related_changes,
+                    axis=1,
+                ).mean(axis=1)
+
+                data["signal_buylow"] = (
+                        average_index_change.notna()
+                        & (data["Weekly_pct_change"] < 0)
+                        & (
+                                data["Weekly_pct_change"]
+                                < self.buy_low_gauge * average_index_change
+                        )
+                )
+            else:
+                data["signal_buylow"] = False
+
+            signal_columns = [
+                column
+                for column in data.columns
+                if column.startswith("signal_")
+            ]
+
+            for column in signal_columns:
+                data[column] = (
+                    data[column]
+                    .fillna(False)
+                    .astype(bool)
+                )
+
+            data["previous_close"] = data["Close"].shift(1)
+            stock.data = data
     def calculateweight(self,date): ##calculate the buying weight / selling weight for each stocks in every date possible
         macdindex = self.macd
         usage = self.strategy
@@ -681,19 +847,37 @@ def backtest(stop:float,target:float,strategy,showresult = False)->pd.DataFrame:
 
 
 if __name__ == "__main__":
-    resultlist = []
-    strategy = ["ma",'macd','devour','buylow']
-    stop = 0.85
-    while stop <= 0.95:
-        stop+=0.01
-        target = 1.15
-        while target <= 2:
-            target+=0.03
-            for size in range(1,len(strategy)+1):
-                for selected_factors in combinations(strategy,size):
-                    resultlist.append((selected_factors,stop,target,backtest(stop = stop, target = target, strategy = selected_factors, showresult = False)))
-    resultlist = sorted(resultlist, key = lambda x: x[3].iloc[len(x[3].index)-1]["profit"], reverse = True)
-    print(resultlist[0])
+    strategy = ["ma", "macd", "devour", "buylow"]
+    stop_values = [
+        round(0.86 + 0.01 * i, 2)
+        for i in range(10)
+    ]
+    target_values = [
+        round(1.18 + 0.03 * i, 2)
+        for i in range(28)
+    ]
+    results = []
+    operation = create_backtest_operation()
+    for stop in stop_values:
+        for target in target_values:
+            for size in range(1, len(strategy) + 1):
+                for selected_factors in combinations(strategy, size):
+                    operation.reset_run(
+                        strategy=selected_factors,
+                        stop=stop,
+                        target=target,
+                    )
+                    equity_curve = operation.run(show=False)
+                    final_profit = float(equity_curve["profit"].iat[-1])
+                    results.append((
+                        selected_factors,
+                        stop,
+                        target,
+                        final_profit,
+                    ))
+    results.sort(key=lambda item: item[3], reverse=True)
+    print(results[0])
+
 
 
 

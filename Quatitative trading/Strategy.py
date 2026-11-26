@@ -9,7 +9,7 @@ class Strategy:
         self.stocks = stocks
         self.portfolio = portfolio
     def execute(self):
-        for st in self.stocks:
+        return
 
     def strategy(self,stockdata = None):
         return
