@@ -5,13 +5,12 @@ from curl_cffi import requests
 import Helper
 session = requests.Session(impersonate='chrome')
 class Stock: ##TODO: check index calculation process, and add more needed indexes into consideration
-    def __init__(self,index:str,name = str,data = None, databasename = 'stock.db',loaded = False):
+    def __init__(self,index:str,name : str,data = None, databasename = 'stock.db',loaded = False):
         self.data = data
         self.index = index
         self.name = name ## use as repr
         self.conn = sqlite3.connect(databasename)
         self.related_index = []
-        self.newattributes = {}
         self.indexname = []
         self.timespan = None
         self.strategy = []
@@ -20,9 +19,6 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
     ##add related index stock name to self.related_index
     def addrelated(self,related:list[str]):
         self.related_index.extend(related)
-    ##add attributes to stock
-    def addattributes(self,attributename:str,attributevalue):
-        self.newattributes[attributename] = attributevalue
     #refresh timespan
     def anewtimespan(self,newtimespan):
         self.timespan = newtimespan
@@ -54,11 +50,12 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
             if data.empty:
                 return False
             self.data = data.sort_index()
+            self.loaded = True
             return True
         else:
             return False
     def update(self,start_date, passloading = False ):  ##handle the case where the data is stale
-        if not self.loadfromdatabase(passloading = passloading):
+        if self.data is None and not self.loadfromdatabase():
             return False
         latest_date = self.data.index.max()
         earliest_date= self.data.index.min()
@@ -119,7 +116,7 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
         else: ##todo:finish stock class
             self.data = pd.concat([self.data,indexdata],axis = 1)
             self.indexname.append(name)
-    ## use calculation_function passed in to add index data to self.data
+    ## use calculation_function passed in to add index data to self.data, the parameter is strictly 2, data and timespan
     def calculateindex(self,name, calculation_function):
         self.addindex(name = name,indexdata=calculation_function(self.data,timespan = self.timespan))
     def addstrategy(self,strategy):
@@ -166,6 +163,7 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
         result = calculation_data.iloc[start_pos - calculation_start:].copy()
         for column in result.columns:
             self.data.loc[result.index, column] = result[column]
+        self.indexname.append("macd")
         return result
     def calculateMA(self,ma = [5,20],start_timestamp = None, warmup = 200):
         self.data = self.data.sort_index()
@@ -185,6 +183,7 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
         result = calculation_data.iloc[start_pos - calculation_start:].copy()
         for column in result.columns:
             self.data.loc[result.index, column] = result[column]
+        self.indexname.append("ma")
         return result
     def calculateVMA(self,vma = [5,20],start_timestamp = None, warmup = 200):
         self.data = self.data.sort_index()
@@ -204,6 +203,7 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
         result = calculation_data.iloc[start_pos - calculation_start:].copy()
         for column in result.columns:
             self.data.loc[result.index, column] = result[column]
+        self.indexname.append("vma")
         return result
     def calculatePCTCHANGE(self,start_timestamp = None, warmup = 200):
         self.data = self.data.sort_index()
@@ -227,4 +227,5 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
         result = calculation_data.iloc[start_pos - calculation_start:].copy()
         for column in result.columns:
             self.data.loc[result.index, column] = result[column]
+        self.indexname.append("pct_change")
         return result

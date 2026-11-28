@@ -267,7 +267,6 @@ class Operation:
                         vma=self.vma_calculation,
                         start_timestamp=first_missing_date,
                     )
-
             else:
                 stock.download(timespan=self.timespan)
                 stock.calculateallIndex(macd = self.macd_calculation,ma = self.ma_calculation,vma = self.vma_calculation)
@@ -550,6 +549,18 @@ class Operation:
             stock.data = data
     def calculateweight(self,date): ##calculate the buying weight / selling weight for each stocks in every date possible
         macdindex = self.macd
+        signal_columns = {
+            "macd": "signal_macd",
+            "devour": "signal_devour",
+            "ma": "signal_ma",
+            "buylow": "signal_buylow",
+        }
+
+        sell_columns = {
+            "devour": "signal_sell_devour",
+            "macd": "signal_sell_macd",
+            "ma": "signal_sell_ma",
+        }
         usage = self.strategy
         all_dates = self.weight.index
         minimum_history = 34
@@ -558,92 +569,20 @@ class Operation:
         for st in self.port:
             if p not in st.data.index:
                 continue
-            index_related = stockrelation[st.name]
-            index_data_related = [p for p in self.indexsdata if p.name in index_related]
-            realindex = st.data.index.get_loc(p)
-            if realindex < 2:
-                continue
-            current = st.data.iloc[realindex]
-            previous = st.data.iloc[realindex - 1]
-            before_previous = st.data.iloc[realindex - 2]
-            related_changes = []
-            for index_stock in self.indexsdata:
-                if(
-                    index_stock.name in index_related
-                    and p in index_stock.data.index
-                ):
-                    change = index_stock.data.at[p,"Weekly_pct_change"]
-                    if pd.notna(change):
-                        related_changes.append(change)
-            average_index_weekly_pctchange = (
-                sum(related_changes) / len(related_changes)
-                if related_changes else 0.0
-            )
-            weekly_pctchange = st.data.at[p,"Weekly_pct_change"]
-            macd_signal = (
-                    "macd" in self.strategy
-                    and previous["goldencross"]
-                    and -self.macd[0] < previous["DIF"] < self.macd[0]
-                    and before_previous["DEA"] < self.macd[1]  ##ensure the purchase is after a sudden golden cross
-                    and before_previous["DIF"] < self.macd[1]
-                    and previous["VMA{}".format(self.vma_calculation[0])] > previous[
-                        "VMA{}".format(self.vma_calculation[1])]
-                    and before_previous["VMA{}".format(self.vma_calculation[0])] <= before_previous[
-                        "VMA{}".format(self.vma_calculation[1])]
-                    and current["Open"] >= previous["Close"] * 0.99
-            )
-            devour_signal = (
-                    "devour" in self.strategy
-                    and previous["Open"] <= before_previous["Low"]
-                    and previous["Close"] >= before_previous["High"]
-            )
-            ma_signal = (  ##golden cross for MA
-                    "ma" in self.strategy
-                    and previous["MA{}".format(self.ma_calculation[0])] >= previous[
-                        "MA{}".format(self.ma_calculation[1])]
-                    and before_previous["MA{}".format(self.ma_calculation[0])] <= before_previous[
-                        "MA{}".format(self.ma_calculation[1])]
-            )
-            buylow_signal = (
-                    "buylow" in self.strategy
-                    and bool(related_changes)
-                    and weekly_pctchange < 0
-                    and weekly_pctchange < self.buy_low_gauge * average_index_weekly_pctchange
-            )
-            weightcurrent = self.weight.loc[p, st.name]
-            if macd_signal:
-                weightcurrent += self.weightdict["macd"]
-            if devour_signal:
-                weightcurrent += self.weightdict["devour"]
-            if ma_signal:
-                weightcurrent += self.weightdict["ma"]
-            if buylow_signal:
-                weightcurrent += self.weightdict["buylow"]
-            ##===============================selling dignal============================================
-            if self.transactions.loc[st.name, "volume"] > 0 and p > self.transactions.loc[st.name, "date"]:
-                reversed_devour_signal = (
-                        "devour" in self.strategy
-                        and previous["Open"] >= before_previous["High"]
-                        and previous["Close"] <= before_previous["Low"]
-                )
-                macd_selling_signal = (
-                        "macd" in self.strategy
-                        and previous["deadcross"]
-                        and (previous["DEA"] < -self.macd[1] or previous["DEA"] > self.macd[1])
-                )
-                ma_selling_signal = (
-                        "ma" in self.strategy
-                        and previous["MA{}".format(self.ma_calculation[0])] <= previous[
-                            "MA{}".format(self.ma_calculation[1])]
-                        and before_previous["MA{}".format(self.ma_calculation[0])] >= before_previous[
-                            "MA{}".format(self.ma_calculation[1])]
-                )
-                if reversed_devour_signal:
-                    weightcurrent -= self.weightdict["devour"]
-                if macd_selling_signal:
-                    weightcurrent -= self.weightdict["macd"]
-                if ma_selling_signal:
-                    weightcurrent -= self.weightdict["ma"]
+            row = st.data.loc[p]
+            weightcurrent = 0.0
+            for factor in self.strategy:
+                column = signal_columns.get(factor)
+                if column and bool(row[column]):
+                    weightcurrent+= self.weight[factor]
+            if(
+                self.transactions.loc[st.name,"volume"] > 0
+                and p > self.transactions.loc[st.name,"date"]
+            ):
+                for factor in self.strategy:
+                    column = sell_columns.get(factor)
+                    if column and bool(row[column]):
+                        weightcurrent-= self.weight[factor]
                 interactive_list[st] = weightcurrent
             self.weight.loc[p, st.name] = weightcurrent
         ##=================================================adjusting weight interactively

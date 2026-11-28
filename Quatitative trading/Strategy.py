@@ -8,6 +8,7 @@ class Strategy:
     def __init__(self,stocks:list,portfolio:pd.DataFrame):
         self.stocks = stocks
         self.portfolio = portfolio
+        self.cash = self.portfolio.cash
     def execute(self):
         return
 
