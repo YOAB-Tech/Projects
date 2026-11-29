@@ -17,7 +17,7 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
         self.loaded = False
         self.volume = 0
     ##add related index stock name to self.related_index
-    def addrelated(self,related:list[str]):
+    def addrelated(self,related:list[Stock]):
         self.related_index.extend(related)
     #refresh timespan
     def anewtimespan(self,newtimespan):
@@ -123,7 +123,35 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
         self.strategy.append(strategy)
     def addvolume(self,amount):
         self.volume+=amount
-
+    ##==========================================get data section
+    def closeprice(self,date:int):
+        return self.data.iloc[date]["Close"]
+    def openprice(self,date:int):
+        return self.data.iloc[date]["Open"]
+    def highprice(self,date:int):
+        return self.data.iloc[date]["High"]
+    def lowprice(self,date:int):
+        return self.data.iloc[date]["Low"]
+    def volume(self,date:int):
+        return self.data.iloc[date]["Volume"]
+    def dif(self,date):
+        return self.data.iloc[date]["DIF"]
+    def dea(self,date):
+        return self.data.iloc[date]["DEA"]
+    def goldencross(self,date)->bool:
+        return self.data.iloc[date]["GoldenCross"]
+    def deadcross(self,date)->bool:
+        return self.data.iloc[date]["DeadCross"]
+    def ma(self,date):
+        return self.data.iloc[date]["MA"]
+    def vma(self,date):
+        return self.data.iloc[date]["VMA"]
+    def daily_pct_change(self,date):
+        return self.data.iloc[date]["Daily_pct_change"]
+    def weekly_pct_change(self,date):
+        return self.data.iloc[date]["Weekly_pct_change"]
+    def monthly_pct_change(self,date):
+        return self.data.iloc[date]["Monthly_pct_change"]
     ##=================================================built in calculate index functions =================================================
     def calculateMACD(self,macd = [10,23,8],start_timestamp = None, warmup = 200):
         self.data = self.data.sort_index()

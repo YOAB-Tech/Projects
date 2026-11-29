@@ -1,3 +1,5 @@
+from docutils.nodes import date
+
 import Stock
 import Helper
 import math
@@ -5,6 +7,7 @@ import yfinance as yf
 import pandas as pd
 import Helper
 import matplotlib.pyplot as plt
+import Strategy
 class Portfolio:
     def __init__(self,stocks = None):
         self.stocks = stocks
@@ -26,15 +29,39 @@ class Portfolio:
         self.initialcash = 0
         self.cash = 0
         self.commission = 0
+        self.indexstock = None
+        self.startdate = pd.Timestamp.today()
         self.totalprofit = 0
         self.commissioncost = 0
         self.strategy = []
+        self.all_dates = None
     ## add stocks into portfolio
     def addStock(self,stock):
         self.stocks.append(stock)
     def setcommision(self,commission):
         self.commission = commission
+    def settimespan(self,start_date):
+        self.startdate = start_date
     ##setting cash
+    def initialize(self):
+        for stock in self.stocks:
+            stock.initialize()
+            self.transactions.loc[stock] = [0.0,0,pd.Timestamp.today().normalize(),0.0,0.0]
+        self.indexstock = (
+            indexstock
+            for st in self.stocks
+            for indexstock in st.related_index
+        )
+        for indexstock in self.indexstock:
+            indexstock.initialize()
+        self.all_dates = sorted(
+            {
+                date
+                for stock in self.stocks
+                for date in stock.index
+                if date >= self.startdate
+            }
+        )
     def setcash(self,cash):
         self.cash = cash
         self.initialcash = cash
@@ -126,6 +153,15 @@ class Portfolio:
         self.commission = 0
     def addstrategy(self,strategy):
         self.strategy.append(strategy)
+    def runstrategy(self,date:int):
+        for strategy in self.strategy:
+            if strategy.param == "single":
+                for st in self.stocks:
+                    strategy.apply(st,date)
+            else:
+                strategy.apply(self.stocks,date)
+    def getboughtdate(self,stock):
+        return self.transactions.loc[stock,"date"]
     ##todo: finish strategy part
 
 
