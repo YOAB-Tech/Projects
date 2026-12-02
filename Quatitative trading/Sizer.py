@@ -16,20 +16,26 @@ class Sizer:
             0.0,
             columns = [self.portfolio.stocks],
             index = self.portfolio.all_dates,
-            dtype = ("float64","string")
+            dtype = ("float64","string","float64")
         )
         self.cash = self.portfolio.cash
-    def addweight(self,stock:Stock.Stock,weight:float,date:pd.Timestamp):
-        self.weight.loc[date,stock] = (weight,"signal")
-    def adddirect(self,stock:Stock.Stock,volume:int,date:pd.Timestamp):
-        self.weight.loc[date,stock] = (volume,"direct")
-    def addlimitparameter(self,stock:Stock.Stock,parameter:float,date:pd.Timestamp):
-        self.weight.loc[date,stock] = (parameter,"limitsignal")
-    def addlimitdirect(self,stock:Stock.Stock,volume:int,date:pd.Timestamp):
-        self.weight.loc[date,stock] = (volume,"limitdirect")
-    def operate(self,date:pd.Timestamp,price:float):
+    def addweight(self,stock:Stock.Stock,weight:float,date:pd.Timestamp,price):
+        if weight > 1:
+            raise ValueError("infeasible parameter")
+        self.weight.loc[date,stock] = (weight,"signal",price)
+    def adddirect(self,stock:Stock.Stock,volume:int,date:pd.Timestamp,price):
+        self.weight.loc[date,stock] = (volume,"direct",price)
+    def addproportion_loss(self,stock:Stock.Stock,parameter:float,date:pd.Timestamp,price):
+        if parameter > 1:
+            raise ValueError("infeasible parameter")
+        self.weight.loc[date,stock] = (parameter,"proportion_loss",price)
+    def addproportion_profit(self,stock:Stock.Stock,parameter:float,date:pd.Timestamp,price):
+        if parameter > 1:
+            raise ValueError("infeasible parameter")
+        self.weight.loc[date,stock] = (parameter,"proportion_profit",price)
+    def operate(self,date:pd.Timestamp):
         for stock in self.portfolio.stocks:
-            (stat,tag) = self.weight[date,stock]
+            (stat,tag,price) = self.weight[date,stock]
             intindex = stock.data.index.get_loc(date)
             close = stock.closeprice(intindex)
             open = stock.openprice(intindex)
@@ -48,13 +54,47 @@ class Sizer:
                     self.portfolio.buy(stock,date,price,volume =volume )
                 else:
                     self.portfolio.sell(stock,date,price,volume =volume )
-            elif tag == "limitparameter":
+            elif tag == "proportion_loss":
                 if stat >= 0:
                     buyingvolume = Helper.volumetransformation(volume = self.cash // price, ratio = stat)
+                    if low <= price <= high:
+                        self.portfolio.buy(stock,date,price,volume =buyingvolume )
+                    if open <= price:
+                        self.portfolio.buy(stock,date,open,volume =buyingvolume )
+
                 ##todo:refine buying and selling logics, and restructure stock and port a bit
                 else:
                     sellingvolume = Helper.volumetransformation(volume = self.portfolio.transactions.loc[stock,"volume"], ratio = abs(stat))
-            elif tag == "limitdirect":
-                volume = abs(stat)
-
+                    if low<= price <= high:
+                        self.portfolio.sell(stock,date,price,volume =sellingvolume )
+                    if open <= price:
+                        self.portfolio.sell(stock,date,open,volume =sellingvolume )
+            elif tag == "proportion_profit":
+                if stat>=0:
+                    buyingvolume = Helper.volumetransformation(volume = self.cash // price, ratio = stat)
+                    if low <= price <= high:
+                        self.portfolio.buy(stock,date,price,volume =buyingvolume )
+                    if open >= price:
+                        self.portfolio.buy(stock,date,open,volume =buyingvolume )
+                else:
+                    sellingvolume = Helper.volumetransformation(volume = self.portfolio.transactions.loc[stock,"volume"], ratio = abs(stat))
+                    if low <= price <= high:
+                        self.portfolio.sell(stock,date,price,volume =sellingvolume )
+                    if open >= price:
+                        self.portfolio.sell(stock,date,open,volume =sellingvolume )
+    def runstrategy(self,date:pd.Timestamp):
+        for strategy in self.portfolio.strategy:
+            if strategy.param[0] == "single":
+                for st in self.portfolio.stocks:
+                    strategy.applystrategy(strategy.functionparameter,list(st),date)
+            else:
+                strategy.applystrategy(strategy.functionparameter,self.portfolio.stocks,date)
+    def reset(self):
+        self.weight = self.weight = pd.DataFrame(
+            (0.0,"signal",0.0),
+            columns = [self.portfolio.stocks],
+            index = self.portfolio.all_dates,
+            dtype = ("float64","string","float64")
+        )
+        self.cash = self.portfolio.cash
 

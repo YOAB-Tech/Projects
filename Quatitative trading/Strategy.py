@@ -12,29 +12,62 @@ class Strategy:
     def __init__(self):
         self.sizer = None
         self.param = ("single","signal")
+        self.functionparameter = {}
+        self.sizerparameter = 0.0
         ## single, global -- signal, direct, limit
     def addsizer(self,sizer:Sizer.Sizer):
         self.sizer = sizer
-    def strategy(self,parameter:list,property:Stock.Stock,date:pd.Timestamp):
+    def addparameter(self,parameter:dict):
+        self.functionparameter = parameter
+    def applystrategy(self,parameter:list,product:list[Stock.Stock],date:pd.Timestamp):
         return None
     def calculatedate(self,date:pd.Timestamp,days:int):
         return date - pd.Timedelta(days=days)
-    def order(self,stock:Stock.Stock,date:pd.Timestamp,volume=0, parameter=0.0 ):
+    def order(self,stock:Stock.Stock,date:pd.Timestamp,price:float,volume=0, parameter=0.0 ):
+        intindex = stock.data.index.get_loc(date)
         if self.param[1] == "signal":
-            self.sizer.addweight(stock,date,parameter)
+            self.sizer.addweight(stock,date,parameter,price)
         if self.param[1] == "direct":
-            self.sizer.adddirect(stock,date,volume)
-        if self.param[1] == "limit_parameter":
-            self.sizer.addlimitparameter(stock,date,parameter)
-        if self.param[1] == "limit_direct":
-            self.sizer.addlimitdirect(stock,date,volume)
-    def close(self,stock:Stock.Stock,date:pd.Timestamp,volume=0, parameter=0.0):
+            self.sizer.adddirect(stock,date,volume,price)
+        if self.param[1] == "proportion_loss":
+            self.sizer.addproportion_loss(stock,date,parameter,price)
+        if self.param[1] == "proportion_profit":
+            self.sizer.addproportion_profit(stock,date,parameter,price)
+    def close(self,stock:Stock.Stock,date:pd.Timestamp,price:float,volume=0, parameter=0.0):
         if self.param[1] == "signal":
-            self.sizer.addweight(stock,date,-parameter)
+            self.sizer.addweight(stock,date,-parameter,price)
         elif self.param[1] == "direct":
-            self.sizer.adddirect(stock,date,-volume)
-        elif self.param[1] == "limit_parameter":
-            self.sizer.addlimitparameter(stock,date,-parameter)
-        elif self.param[1] == "limit_direct":
-            self.sizer.addlimitdirect(stock,date,-volume)
+            self.sizer.adddirect(stock,date,-volume,price)
+        elif self.param[1] == "proportion_loss":
+            self.sizer.addproportion_loss(stock,date,-parameter,price)
+        elif self.param[1] == "proportion_profit":
+            self.sizer.addproportion_profit(stock,date,-parameter,price)
 
+class macdstrategy(Strategy): ##an example of how to use strategy class
+    param = ("single","signal")
+    sizerparameter = 0.3
+    def applystrategy(self,parameter:dict,product,date:pd.Timestamp):
+        st = product[0]
+        self.addparameter(parameter,)
+
+        realindex = st.data.index.get_loc(date)
+        previous = st.data.iloc[realindex-1]
+        before_previous = st.data.iloc[realindex-2]
+        signal = (
+                previous["goldencross"].fillna(False).astype(bool)
+                & ( -parameter["macd"]< previous["DIF"])
+                & (previous["DIF"] < parameter["macd"])
+                & (before_previous["DEA"] < parameter["macdbefore"])
+                & (before_previous["DIF"] < parameter["macdbefore"])
+                & (
+                        previous[f"VMA5"]
+                        > previous[f"VMA20"]
+                )
+                & (
+                        before_previous[f"VMA5"]
+                        <= before_previous[f"VMA20"]
+                )
+                & (previous["Open"] >= previous["Close"] * 0.99)
+        )
+        if signal:
+            self.order(st,date,st.openprice(realindex),parameter=0.3)

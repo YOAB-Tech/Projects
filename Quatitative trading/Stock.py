@@ -5,7 +5,7 @@ from curl_cffi import requests
 import Helper
 session = requests.Session(impersonate='chrome')
 class Stock: ##TODO: check index calculation process, and add more needed indexes into consideration
-    def __init__(self,index:str,name : str,data = None, databasename = 'stock.db',loaded = False):
+    def __init__(self,index:str,name : str,data = None, databasename = 'stock.db',engine = None, loaded = False,database_activation = True):
         self.data = data
         self.index = index
         self.name = name ## use as repr
@@ -13,9 +13,11 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
         self.related_index = []
         self.indexname = []
         self.timespan = None
+        self.Engine = engine
         self.strategy = []
         self.loaded = False
         self.volume = 0
+        self.database_activation = database_activation
     ##add related index stock name to self.related_index
     def addrelated(self,related:list[Stock]):
         self.related_index.extend(related)
@@ -36,8 +38,8 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
         if data is None or data.empty:
             raise RuntimeError(f'Stock {self.index} not available')
         self.data = data.sort_index()
-    def loadfromdatabase(self,passloading = False): ##load the stock data from stock.db, return False if there's now existing corresponding table
-        if not passloading:
+    def loadfromdatabase(self,database_activation): ##load the stock data from stock.db, return False if there's now existing corresponding table
+        if database_activation:
             table_exists = self.conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (self.index,)).fetchone()
             if table_exists is None:
                 return False
@@ -54,7 +56,7 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
             return True
         else:
             return False
-    def update(self,start_date, passloading = False ):  ##handle the case where the data is stale
+    def update(self,start_date):  ##handle the case where the data is stale
         if self.data is None and not self.loadfromdatabase():
             return False
         latest_date = self.data.index.max()
@@ -102,13 +104,22 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
     ##todo:solve data cache problem
     def initialize(self,timespan):
         start_date = Helper.period_start(period = timespan)
-        loaded = self.loadfromdatabase(passloading=self.loaded)
-        if loaded:
-            self.update(start_date = start_date)
-            self.committodatabase()
+        if self.database_activation:
+            loaded = self.loadfromdatabase(database_activation=self.database_activation)
+            if loaded:
+                self.update(start_date = start_date)
+                self.committodatabase()
+                self.committodatabuffer()
+            else:
+                self.download(timespan = timespan)
+                self.committodatabase()
+                self.committodatabuffer()
         else:
-            self.download(timespan = timespan)
-            self.committodatabase()
+            self.data = self.loadfromdatabuffer
+    def committodatabuffer(self):
+        self.Engine.databuffer[self] = self.data
+    def loadfromdatabuffer(self):
+        return self.Engine.databuffer[self]
     ## add index data to self.data
     def addindex(self,name,indexdata:pd.Series):
         if name in self.data.columns:
@@ -142,10 +153,10 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
         return self.data.iloc[date]["GoldenCross"]
     def deadcross(self,date)->bool:
         return self.data.iloc[date]["DeadCross"]
-    def ma(self,date):
-        return self.data.iloc[date]["MA"]
-    def vma(self,date):
-        return self.data.iloc[date]["VMA"]
+    def ma(self,date,parameter):
+        return self.data.iloc[date][f"MA{parameter}"]
+    def vma(self,date,parameter):
+        return self.data.iloc[date][f"VMA{parameter}"]
     def daily_pct_change(self,date):
         return self.data.iloc[date]["Daily_pct_change"]
     def weekly_pct_change(self,date):

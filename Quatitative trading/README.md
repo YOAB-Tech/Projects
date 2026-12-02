@@ -7,7 +7,7 @@ curve and trades.
 
 The project is currently an experiment rather than a production trading
 system. The active simulation, indicator calculations, and plotting workflow
-live in `main.py`.
+live in `old_version_references.py`.
 
 ## Project structure
 
@@ -27,7 +27,7 @@ do not contain application logic.
 
 ## Current workflow
 
-`main.py` implements the following high-level pipeline:
+`old_version_references.py` implements the following high-level pipeline:
 
 1. Map short aliases such as `gyfl` and `szzs` to Yahoo Finance symbols.
 2. Open `stocks.db` in the current working directory.
@@ -97,7 +97,7 @@ currently have no active influence on the backtest:
 
 ## Symbols and index relationships
 
-Tradable aliases are defined in `main.py` and resolved to Yahoo Finance symbols:
+Tradable aliases are defined in `old_version_references.py` and resolved to Yahoo Finance symbols:
 
 | Alias | Yahoo Finance symbol |
 | --- | --- |
@@ -186,7 +186,7 @@ The first run may require network access if a symbol is absent from
 
 ## Planned work
 
-The TODOs embedded in `main.py` point toward:
+The TODOs embedded in `old_version_references.py` point toward:
 
 - integrating the required market indexes into the engine;
 - finishing index-fluctuation and buy-low judgments;

@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 import Strategy
 class Portfolio:
     def __init__(self,stocks = None):
-        self.stocks = stocks
+        self.stocks = list(stocks)
         self.operations = self.operations = pd.DataFrame({
             "name": pd.Series(dtype="object"),
             "date": pd.Series(dtype="datetime64[ns]"),
@@ -153,13 +153,6 @@ class Portfolio:
         self.commission = 0
     def addstrategy(self,strategy):
         self.strategy.append(strategy)
-    def runstrategy(self,date:int):
-        for strategy in self.strategy:
-            if strategy.param == "single":
-                for st in self.stocks:
-                    strategy.apply(st,date)
-            else:
-                strategy.apply(self.stocks,date)
     def getboughtdate(self,stock):
         return self.transactions.loc[stock,"date"]
     ##todo: finish strategy part

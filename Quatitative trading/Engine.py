@@ -14,15 +14,23 @@ from google.protobuf import timestamp
 from matplotlib.font_manager import weight_dict
 from matplotlib.style import available
 import Strategy
+import Sizer
+from collections import defaultdict
 class Engine:
-    def __init__(self,):
+    def __init__(self):
         self.portfolio = Portfolio.Portfolio()
         self.timespan = None
         self.start_date = None
+        self.sizer = None
         self.all_dates = None
+        self.databuffer = defaultdict(set)
         self.result = []
-    def addstock(self,stock:Stock.Stock):
-        self.portfolio.addStock(stock)
+    def addstock(self,stock):
+        if type(stock) == Stock.Stock:
+            self.portfolio.addStock(stock)
+        elif type(stock) == list:
+            for s in stock:
+                self.portfolio.addStock(s)
     def settimespan(self,timespan:str):
         self.timespan = timespan
         self.start_date = Helper.period_start(timespan)
@@ -39,6 +47,10 @@ class Engine:
             self.portfolio.addstrategy(strategy)
     def initialize(self):
         self.portfolio.initialize()
+        self.sizer = Sizer.Sizer()
+        self.sizer.initialize(self.portfolio)
+        for stock in self.portfolio.stocks:
+            self.databuffer[stock].add(stock.data.copy())
         self.all_dates = self.portfolio.all_dates
     def run(self):
         self.portfolio.runstrategy()
@@ -46,5 +58,6 @@ class Engine:
         self.result.append((self.portfolio.strategy, self.portfolio.equity_curve))
     def reset(self):
         self.portfolio.reset()
+        self.sizer.reset()
 
 
