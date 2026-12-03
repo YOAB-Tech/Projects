@@ -5,18 +5,19 @@ from curl_cffi import requests
 import Helper
 session = requests.Session(impersonate='chrome')
 class Stock: ##TODO: check index calculation process, and add more needed indexes into consideration
-    def __init__(self,index:str,name : str,data = None, databasename = 'stock.db',engine = None, loaded = False,database_activation = True):
+    def __init__(self,index:str,name : str,data = None, databasename = 'stocks.db',engine = None, loaded = False,table_name = None,database_activation = True):
         self.data = data
-        self.index = index
+        self.symbol = index
         self.name = name ## use as repr
-        self.conn = sqlite3.connect(databasename)
+        self.conn = (sqlite3.connect(databasename)if database_activation else None)
         self.related_index = []
         self.indexname = []
         self.timespan = None
         self.Engine = engine
         self.strategy = []
         self.loaded = False
-        self.volume = 0
+        self.held_volume = 0
+        self.table_name = table_name or name or index
         self.database_activation = database_activation
     ##add related index stock name to self.related_index
     def addrelated(self,related:list[Stock]):
@@ -26,25 +27,27 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
         self.timespan = newtimespan
     ##commit current data to database
     def committodatabase(self):
-        self.data.to_sql(self.index, self.conn, if_exists='replace', index = True, index_label="Date")
+        if self.conn is None or self.data is None:
+            return
+        self.data.to_sql(self.symbol, self.conn, if_exists='replace', index = True, index_label="Date")
         self.conn.commit()
     def download(self,timespan):##imput the string of time span, ##download new data (purely)
         data = yf.download(
-            self.index,
+            self.symbol,
             period=timespan,
             multi_level_index=False,
             auto_adjust=True,
             progress=True,session = session)
         if data is None or data.empty:
-            raise RuntimeError(f'Stock {self.index} not available')
+            raise RuntimeError(f'Stock {self.symbol} not available')
         self.data = data.sort_index()
     def loadfromdatabase(self,database_activation): ##load the stock data from stock.db, return False if there's now existing corresponding table
         if database_activation:
-            table_exists = self.conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (self.index,)).fetchone()
+            table_exists = self.conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (self.symbol,)).fetchone()
             if table_exists is None:
                 return False
             data = pd.read_sql_query(
-                f'SELECT * FROM {self.index}',
+                f'SELECT * FROM {self.symbol}',
                 self.conn,
                 parse_dates = ["Date"],
                 index_col = "Date",
@@ -67,7 +70,7 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
         forwarddata = pd.DataFrame()
         if next_date<=today:
             new_data = yf.download(
-                self.index,
+                self.symbol,
                 start=next_date,
                 end=(today + pd.Timedelta(days=1)),
                 multi_level_index=False,
@@ -83,7 +86,7 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
         startdate = pd.Timestamp(start_date)
         if startdate < earliest_date:
             forwarddata = yf.download(
-                self.index,
+                self.symbol,
                 start=startdate,
                 end=earliest_date,
                 multi_level_index=False,
@@ -132,8 +135,12 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
         self.addindex(name = name,indexdata=calculation_function(self.data,timespan = self.timespan))
     def addstrategy(self,strategy):
         self.strategy.append(strategy)
-    def addvolume(self,amount):
-        self.volume+=amount
+
+    def addvolume(self, amount):
+        new_volume = self.held_volume + int(amount)
+        if new_volume < 0:
+            raise ValueError("stock position cannot become negative")
+        self.held_volume = new_volume
     ##==========================================get data section
     def closeprice(self,date:int):
         return self.data.iloc[date]["Close"]

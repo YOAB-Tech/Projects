@@ -32,5 +32,9 @@ def period_start(period: str, end_date=None):
     return end_date - offsets[unit]
 
 
-def volumetransformation(volume, ratio):
-    return max((volume * ratio) // 100, 1)
+def volumetransformation(volume, ratio,lotsize = 100):
+    if volume<=0 or ratio <=0:
+        return 0
+    if ratio>1:
+        raise ValueError(f"Volume ratio {ratio} is out of range")
+    return int((volume*ratio) // lotsize) * lotsize
