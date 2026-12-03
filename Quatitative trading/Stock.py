@@ -119,6 +119,7 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
                 self.committodatabuffer()
         else:
             self.data = self.loadfromdatabuffer
+        
     def committodatabuffer(self):
         self.Engine.databuffer[self] = self.data
     def loadfromdatabuffer(self):

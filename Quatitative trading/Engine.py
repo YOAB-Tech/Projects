@@ -15,11 +15,13 @@ from matplotlib.font_manager import weight_dict
 from matplotlib.style import available
 import Strategy
 import Sizer
+import Indicators
 from collections import defaultdict
 class Engine:
     def __init__(self):
         self.portfolio = Portfolio.Portfolio()
         self.timespan = None
+        self.Indicators = Indicators(engine = self)
         self.start_date = None
         self.sizer = None
         self.all_dates = None
@@ -52,8 +54,12 @@ class Engine:
         for stock in self.portfolio.stocks:
             self.databuffer[stock].add(stock.data.copy())
         self.all_dates = self.portfolio.all_dates
+        self.Indicators.calculateallindex()
     def run(self):
-        self.portfolio.runstrategy()
+        for date in self.all_dates:
+            self.sizer.runstrategy(date)
+        for date in self.all_dates:
+            self.sizer.operate(date)
     def record(self):
         self.result.append((self.portfolio.strategy, self.portfolio.equity_curve))
     def reset(self):
