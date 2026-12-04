@@ -105,7 +105,7 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
         self.data = data
     ##initialize stock data
     ##todo:solve data cache problem
-    def initialize(self,timespan):
+    def initialize(self,timespan,refresh = False):
         start_date = Helper.period_start(period = timespan)
         if self.database_activation:
             loaded = self.loadfromdatabase(database_activation=self.database_activation)

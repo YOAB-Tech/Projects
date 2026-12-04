@@ -1,42 +1,36 @@
-import Stock
-import Portfolio
-import math
-import yfinance as yf
-import sqlite3
 import pandas as pd
-from curl_cffi import requests
-import re
 import Helper
-import random
-import seaborn as sns
-import matplotlib.pyplot as plt
-from google.protobuf import timestamp
-from matplotlib.font_manager import weight_dict
-from matplotlib.style import available
-import Strategy
-import Sizer
 import Indicators
+import Portfolio
+import Sizer
+import Stock
+import Strategy
 from collections import defaultdict
 class Engine:
     def __init__(self):
         self.portfolio = Portfolio.Portfolio()
         self.timespan = None
-        self.Indicators = Indicators(engine = self)
+        self.indicators = None
         self.start_date = None
         self.sizer = None
         self.all_dates = None
         self.databuffer = defaultdict(set)
         self.result = []
-    def addstock(self,stock):
-        if type(stock) == Stock.Stock:
+        self.initialized = False
+    def addstock(self, stock):
+        if isinstance(stock, Stock.Stock):
+            stock.Engine = self
             self.portfolio.addStock(stock)
-        elif type(stock) == list:
-            for s in stock:
-                self.portfolio.addStock(s)
+        elif isinstance(stock, list):
+            for item in stock:
+                self.addstock(item)
+        else:
+            raise TypeError("Expected Stock or list[Stock]")
+
     def settimespan(self,timespan:str):
         self.timespan = timespan
         self.start_date = Helper.period_start(timespan)
-        self.portfolio.settimespan(self.start_date)
+        self.portfolio.settimespan(timespan) ##todo: inspect the parameter type passed in
     def setcash(self,amount:int):
         self.portfolio.setcash(amount)
     def setcommision(self,commision:float):
@@ -44,26 +38,47 @@ class Engine:
     def addstrategy(self,strategy:Strategy.Strategy):
         if type(strategy) == list:
             for s in strategy:
-                self.portfolio.addstrategy(strategy)
+                self.portfolio.addstrategy(s)
         else:
             self.portfolio.addstrategy(strategy)
     def initialize(self):
+        if self.timespan is None:
+            raise ValueError("Timespan is required")
         self.portfolio.initialize()
+        self.portfolio.settimespan(self.timespan)
         self.sizer = Sizer.Sizer()
         self.sizer.initialize(self.portfolio)
-        for stock in self.portfolio.stocks:
-            self.databuffer[stock].add(stock.data.copy())
+        for strategy in self.portfolio.strategy:
+            strategy.addsizer(self.sizer)
+        self.indicators = Indicators.Indicators(engine = self)
+        self.indicators.calculateallindex()
+        self.databuffer = {
+            stock: stock.data.copy()
+            for stock in self.portfolio.stocks
+        }
         self.all_dates = self.portfolio.all_dates
-        self.Indicators.calculateallindex()
+        self.initialized = True
+        return self
     def run(self):
+        if not self.initialized:
+            self.initialize()
         for date in self.all_dates:
             self.sizer.runstrategy(date)
-        for date in self.all_dates:
             self.sizer.operate(date)
+            self.portfolio.record_equity(date)
+        self.record()
+        return self.portfolio.equity_curve.copy()
     def record(self):
-        self.result.append((self.portfolio.strategy, self.portfolio.equity_curve))
+        self.result.append(
+            (
+                list(self.portfolio.strategy),
+                self.portfolio.equity_curve.copy(),
+            )
+        )
     def reset(self):
         self.portfolio.reset()
-        self.sizer.reset()
+        if self.sizer is not None:
+            self.sizer.reset()
+
 
 

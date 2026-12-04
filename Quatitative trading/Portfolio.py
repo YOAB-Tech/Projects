@@ -1,23 +1,19 @@
-from docutils.nodes import date
-
-import Stock
-import Helper
-import math
-import yfinance as yf
+from __future__ import annotations
 import pandas as pd
 import Helper
-import matplotlib.pyplot as plt
-import Strategy
+import Stock
 class Portfolio:
     def __init__(self,stocks = None):
-        self.stocks = list(stocks)
+        self.stocks = list(stocks or [])
         self.operations = self.operations = pd.DataFrame({
             "name": pd.Series(dtype="object"),
             "date": pd.Series(dtype="datetime64[ns]"),
             "price": pd.Series(dtype="float64"),
             "volume": pd.Series(dtype="int64"),
             "buy": pd.Series(dtype="bool"),
+            "totalprice": pd.Series(dtype="float64"),
         })
+        self.timespan = None
         self.transactions = pd.DataFrame({
             "averageprice": pd.Series(dtype="float64"),
             "volume": pd.Series(dtype="int64"),
@@ -40,28 +36,38 @@ class Portfolio:
         self.stocks.append(stock)
     def setcommision(self,commission):
         self.commission = commission
-    def settimespan(self,start_date):
-        self.startdate = start_date
+    def settimespan(self,timespan:str):
+        self.timespan = timespan
+        self.startdate = Helper.period_start(timespan)
     ##setting cash
-    def initialize(self):
+    def initialize(self,timespan = None, refresh = False):
+        if timespan is not None:
+            self.settimespan(timespan)
+        if self.timespan is None:
+            raise ValueError("timespan not set")
         for stock in self.stocks:
-            stock.initialize()
+            stock.initialize(timespan = timespan,refresh = refresh)
             self.transactions.loc[stock] = [0.0,0,pd.Timestamp.today().normalize(),0.0,0.0]
-        self.indexstock = (
-            indexstock
-            for st in self.stocks
-            for indexstock in st.related_index
-        )
-        for indexstock in self.indexstock:
-            indexstock.initialize()
+        seen = set()
+        unique_indexes = []
+        for stock in self.stocks:
+            for index_stock in stock.related_index:
+                if id(index_stock) not in seen:
+                    seen.add(id(index_stock))
+                    unique_indexes.append(index_stock)
+        for index_stock in unique_indexes:
+            index_stock.initialize(timespan = timespan,refresh = refresh)
+        self.indexstock = unique_indexes
         self.all_dates = sorted(
             {
                 date
                 for stock in self.stocks
-                for date in stock.index
+                for date in stock.data.index
                 if date >= self.startdate
             }
         )
+        if not self.all_dates:
+            raise ValueError("No trading dates available")
     def setcash(self,cash):
         self.cash = cash
         self.initialcash = cash
@@ -72,16 +78,17 @@ class Portfolio:
     def getportfolio_value(self,date: pd.Timestamp):
         return self.equity_curve.loc[date,"portfolio_value"]
     def buy(self,stock,volume: int, price: float, date: pd.Timestamp, show = False)-> bool:
-        if volume == 0:
+        volume = int(volume)
+        price = float(price)
+        if volume <= 0 or price <=0:
             return False
-        if self.cash < price * volume:
-            if show:
-                print("run out of money")
+        gross_cost = volume * price
+        commission = self.commission*gross_cost
+        if self.cash + 1e-9 < gross_cost + commission:
             return False
         commission = self.commission*price*volume
         self.commissioncost += commission
         self.cash -= (price * volume + commission)
-        self.totalprofit -= (price * volume+commission)
         sn = stock.name
         ## modifying transactions
         newrow = {"name": stock.name, "date": date, "price": price, "volume": volume,
@@ -92,7 +99,11 @@ class Portfolio:
         old_volume = self.transactions.loc[sn, "volume"]
         old_price = self.transactions.loc[sn, "averageprice"]
         self.transactions.loc[sn, "volume"] += volume
-        self.transactions.loc[sn, "averageprice"] = (old_price * old_volume + price * volume) / (old_volume + volume)
+        self.transactions.loc[sn, "averageprice"] = (
+                                                            old_price * old_volume
+                                                            + gross_cost
+                                                            + commission
+                                                    ) / (old_volume + volume)
         self.transactions.loc[sn, "date"] = date
         name = stock.name
         actualdate = date
@@ -112,14 +123,16 @@ class Portfolio:
         commission = self.commission*price*volume
         self.commissioncost += commission
         self.cash += (price*volume-commission)
-        self.totalprofit += (price * volume-commission)
         newrow = {"name": stock.name, "date" : date, "price" : price, "volume" : volume, "buy" : False}
         self.operations = pd.concat([self.operations,pd.DataFrame([newrow])],ignore_index = True)
         lastindex = self.operations.index[-1]
         self.operations.loc[lastindex, "totalprice"] = -price * volume
         old_volume = self.transactions.loc[sn,"volume"]
         old_price = self.transactions.loc[sn,"averageprice"]
-        self.transactions.loc[sn,"realizedprofit"] += price*volume - old_price*volume
+        realized = (
+            (price - old_price) * volume - commission
+        )
+        self.transactions.loc[sn,"realizedprofit"] += realized
         self.transactions.loc[sn,"volume"] -=volume
         if volume == old_volume:
             self.transactions.loc[sn,"averageprice"] = 0
@@ -145,7 +158,7 @@ class Portfolio:
             "unrealizedprofit": pd.Series(dtype="float64"),
             "realizedprofit": pd.Series(dtype="float64"),
         })
-        self.equity_curve = pd.DataFrame(columns=["cash", "position_value", "portfolio_value", "profit", ])
+        self.equity_curve = pd.DataFrame(columns=["cash", "position_value", "portfolio_value", "profit","returnrate" ])
         self.commissioncost = 0
         self.initialcash = 0
         self.cash = 0
@@ -155,6 +168,37 @@ class Portfolio:
         self.strategy.append(strategy)
     def getboughtdate(self,stock):
         return self.transactions.loc[stock,"date"]
+    def record_equity(self,date):
+        date = pd.Timestamp(date)
+        position_value = 0.0
+        unrealized_profit = 0.0
+        for stock in self.stocks:
+            volume = int(self.transactions.loc[stock,"volume"])
+            if volume <=0:
+                self.transactions.loc[stock,"unrealizedprofit"] = 0.0
+                continue
+            realindex = stock.data.index.get_loc(date)
+            close = stock.closeprice(realindex)
+            averageprice = float(
+                self.transactions.loc[stock,"averageprice"]
+            )
+            unrealized = (close - averageprice) * volume
+            self.transactions.loc[stock,"unrealizedprofit"] = unrealized
+            position_value += close * volume
+            unrealized_profit += unrealized
+        realized_profit = float(
+            self.transactions["realizedprofit"].sum()
+        )
+        self.totalprofit = realized_profit + unrealized_profit
+        portfolio_value = self.cash + position_value
+        self.equity_curve.loc[date] = [
+            self.cash,
+            position_value,
+            portfolio_value,
+            portfolio_value - self.initialcash,
+            (portfolio_value - self.initialcash)/self.initialcash
+        ]
+        return
     ##todo: finish strategy part
 
 

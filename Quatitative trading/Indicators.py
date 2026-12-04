@@ -1,21 +1,29 @@
-import Engine
-import Strategy
-import Portfolio
-import Indicators
-import Sizer
-import matplotlib
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import pandas as pd
-import Stock
+
+if TYPE_CHECKING:
+    import Stock
+    import Engine
 class Indicators:
     def __init__(self,engine:Engine.Engine,start_date = None):
         self.start_date = start_date
         self.engine = engine
-        self.allstocks = engine.portfolio.stocks + engine.portfolio.indexstock
         self.parameters = {"macd":[10,23,8],"vma":[5,20],"ma":[5,20]}
+
+    @property
+    def allstocks(self):
+        port = self.engine.portfolio
+        indexes = port.indexstock or []
+        return list(port.stocks) + list(indexes)
+
     def adjustparameter(self,parametername:str,parameter:list):
         self.parameters[parametername] = parameter
     def calculateallindex(self):
-        return
+        for stock in self.allstocks:
+            self.calculateMACD(stock,self.parameters["macd"])
     def calculateMACD(self,product:Stock.Stock,macd = [10,23,8],start_timestamp = None, warmup = 200):
         product.data = product.data.sort_index()
         if start_timestamp is None:
@@ -45,12 +53,11 @@ class Indicators:
         (dif < dea) & (dif.shift(1) >= dea.shift(1))
         )
         for column in ("goldencross", "deadcross"):
-            if column in product.data.columns:
-                product.data[column] = (
-                    product.data[column]
-                    .fillna(False)
-                    .astype(bool)
-                )
+            calculation_data[column] = (
+                calculation_data[column]
+                .fillna(False)
+                .astype(bool)
+            )
         result = calculation_data.iloc[start_pos - calculation_start:].copy()
         for column in result.columns:
             product.data.loc[result.index, column] = result[column]

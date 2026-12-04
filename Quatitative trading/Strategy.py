@@ -9,8 +9,9 @@ import Stock
 import Portfolio
 import Sizer
 class Strategy:
-    def __init__(self):
+    def __init__(self,name:str):
         self.sizer = None
+        self.name = name
         self.param = ("single","signal")
         self.functionparameter = {}
         self.sizerparameter = 0.0
@@ -44,6 +45,7 @@ class Strategy:
             self.sizer.addproportion_profit(stock,date,-parameter,price)
 
 class macdstrategy(Strategy): ##an example of how to use strategy class
+    name = "macd"
     param = ("single","signal")
     sizerparameter = 0.3
     def applystrategy(self,parameter:dict,product,date:pd.Timestamp):
