@@ -17,6 +17,7 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
         self.strategy = []
         self.loaded = False
         self.held_volume = 0
+        self.price = 0
         self.table_name = table_name or name or index
         self.database_activation = database_activation
     ##add related index stock name to self.related_index
@@ -41,16 +42,19 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
         if data is None or data.empty:
             raise RuntimeError(f'Stock {self.symbol} not available')
         self.data = data.sort_index()
-    def loadfromdatabase(self,database_activation): ##load the stock data from stock.db, return False if there's now existing corresponding table
+    def loadfromdatabase(self,database_activation = None): ##load the stock data from stock.db, return False if there's now existing corresponding table
+        if database_activation is None:
+            database_activation = self.database_activation
         if database_activation:
-            table_exists = self.conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (self.symbol,)).fetchone()
+            table_exists = self.conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (self.table_name)).fetchone()
             if table_exists is None:
                 return False
+            safe_table = self.table_name.replace('"', '""')
             data = pd.read_sql_query(
-                f'SELECT * FROM {self.symbol}',
+                f'SELECT * FROM "{safe_table}"',
                 self.conn,
-                parse_dates = ["Date"],
-                index_col = "Date",
+                parse_dates=["Date"],
+                index_col="Date",
             )
             if data.empty:
                 return False
@@ -60,7 +64,7 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
         else:
             return False
     def update(self,start_date):  ##handle the case where the data is stale
-        if self.data is None and not self.loadfromdatabase():
+        if self.data is None and not self.loadfromdatabase(self.database_activation):
             return False
         latest_date = self.data.index.max()
         earliest_date= self.data.index.min()
@@ -106,22 +110,30 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
     ##initialize stock data
     ##todo:solve data cache problem
     def initialize(self,timespan,refresh = False):
+        self.timespan = timespan
         start_date = Helper.period_start(period = timespan)
-        if self.database_activation:
-            loaded = self.loadfromdatabase(database_activation=self.database_activation)
-            if loaded:
-                self.update(start_date = start_date)
-                self.committodatabase()
-                self.committodatabuffer()
+        if self.data is None or self.data.empty:
+            if self.database_activation:
+                loaded = self.loadfromdatabase(database_activation=self.database_activation)
+                if loaded:
+                    if refresh and self.update(start_date):
+                        self.committodatabase()
+                        self.committodatabuffer()
+                else:
+                    self.download(timespan = timespan)
+                    self.committodatabase()
+                    self.committodatabuffer()
+            elif self.Engine is not None:
+                self.data = self.loadfromdatabuffer()
             else:
-                self.download(timespan = timespan)
-                self.committodatabase()
-                self.committodatabuffer()
-        else:
-            self.data = self.loadfromdatabuffer
-        
+                raise RuntimeError(f"No available data for {self.symbol}")
+        elif refresh and self.update(start_date):
+            self.committodatabase()
+            self.committodatabuffer()
+
     def committodatabuffer(self):
-        self.Engine.databuffer[self] = self.data
+        if self.Engine is not None and self.data is not None:
+            self.Engine.databuffer[self] = self.data.copy()
     def loadfromdatabuffer(self):
         return self.Engine.databuffer[self]
     ## add index data to self.data
@@ -131,9 +143,6 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
         else: ##todo:finish stock class
             self.data = pd.concat([self.data,indexdata],axis = 1)
             self.indexname.append(name)
-    ## use calculation_function passed in to add index data to self.data, the parameter is strictly 2, data and timespan
-    def calculateindex(self,name, calculation_function):
-        self.addindex(name = name,indexdata=calculation_function(self.data,timespan = self.timespan))
     def addstrategy(self,strategy):
         self.strategy.append(strategy)
 
@@ -157,122 +166,125 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
         return self.data.iloc[date]["DIF"]
     def dea(self,date):
         return self.data.iloc[date]["DEA"]
+    def macd_value(self,date):
+        return self.data.iloc[date]["MACD"]
     def goldencross(self,date)->bool:
-        return self.data.iloc[date]["GoldenCross"]
+        return bool(self.data.iloc[date]["goldencross"])
     def deadcross(self,date)->bool:
-        return self.data.iloc[date]["DeadCross"]
+        return bool(self.data.iloc[date]["deadcross"])
     def ma(self,date,parameter):
         return self.data.iloc[date][f"MA{parameter}"]
     def vma(self,date,parameter):
         return self.data.iloc[date][f"VMA{parameter}"]
+    def rsi(self,date,parameter = 14):
+        return self.data.iloc[date][f"RSI{parameter}"]
+    def indicator(self,date,column):
+        return self.data.iloc[date][column]
+    def ema(self,date,parameter = 20):
+        return self.indicator(date,f"EMA{parameter}")
+    def wma(self,date,parameter = 20):
+        return self.indicator(date,f"WMA{parameter}")
+    def bollinger_middle(self,date,parameter = 20):
+        return self.indicator(date,f"BBM{parameter}")
+    def bollinger_upper(self,date,parameter = 20):
+        return self.indicator(date,f"BBU{parameter}")
+    def bollinger_lower(self,date,parameter = 20):
+        return self.indicator(date,f"BBL{parameter}")
+    def bollinger_percent_b(self,date,parameter = 20):
+        return self.indicator(date,f"BBPB{parameter}")
+    def bollinger_bandwidth(self,date,parameter = 20):
+        return self.indicator(date,f"BBW{parameter}")
+    def atr(self,date,parameter = 14):
+        return self.indicator(date,f"ATR{parameter}")
+    def natr(self,date,parameter = 14):
+        return self.indicator(date,f"NATR{parameter}")
+    def donchian_upper(self,date,parameter = 20):
+        return self.indicator(date,f"DCU{parameter}")
+    def donchian_middle(self,date,parameter = 20):
+        return self.indicator(date,f"DCM{parameter}")
+    def donchian_lower(self,date,parameter = 20):
+        return self.indicator(date,f"DCL{parameter}")
+    def keltner_upper(self,date,parameter = 20):
+        return self.indicator(date,f"KCU{parameter}")
+    def keltner_middle(self,date,parameter = 20):
+        return self.indicator(date,f"KCM{parameter}")
+    def keltner_lower(self,date,parameter = 20):
+        return self.indicator(date,f"KCL{parameter}")
+    def stochastic_k(self,date,parameter = 9):
+        return self.indicator(date,f"STOCHK{parameter}")
+    def stochastic_d(self,date,parameter = 9):
+        return self.indicator(date,f"STOCHD{parameter}")
+    def stochastic_j(self,date,parameter = 9):
+        return self.indicator(date,f"STOCHJ{parameter}")
+    def stochastic_rsi_k(self,date,parameter = 14):
+        return self.indicator(date,f"STOCHRSIK{parameter}")
+    def stochastic_rsi_d(self,date,parameter = 14):
+        return self.indicator(date,f"STOCHRSID{parameter}")
+    def williams_r(self,date,parameter = 14):
+        return self.indicator(date,f"WILLR{parameter}")
+    def cci(self,date,parameter = 20):
+        return self.indicator(date,f"CCI{parameter}")
+    def roc(self,date,parameter = 12):
+        return self.indicator(date,f"ROC{parameter}")
+    def momentum(self,date,parameter = 10):
+        return self.indicator(date,f"MOM{parameter}")
+    def adx(self,date,parameter = 14):
+        return self.indicator(date,f"ADX{parameter}")
+    def plus_di(self,date,parameter = 14):
+        return self.indicator(date,f"PLUS_DI{parameter}")
+    def minus_di(self,date,parameter = 14):
+        return self.indicator(date,f"MINUS_DI{parameter}")
+    def aroon_up(self,date,parameter = 25):
+        return self.indicator(date,f"AROONU{parameter}")
+    def aroon_down(self,date,parameter = 25):
+        return self.indicator(date,f"AROOND{parameter}")
+    def aroon_oscillator(self,date,parameter = 25):
+        return self.indicator(date,f"AROONOSC{parameter}")
+    def obv(self,date):
+        return self.indicator(date,"OBV")
+    def ad_line(self,date):
+        return self.indicator(date,"AD")
+    def adosc(self,date):
+        return self.indicator(date,"ADOSC")
+    def mfi(self,date,parameter = 14):
+        return self.indicator(date,f"MFI{parameter}")
+    def cmf(self,date,parameter = 20):
+        return self.indicator(date,f"CMF{parameter}")
+    def vwap(self,date):
+        return self.indicator(date,"VWAP")
+    def trix(self,date,parameter = 15):
+        return self.indicator(date,f"TRIX{parameter}")
+    def trix_signal(self,date,parameter = 15):
+        return self.indicator(date,f"TRIXSIGNAL{parameter}")
+    def tsi(self,date,parameter = 25):
+        return self.indicator(date,f"TSI{parameter}")
+    def tsi_signal(self,date,parameter = 25):
+        return self.indicator(date,f"TSISIGNAL{parameter}")
+    def awesome_oscillator(self,date,fast = 5,slow = 34):
+        return self.indicator(date,f"AO{fast}_{slow}")
+    def ultimate_oscillator(self,date):
+        return self.indicator(date,"ULTOSC")
+    def vortex_plus(self,date,parameter = 14):
+        return self.indicator(date,f"VORTEXP{parameter}")
+    def vortex_minus(self,date,parameter = 14):
+        return self.indicator(date,f"VORTEXM{parameter}")
+    def bop(self,date):
+        return self.indicator(date,"BOP")
+    def linear_regression(self,date,parameter = 14):
+        return self.indicator(date,f"LINEARREG{parameter}")
+    def linear_regression_slope(self,date,parameter = 14):
+        return self.indicator(date,f"LINEARREGSLOPE{parameter}")
+    def time_series_forecast(self,date,parameter = 14):
+        return self.indicator(date,f"TSF{parameter}")
     def daily_pct_change(self,date):
         return self.data.iloc[date]["Daily_pct_change"]
     def weekly_pct_change(self,date):
         return self.data.iloc[date]["Weekly_pct_change"]
     def monthly_pct_change(self,date):
         return self.data.iloc[date]["Monthly_pct_change"]
-    ##=================================================built in calculate index functions =================================================
-    def calculateMACD(self,macd = [10,23,8],start_timestamp = None, warmup = 200):
-        self.data = self.data.sort_index()
-        if start_timestamp is None:
-            start_pos = 0
-        else:
-            start_time = pd.Timestamp(start_timestamp)
-            start_pos = self.data.index.searchsorted(start_time, side="left")
-        if start_pos >= len(self.data):
-            return self.data.iloc[0:0].copy()
-        calculation_start = max(0, start_pos - warmup)
-        calculation_data = self.data.iloc[calculation_start:].copy()
-        close = calculation_data["Close"]
-        volume = calculation_data["Volume"]
-        if len(macd)!=3:
-            raise ValueError("MACD requires 3 factors")
-        ema_fast = close.ewm(span = macd[0], adjust = False).mean()
-        ema_slow = close.ewm(span = macd[1], adjust = False).mean()
-        dif = ema_fast - ema_slow
-        dea = dif.ewm(span = macd[2], adjust = False).mean()
-        calculation_data["DIF"] = dif
-        calculation_data["DEA"] = dea
-        calculation_data["MACD"] = 2 * (dif-dea)
-        calculation_data["goldencross"] = (
-        (dif > dea) & (dif.shift(1) <= dea.shift(1))
-        )
-        calculation_data["deadcross"] = (
-        (dif < dea) & (dif.shift(1) >= dea.shift(1))
-        )
-        for column in ("goldencross", "deadcross"):
-            if column in self.data.columns:
-                self.data[column] = (
-                    self.data[column]
-                    .fillna(False)
-                    .astype(bool)
-                )
-        result = calculation_data.iloc[start_pos - calculation_start:].copy()
-        for column in result.columns:
-            self.data.loc[result.index, column] = result[column]
-        self.indexname.append("macd")
-        return result
-    def calculateMA(self,ma = [5,20],start_timestamp = None, warmup = 200):
-        self.data = self.data.sort_index()
-        if start_timestamp is None:
-            start_pos = 0
-        else:
-            start_time = pd.Timestamp(start_timestamp)
-            start_pos = self.data.index.searchsorted(start_time, side="left")
-        if start_pos >= len(self.data):
-            return self.data.iloc[0:0].copy()
-        calculation_start = max(0, start_pos - warmup)
-        calculation_data = self.data.iloc[calculation_start:].copy()
-        close = calculation_data["Close"]
-        volume = calculation_data["Volume"]
-        for p in ma:
-            calculation_data[f"MA{p}"] = close.rolling(window = p).mean()
-        result = calculation_data.iloc[start_pos - calculation_start:].copy()
-        for column in result.columns:
-            self.data.loc[result.index, column] = result[column]
-        self.indexname.append("ma")
-        return result
-    def calculateVMA(self,vma = [5,20],start_timestamp = None, warmup = 200):
-        self.data = self.data.sort_index()
-        if start_timestamp is None:
-            start_pos = 0
-        else:
-            start_time = pd.Timestamp(start_timestamp)
-            start_pos = self.data.index.searchsorted(start_time, side="left")
-        if start_pos >= len(self.data):
-            return self.data.iloc[0:0].copy()
-        calculation_start = max(0, start_pos - warmup)
-        calculation_data = self.data.iloc[calculation_start:].copy()
-        close = calculation_data["Close"]
-        volume = calculation_data["Volume"]
-        for p in vma:
-            calculation_data[f"VMA{p}"] = volume.rolling(window = p).mean()
-        result = calculation_data.iloc[start_pos - calculation_start:].copy()
-        for column in result.columns:
-            self.data.loc[result.index, column] = result[column]
-        self.indexname.append("vma")
-        return result
-    def calculatePCTCHANGE(self,start_timestamp = None, warmup = 200):
-        self.data = self.data.sort_index()
-        if start_timestamp is None:
-            start_pos = 0
-        else:
-            start_time = pd.Timestamp(start_timestamp)
-            start_pos = self.data.index.searchsorted(start_time, side="left")
-        if start_pos >= len(self.data):
-            return self.data.iloc[0:0].copy()
-        calculation_start = max(0, start_pos - warmup)
-        calculation_data = self.data.iloc[calculation_start:].copy()
-        close = calculation_data["Close"]
-        volume = calculation_data["Volume"]
-        calculation_data["Daily_pct_change"] = round(
-            (calculation_data["Close"] - calculation_data["Close"].shift(1)) / calculation_data["Close"].shift(1), 2)
-        calculation_data["Monthly_pct_change"] = round(
-            (calculation_data["Close"] - calculation_data["Close"].shift(30)) / calculation_data["Close"].shift(30), 2)
-        calculation_data["Weekly_pct_change"] = round(
-            (calculation_data["Close"] - calculation_data["Close"].shift(7)) / calculation_data["Close"].shift(7), 2)
-        result = calculation_data.iloc[start_pos - calculation_start:].copy()
-        for column in result.columns:
-            self.data.loc[result.index, column] = result[column]
-        self.indexname.append("pct_change")
-        return result
+    def getheldvolume(self):
+        return self.held_volume
+    def getboughtprice(self):
+        return self.Engine.portfolio.getboughtprice(self)
+    def getboughtdate(self):
+        return self.Engine.portfolio.getboughtdate(self)

@@ -8,6 +8,7 @@ import Helper
 class Sizer:
     def __init__(self):
         self.portfolio = None
+        self.orders = []
         self.cash = None
         self.weight = None
     def initialize(self,portfolio:Portfolio.Portfolio):

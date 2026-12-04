@@ -20,12 +20,11 @@ class Strategy:
         self.sizer = sizer
     def addparameter(self,parameter:dict):
         self.functionparameter = parameter
-    def applystrategy(self,parameter:list,product:list[Stock.Stock],date:pd.Timestamp):
+    def applystrategy(self,parameter:dict,product:list[Stock.Stock],date:pd.Timestamp):
         return None
     def calculatedate(self,date:pd.Timestamp,days:int):
         return date - pd.Timedelta(days=days)
     def order(self,stock:Stock.Stock,date:pd.Timestamp,price:float,volume=0, parameter=0.0 ):
-        intindex = stock.data.index.get_loc(date)
         if self.param[1] == "signal":
             self.sizer.addweight(stock,date,parameter,price)
         if self.param[1] == "direct":
@@ -49,10 +48,16 @@ class macdstrategy(Strategy): ##an example of how to use strategy class
     param = ("single","signal")
     sizerparameter = 0.3
     def applystrategy(self,parameter:dict,product,date:pd.Timestamp):
+        if not product:
+            return
+        date = pd.Timestamp(date)
+        if date not in product[0].data.index:
+            return
         st = product[0]
-        self.addparameter(parameter,)
-
+        self.addparameter(parameter)
         realindex = st.data.index.get_loc(date)
+        if realindex < 2 :
+            return
         previous = st.data.iloc[realindex-1]
         before_previous = st.data.iloc[realindex-2]
         signal = (
@@ -73,3 +78,16 @@ class macdstrategy(Strategy): ##an example of how to use strategy class
         )
         if signal:
             self.order(st,date,st.openprice(realindex),parameter=0.3)
+class limitstrategy(Strategy):
+    name = "limit"
+    param = ("single","proportion_loss")
+    sizerparameter = 0.7
+    def applystrategy(self,parameter:dict,product,date:pd.Timestamp):
+        date = pd.Timestamp(date)
+        if date not in product[0].data.index:
+            return
+        st = product[0]
+        realindex = st.data.index.get_loc(date)
+        volume = st.volume(realindex)
+        self.addparameter(parameter)
+        ##todo:complete this strategy

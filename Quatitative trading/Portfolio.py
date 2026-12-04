@@ -168,6 +168,8 @@ class Portfolio:
         self.strategy.append(strategy)
     def getboughtdate(self,stock):
         return self.transactions.loc[stock,"date"]
+    def getboughtprice(self,stock):
+        return self.transactions.loc[stock,"averageprice"]
     def record_equity(self,date):
         date = pd.Timestamp(date)
         position_value = 0.0
