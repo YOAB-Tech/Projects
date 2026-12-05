@@ -1,11 +1,11 @@
 import pandas as pd
-import Helper
-import Indicators
-import Portfolio
-import Sizer
-import Stock
-import Strategy
-import Analyzer
+from . import Analyzer
+from . import Helper
+from . import Indicators
+from . import Portfolio
+from . import Sizer
+from . import Stock
+from . import Strategy
 
 class Engine:
     def __init__(self):

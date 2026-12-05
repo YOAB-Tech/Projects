@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 import pandas as pd
 
 if TYPE_CHECKING:
-    import Engine
+    from . import Engine
 
 import matplotlib.pyplot as plt
 

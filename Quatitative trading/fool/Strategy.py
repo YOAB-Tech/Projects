@@ -5,10 +5,10 @@ import yfinance as yf
 import sqlite3
 import pandas as pd
 from curl_cffi import requests
-import Helper
-import Stock
-import Portfolio
-import Sizer
+from . import Helper
+from . import Portfolio
+from . import Sizer
+from . import Stock
 
 
 class Strategy:

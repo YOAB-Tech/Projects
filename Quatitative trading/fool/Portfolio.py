@@ -1,7 +1,7 @@
 from __future__ import annotations
 import pandas as pd
-import Helper
-import Stock
+from . import Helper
+from . import Stock
 
 
 class Portfolio:

@@ -4,11 +4,11 @@ from typing import TYPE_CHECKING, Callable
 
 import pandas as pd
 
-import IndicatorFunctions as functions
+from . import IndicatorFunctions as functions
 
 if TYPE_CHECKING:
-    import Engine
-    import Stock
+    from . import Engine
+    from . import Stock
 
 
 class Indicators:

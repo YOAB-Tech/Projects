@@ -3,7 +3,7 @@ import sqlite3
 import pandas as pd
 from numbers import Integral
 from curl_cffi import requests
-import Helper
+from . import Helper
 
 session = requests.Session(impersonate='chrome')
 

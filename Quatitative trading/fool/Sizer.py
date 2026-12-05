@@ -1,10 +1,10 @@
 import pandas as pd
 import numpy as np
 import datetime
-import Strategy
-import Stock
-import Portfolio
-import Helper
+from . import Helper
+from . import Portfolio
+from . import Stock
+from . import Strategy
 
 
 class Sizer:
