@@ -46,7 +46,7 @@ class Portfolio:
         if self.timespan is None:
             raise ValueError("timespan not set")
         for stock in self.stocks:
-            stock.initialize(timespan = timespan,refresh = refresh)
+            stock.initialize(timespan = self.timespan,refresh = refresh)
             self.transactions.loc[stock] = [0.0,0,pd.Timestamp.today().normalize(),0.0,0.0]
         seen = set()
         unique_indexes = []

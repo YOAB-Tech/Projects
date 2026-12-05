@@ -5,108 +5,116 @@ import Strategy
 import Stock
 import Portfolio
 import Helper
+
+
 class Sizer:
     def __init__(self):
         self.portfolio = None
         self.orders = []
-        self.cash = None
-        self.weight = None
-    def initialize(self,portfolio:Portfolio.Portfolio):
+        self.strategy = None
+    def initialize(self, portfolio: Portfolio.Portfolio):
         self.portfolio = portfolio
-        self.weight = pd.DataFrame(
-            0.0,
-            columns = [self.portfolio.stocks],
-            index = self.portfolio.all_dates,
-            dtype = [("float64","string","float64")]
-        )
-        self.strategy = self.portfolio.strategy
-        self.cash = self.portfolio.cash
-    def addweight(self,stock:Stock.Stock,weight:float,date:pd.Timestamp,price):
-        if weight > 1:
-            raise ValueError("infeasible parameter")
-        realindex = stock.data.index.get_loc(date)
-        highprice = stock.highprice(realindex)
-        lowprice = stock.lowprice(realindex)
-        if price < lowprice or price > highprice:
+        self.orders = []
+        self.strategy = sorted(self.portfolio.strategy, key=lambda strategy: strategy.priority)
+    def _queue(self,stock:Stock.Stock,date:pd.Timestamp,size,tag,price):
+        if price <= 0:
+            raise ValueError("Order price must be positive")
+        if tag in {
+            "signal",
+            "direct",
+            "proportion_loss",
+            "proportion_profit",
+        }:
+            if abs(size) > 1:
+                raise ValueError("Order weight must be between -1 and 1")
+        if size == 0:
             return
-        self.weight.loc[date,stock].append((weight,"signal",price))
-    def adddirect(self,stock:Stock.Stock,volume:int,date:pd.Timestamp,price):
-        realindex = stock.data.index.get_loc(date)
-        highprice = stock.highprice(realindex)
-        lowprice = stock.lowprice(realindex)
-        if price < lowprice or price > highprice:
-            return
-        self.weight.loc[date,stock].append((volume,"direct",price))
-    def addproportion_loss(self,stock:Stock.Stock,parameter:float,date:pd.Timestamp,price):
-        if parameter > 1:
-            raise ValueError("infeasible parameter")
-        self.weight.loc[date,stock].append((parameter,"proportion_loss",price))
-    def addproportion_profit(self,stock:Stock.Stock,parameter:float,date:pd.Timestamp,price):
-        if parameter > 1:
-            raise ValueError("infeasible parameter")
-        self.weight.loc[date,stock].append((parameter,"proportion_profit",price))
-    def operate(self,date:pd.Timestamp):
-        for stock in self.portfolio.stocks:
-            for (stat,tag,price) in self.weight[date,stock]:
-                intindex = stock.data.index.get_loc(date)
-                close = stock.closeprice(intindex)
-                open = stock.openprice(intindex)
-                high = stock.highprice(intindex)
-                low = stock.lowprice(intindex)
-                if tag == "signal":
-                    if stat >= 0:
-                        buyingvolume = Helper.volumetransformation(volume = self.cash // price, ratio = stat)
-                        self.portfolio.buy(stock,date,price,volume =buyingvolume )
-                    else:
-                        sellingvolume = Helper.volumetransformation(volume = self.portfolio.transactions.loc[stock,"volume"], ratio = abs(stat))
-                        self.portfolio.sell(stock,date,price,volume =sellingvolume)
-                elif tag == "direct":
-                    volume = abs(stat)
-                    if stat >= 0:
-                        self.portfolio.buy(stock,date,price,volume =volume )
-                    else:
-                        self.portfolio.sell(stock,date,price,volume =volume )
-                elif tag == "proportion_loss":
-                    if stat >= 0:
-                        buyingvolume = Helper.volumetransformation(volume = self.cash // price, ratio = stat)
-                        if low <= price <= high:
-                            self.portfolio.buy(stock,date,price,volume =buyingvolume )
-                        if open <= price:
-                            self.portfolio.buy(stock,date,open,volume =buyingvolume )
+        self.orders.append((
+            stock,
+            pd.Timestamp(date),
+            size,
+            tag,
+            float(price)
+        ))
 
-                    ##todo:refine buying and selling logics, and restructure stock and port a bit
-                    else:
-                        sellingvolume = Helper.volumetransformation(volume = self.portfolio.transactions.loc[stock,"volume"], ratio = abs(stat))
-                        if low<= price <= high:
-                            self.portfolio.sell(stock,date,price,volume =sellingvolume )
-                        if open <= price:
-                            self.portfolio.sell(stock,date,open,volume =sellingvolume )
-                elif tag == "proportion_profit":
-                    if stat>=0:
-                        buyingvolume = Helper.volumetransformation(volume = self.cash // price, ratio = stat)
-                        if low <= price <= high:
-                            self.portfolio.buy(stock,date,price,volume =buyingvolume )
-                        if open >= price:
-                            self.portfolio.buy(stock,date,open,volume =buyingvolume )
-                    else:
-                        sellingvolume = Helper.volumetransformation(volume = self.portfolio.transactions.loc[stock,"volume"], ratio = abs(stat))
-                        if low <= price <= high:
-                            self.portfolio.sell(stock,date,price,volume =sellingvolume )
-                        if open >= price:
-                            self.portfolio.sell(stock,date,open,volume =sellingvolume )
-    def runstrategy(self,date:pd.Timestamp):
+    def addweight(self, stock, weight, date, price):
+        self._queue(stock, date, weight, "signal", price)
+
+    def adddirect(self, stock, volume, date, price):
+        self._queue(stock, date, int(volume), "direct", price)
+
+    def addproportion_loss(self, stock, parameter, date, price):
+        self._queue(
+            stock, date, parameter, "proportion_loss", price
+        )
+
+    def addproportion_profit(self, stock, parameter, date, price):
+        self._queue(
+            stock, date, parameter, "proportion_profit", price
+        )
+
+    def operate(self,date:pd.Timestamp):
+        date = pd.Timestamp(date)
+        pending = self.orders
+        self.orders = []
+        for stock, order_date, size, tag, price in pending:
+            if order_date != date:
+                continue
+            realindex = stock.data.index.get_loc(date)
+            closeprice = stock.closeprice(realindex)
+            openprice = stock.openprice(realindex)
+            lowprice = stock.lowprice(realindex)
+            highprice = stock.highprice(realindex)
+            if tag == "signal":
+                if size > 0:
+                    volume = Helper.volumetransformation(volume = self.portfolio.cash // price, ratio = size)
+                    self.portfolio.buy(stock,date = date,volume = volume,price = price)
+                else:
+                    held = int(self.portfolio.transactions.loc[stock,"volume"])
+                    volume = Helper.volumetransformation(held,abs(size))
+                    self.portfolio.sell(stock,date = date,volume = volume,price = price)
+            elif tag == "direct":
+                if size > 0:
+                    self.portfolio.buy(stock,date = date,volume = abs(int(size)),price = price)
+                else:
+                    self.portfolio.sell(stock,date = date, volume = abs(int(size)),price = price)
+            elif tag == "proportion_loss":
+                if size > 0:
+                    volume = Helper.volumetransformation(volume = self.portfolio.cash // price, ratio = size)
+                    if openprice <= price:
+                        self.portfolio.buy(stock,date = date,volume = volume,price = price)
+                    if lowprice <=price <= highprice:
+                        self.portfolio.buy(stock,date = date,volume = volume,price = price)
+                else:
+                    volume = Helper.volumetransformation(volume = self.portfolio.transactions[stock,"volume"],ratio = abs(size))
+                    if openprice <= price:
+                        self.portfolio.sell(stock,date = date,volume = volume,price = price)
+                    if lowprice <=price <= highprice:
+                        self.portfolio.sell(stock,date = date,volume = volume,price = price)
+            elif tag == "proportion_profit":
+                if size >= 0:
+                    buyingvolume = Helper.volumetransformation(volume=self.portfolio.cash // price, ratio=size)
+                    if lowprice <= price <= highprice:
+                        self.portfolio.buy(stock, date, price, volume=buyingvolume)
+                    if openprice >= price:
+                        self.portfolio.buy(stock, date, openprice, volume=buyingvolume)
+                else:
+                    volume = Helper.volumetransformation(volume=self.portfolio.transactions.loc[stock, "volume"],
+                                                                ratio=abs(size))
+                    if lowprice <= price <= highprice:
+                        self.portfolio.sell(stock, date, price, volume=volume)
+                    if openprice >= price:
+                        self.portfolio.sell(stock, date, open, volume=volume) ##todo:add strategy counting system
+
+
+    def runstrategy(self, date: pd.Timestamp):
         for strategy in self.strategy:
             if strategy.param[0] == "single":
                 for st in self.portfolio.stocks:
-                    strategy.applystrategy(strategy.functionparameter,list(st),date)
+                    strategy.applystrategy(strategy.functionparameter, [st], date)
             else:
-                strategy.applystrategy(strategy.functionparameter,self.portfolio.stocks,date)
+                strategy.applystrategy(strategy.functionparameter, self.portfolio.stocks, date)
+
     def reset(self):
-        self.weight = self.weight = pd.DataFrame(
-            (0.0,"signal",0.0),
-            columns = [self.portfolio.stocks],
-            index = self.portfolio.all_dates,
-            dtype = ("float64","string","float64")
-        )
-        self.cash = self.portfolio.cash
-        
+        self.orders = []
+
