@@ -6,6 +6,10 @@ import pandas as pd
 
 if TYPE_CHECKING:
     import Engine
+
+import matplotlib.pyplot as plt
+
+
 class Analyzer:
     def __init__(self):
         self.portfolio = None
@@ -13,23 +17,111 @@ class Analyzer:
         self.equity_curve = None
         self.indexstock = None
         self.result = {}
-    def initialize(self,engine:Engine.Engine):
+
+    def initialize(self, engine: Engine.Engine):
         self.Engine = engine
         self.portfolio = engine.portfolio
         self.indexstock = self.portfolio.indexstock
         self.equity_curve = self.portfolio.equity_curve.copy()
+
     def monthly_profit(self):
-        if self.equity_curve.empty or self.equity_curve is None:
+        if self.equity_curve is None or self.equity_curve.empty:
             raise ValueError("No equity curve")
         if not isinstance(self.equity_curve.index, pd.DatetimeIndex):
             raise ValueError("must use datatime index")
 
-        monthly_cumultive_profit = self.equity_curve["profit"].resample("ME").last().dropna()
-        if monthly_cumultive_profit.empty:
-            return monthly_cumultive_profit
-        monthly_profit = monthly_cumultive_profit.diff()
-        monthly_profit.iloc[0] = monthly_cumultive_profit.iloc[0]
+        monthly_value = (
+            self.equity_curve["portfolio_value"].resample("M").last().dropna()
+        )
+        monthly_profit = monthly_value.diff()
+        monthly_profit.iloc[0] = self.equity_curve["profit"].iloc[0]
         self.result["monthly_profit"] = monthly_profit
         return monthly_profit
-    def performance_comparison(self,parameter:list[float]):
-        return
+
+    ##parameter example: "szzs" : 0.8, "szcz": 0.2
+    def monthly_performance_comparison_index_related(self, parameter: dict[str, float]):
+        if self.equity_curve is None or self.equity_curve.empty:
+            raise ValueError("No equity curve")
+        if not isinstance(self.equity_curve.index, pd.DatetimeIndex):
+            raise ValueError("must use datatime index")
+        if not self.indexstock:
+            raise ValueError("No indexstock")
+        start_date = self.equity_curve.index.min()
+        end_date = self.equity_curve.index.max()
+        portfolio_value = self.equity_curve["portfolio_value"].copy().sort_index()
+        daily_return = portfolio_value.pct_change(fillmethod=None)
+        monthly_return = (1 + daily_return).resample("M").prod() - 1
+        indexstock_return = {}
+        weight_index_name = []
+        for ind in self.indexstock:
+            if ind.name not in parameter.keys():
+                continue
+            weight_index_name.append(ind.name)
+            ind_dailyreturn = ind.data.loc[start_date:end_date, "Close"].pct_change(fillmethod=None)
+            ind_monthlyreturn = (1 + ind_dailyreturn).resample("M").prod() - 1
+            indexstock_return[ind.name] = ind_monthlyreturn
+        indexstock_return = pd.concat(indexstock_return, axis=1)
+        weights = pd.Series(data=parameter, index=weight_index_name, dtype="float64")
+        weights = weights / weights.sum()
+        available_weights = weights.reindex(indexstock_return.columns)
+        weighted_index_return = indexstock_return.mul(available_weights, axis=1).sum(axis=1,
+                                                                                     min_count=len(available_weights))
+        comparison = pd.concat([weighted_index_return.rename("index_return"), monthly_return.rename("port_return")],
+                               axis=1)
+        comparison["excess_return"] = (
+                comparison["port_return"] - comparison["index_return"]
+        )
+        self.result["monthly_return_comparison"] = comparison
+        self.result["weighted_indexstock_return"] = weighted_index_return
+        return comparison
+
+    def yearly_returnrate(self):
+        if self.equity_curve is None or self.equity_curve.empty:
+            raise ValueError("No equity curve")
+        if not isinstance(self.equity_curve.index, pd.DatetimeIndex):
+            raise ValueError("must use datatime index")
+        portfolio_value = self.equity_curve["portfolio_value"].copy().sort_index()
+        return(
+            portfolio_value.resample("Y").last().pct_change(fillmethod=None).rename("yearly_return")
+        )
+
+    def monthly_returnrate(self):
+        if self.equity_curve is None or self.equity_curve.empty:
+            raise ValueError("No equity curve")
+        if not isinstance(self.equity_curve.index, pd.DatetimeIndex):
+            raise ValueError("must use datatime index")
+        portfolio_value = self.equity_curve["portfolio_value"].copy().sort_index()
+        return (
+            portfolio_value
+            .resample("M")
+            .last()
+            .pct_change(fillmethod=None)
+            .rename("monthly_returnrate")
+        )
+
+    def plot(self):
+        if self.equity_curve is None or self.equity_curve.empty:
+            return
+        fig, ax = plt.subplots(figsize=(12, 6))
+        ax.plot(
+            self.equity_curve.index,
+            self.equity_curve["portfolio_value"],
+            label="Portfolio Value",
+        )
+        ax.plot(
+            self.equity_curve.index,
+            self.equity_curve["cash"],
+            label="Cash",
+        )
+        ax.plot(
+            self.equity_curve.index,
+            self.equity_curve["profit"],
+            label="Profit",
+        )
+        ax.set_title("Portfolio perfomance")
+        ax.set_xlabel("Date")
+        ax.set_ylabel("Value")
+        ax.legend()
+        plt.tight_layout()
+        plt.show()
+        plt.close(fig)

@@ -1,0 +1,18 @@
+[project]
+name = "quatitative-trading"
+version = "0.1.0"
+requires-python = ">=3.15"
+dependencies = [
+    "curl-cffi==0.17.0",
+    "matplotlib==3.11.2",
+    "numpy==2.5.4",
+    "pandas==3.1.0",
+    "protobuf==7.36.2",
+    "seaborn==0.13.2",
+    "yfinance==1.8.0",
+]
+
+[dependency-groups]
+dev = [
+    "pyrefly==1.0.0",
+]

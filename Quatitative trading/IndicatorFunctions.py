@@ -68,10 +68,10 @@ def natr(data: pd.DataFrame, period: int = 14) -> pd.Series:
 
 
 def macd(
-    close: pd.Series,
-    fast_period: int = 10,
-    slow_period: int = 23,
-    signal_period: int = 8,
+        close: pd.Series,
+        fast_period: int = 10,
+        slow_period: int = 23,
+        signal_period: int = 8,
 ) -> pd.DataFrame:
     fast = ema(close, fast_period)
     slow = ema(close, slow_period)
@@ -83,10 +83,10 @@ def macd(
     result["DEA"] = dea
     result["MACD"] = 2 * (dif - dea)
     result["goldencross"] = (
-        (dif > dea) & (dif.shift(1) <= dea.shift(1))
+            (dif > dea) & (dif.shift(1) <= dea.shift(1))
     )
     result["deadcross"] = (
-        (dif < dea) & (dif.shift(1) >= dea.shift(1))
+            (dif < dea) & (dif.shift(1) >= dea.shift(1))
     )
     result[["goldencross", "deadcross"]] = result[
         ["goldencross", "deadcross"]
@@ -117,9 +117,9 @@ def rsi(close: pd.Series, period: int = 14) -> pd.Series:
 
 
 def bollinger(
-    close: pd.Series,
-    period: int = 20,
-    deviations: float = 2.0,
+        close: pd.Series,
+        period: int = 20,
+        deviations: float = 2.0,
 ) -> pd.DataFrame:
     period = _period(period)
     middle = sma(close, period)
@@ -164,10 +164,10 @@ def donchian(data: pd.DataFrame, period: int = 20) -> pd.DataFrame:
 
 
 def keltner(
-    data: pd.DataFrame,
-    period: int = 20,
-    atr_period: int = 14,
-    multiplier: float = 2.0,
+        data: pd.DataFrame,
+        period: int = 20,
+        atr_period: int = 14,
+        multiplier: float = 2.0,
 ) -> pd.DataFrame:
     period = _period(period)
     middle = ema(data["Close"], period)
@@ -181,10 +181,10 @@ def keltner(
 
 
 def stochastic(
-    data: pd.DataFrame,
-    k_period: int = 9,
-    d_period: int = 3,
-    smooth_k: int = 3,
+        data: pd.DataFrame,
+        k_period: int = 9,
+        d_period: int = 3,
+        smooth_k: int = 3,
 ) -> pd.DataFrame:
     k_period = _period(k_period)
     d_period = _period(d_period)
@@ -212,11 +212,11 @@ def stochastic(
 
 
 def stochastic_rsi(
-    close: pd.Series,
-    rsi_period: int = 14,
-    stochastic_period: int = 14,
-    k_period: int = 3,
-    d_period: int = 3,
+        close: pd.Series,
+        rsi_period: int = 14,
+        stochastic_period: int = 14,
+        k_period: int = 3,
+        d_period: int = 3,
 ) -> pd.DataFrame:
     stochastic_period = _period(stochastic_period)
     rsi_values = rsi(close, rsi_period)
@@ -401,9 +401,9 @@ def vwap(data: pd.DataFrame) -> pd.Series:
 
 
 def trix(
-    close: pd.Series,
-    period: int = 15,
-    signal_period: int = 9,
+        close: pd.Series,
+        period: int = 15,
+        signal_period: int = 9,
 ) -> pd.DataFrame:
     first = ema(close, period)
     second = ema(first, period)
@@ -417,10 +417,10 @@ def trix(
 
 
 def tsi(
-    close: pd.Series,
-    long_period: int = 25,
-    short_period: int = 13,
-    signal_period: int = 13,
+        close: pd.Series,
+        long_period: int = 25,
+        short_period: int = 13,
+        signal_period: int = 13,
 ) -> pd.DataFrame:
     change = close.diff()
     smoothed = ema(ema(change, long_period), short_period)
@@ -437,19 +437,19 @@ def tsi(
 
 
 def awesome_oscillator(
-    data: pd.DataFrame,
-    fast_period: int = 5,
-    slow_period: int = 34,
+        data: pd.DataFrame,
+        fast_period: int = 5,
+        slow_period: int = 34,
 ) -> pd.Series:
     median_price = (data["High"] + data["Low"]) / 2
     return sma(median_price, fast_period) - sma(median_price, slow_period)
 
 
 def ultimate_oscillator(
-    data: pd.DataFrame,
-    first_period: int = 7,
-    second_period: int = 14,
-    third_period: int = 28,
+        data: pd.DataFrame,
+        first_period: int = 7,
+        second_period: int = 14,
+        third_period: int = 28,
 ) -> pd.Series:
     previous_close = data["Close"].shift(1)
     buying_pressure = data["Close"] - pd.concat(
@@ -471,7 +471,7 @@ def ultimate_oscillator(
         ranges.rolling(third_period).sum(),
     )
     return 100 * (
-        4 * first_ratio + 2 * second_ratio + third_ratio
+            4 * first_ratio + 2 * second_ratio + third_ratio
     ) / 7
 
 

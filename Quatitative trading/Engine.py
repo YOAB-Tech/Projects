@@ -5,7 +5,8 @@ import Portfolio
 import Sizer
 import Stock
 import Strategy
-from collections import defaultdict
+import Analyzer
+
 class Engine:
     def __init__(self):
         self.portfolio = Portfolio.Portfolio()
@@ -14,9 +15,11 @@ class Engine:
         self.start_date = None
         self.sizer = None
         self.all_dates = None
-        self.databuffer = defaultdict(set)
+        self.databuffer = {}
         self.result = []
         self.initialized = False
+        self.Analyzer = None
+
     def addstock(self, stock):
         if isinstance(stock, Stock.Stock):
             stock.Engine = self
@@ -27,20 +30,24 @@ class Engine:
         else:
             raise TypeError("Expected Stock or list[Stock]")
 
-    def settimespan(self,timespan:str):
+    def settimespan(self, timespan: str):
         self.timespan = timespan
         self.start_date = Helper.period_start(timespan)
-        self.portfolio.settimespan(timespan) ##todo: inspect the parameter type passed in
-    def setcash(self,amount:int):
+          ##todo: inspect the parameter type passed in
+
+    def setcash(self, amount: int):
         self.portfolio.setcash(amount)
-    def setcommision(self,commision:float):
+
+    def setcommision(self, commision: float):
         self.portfolio.setcommision(commision)
-    def addstrategy(self,strategy:Strategy.Strategy):
+
+    def addstrategy(self, strategy: Strategy.Strategy):
         if type(strategy) == list:
             for s in strategy:
                 self.portfolio.addstrategy(s)
         else:
             self.portfolio.addstrategy(strategy)
+
     def initialize(self):
         if self.timespan is None:
             raise ValueError("Timespan is required")
@@ -50,7 +57,7 @@ class Engine:
         self.sizer.initialize(self.portfolio)
         for strategy in self.portfolio.strategy:
             strategy.addsizer(self.sizer)
-        self.indicators = Indicators.Indicators(engine = self)
+        self.indicators = Indicators.Indicators(engine=self)
         self.indicators.calculateallindex()
         self.databuffer = {
             stock: stock.data.copy()
@@ -59,15 +66,19 @@ class Engine:
         self.all_dates = self.portfolio.all_dates
         self.initialized = True
         return self
+
     def run(self):
         if not self.initialized:
             self.initialize()
+        if not self.all_dates or not self.sizer:
+            raise ValueError("Not initialized")
         for date in self.all_dates:
             self.sizer.runstrategy(date)
             self.sizer.operate(date)
             self.portfolio.record_equity(date)
         self.record()
         return self.portfolio.equity_curve.copy()
+
     def record(self):
         self.result.append(
             (
@@ -75,10 +86,11 @@ class Engine:
                 self.portfolio.equity_curve.copy(),
             )
         )
+
     def reset(self):
         self.portfolio.reset()
         if self.sizer is not None:
             self.sizer.reset()
 
-
-
+    def addanalyzer(self, analyzer: Analyzer.Analyzer):
+        self.analyzer = analyzer

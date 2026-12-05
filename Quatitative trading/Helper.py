@@ -1,3 +1,4 @@
+from numpy import result_type
 import math
 
 import yfinance as yf
@@ -29,12 +30,13 @@ def period_start(period: str, end_date=None):
         "mo": pd.DateOffset(months=amount),
         "y": pd.DateOffset(years=amount),
     }
-    return end_date - offsets[unit]
+    result = end_date - offsets[unit]
+    return pd.Timestamp(result)
 
 
-def volumetransformation(volume, ratio,lotsize = 100):
-    if volume<=0 or ratio <=0:
+def volumetransformation(volume, ratio, lotsize=100):
+    if volume <= 0 or ratio <= 0:
         return 0
-    if ratio>1:
+    if ratio > 1:
         raise ValueError(f"Volume ratio {ratio} is out of range")
-    return int((volume*ratio) // lotsize) * lotsize
+    return int((volume * ratio) // lotsize) * lotsize

@@ -1,5 +1,6 @@
 import math
 from itertools import combinations
+from typing import cast
 import yfinance as yf
 import sqlite3
 import pandas as pd
@@ -55,14 +56,15 @@ conn = sqlite3.connect('stocks.db')
 wdict = {"macd": 0.4,"devour":0.3,"ma":0.1,"buylow":0.3}
 ##class stock, take real name in
 class Stock: ##TODO: check index calculation process, and add more needed indexes into consideration
-    def __init__(self,name:str,data = None):
-        self.data = data
+    def __init__(self,name:str,data: pd.DataFrame | None = None):
+        self.data: pd.DataFrame | None = data
         self.name = name
         self.buyindicator = 0
         self.sellindicator = 0
         self.related_index = stockrelation.get(self.name,[])
     def committodatabase(self):
-        self.data.to_sql(self.name,conn,if_exists='replace',index = True, index_label="Date")
+        data = cast(pd.DataFrame, self.data)
+        data.to_sql(self.name,conn,if_exists='replace',index = True, index_label="Date")
         conn.commit()
     def download(self,timespan):##imput the string of time span, ##download new data (purely)
         data = yf.download(
@@ -91,8 +93,9 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
     def update(self,start_date ):  ##handle the case where the data is stale
         if self.data is None and not self.loadfromdatabase():
             return False
-        latest_date = self.data.index.max()
-        earliest_date= self.data.index.min()
+        data = cast(pd.DataFrame, self.data)
+        latest_date = data.index.max()
+        earliest_date= data.index.min()
         changed = False
         next_date = latest_date + pd.Timedelta(days=1)
         today = pd.Timestamp.today().normalize()
@@ -110,7 +113,8 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
             if not new_data.empty:
                 new_data = new_data[new_data.index > latest_date]
                 if not new_data.empty:
-                    self.data = pd.concat([self.data,new_data]).sort_index()
+                    data = pd.concat([data,new_data]).sort_index()
+                    self.data = data
                 changed = True
         startdate = pd.Timestamp(start_date)
         if startdate < earliest_date:
@@ -126,20 +130,22 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
             if not forwarddata.empty:
                 forwarddata = forwarddata[forwarddata.index < earliest_date]
                 if not forwarddata.empty:
-                    self.data = pd.concat([self.data,forwarddata]).sort_index()
+                    data = pd.concat([data,forwarddata]).sort_index()
+                    self.data = data
                 changed = True
         return changed
     def calculateallIndex(self,macd = [10,23,8],ma = [5,20],vma = [5,20],start_timestamp = None, warmup = 200):
-        self.data = self.data.sort_index()
+        data = cast(pd.DataFrame, self.data).sort_index()
+        self.data = data
         if start_timestamp is None:
             start_pos = 0
         else:
             start_time = pd.Timestamp(start_timestamp)
-            start_pos = self.data.index.searchsorted(start_time,side = "left")
-        if start_pos >= len(self.data):
-            return self.data.iloc[0:0].copy()
+            start_pos = data.index.searchsorted(start_time,side = "left")
+        if start_pos >= len(data):
+            return data.iloc[0:0].copy()
         calculation_start = max(0,start_pos-warmup)
-        calculation_data = self.data.iloc[calculation_start:].copy()
+        calculation_data = data.iloc[calculation_start:].copy()
         close = calculation_data["Close"]
         volume =calculation_data["Volume"]
         #===================================MA and VMA calculation=================================
@@ -164,9 +170,9 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
         (dif < dea) & (dif.shift(1) >= dea.shift(1))
         )
         for column in ("goldencross", "deadcross"):
-            if column in self.data.columns:
-                self.data[column] = (
-                    self.data[column]
+            if column in data.columns:
+                data[column] = (
+                    data[column]
                     .fillna(False)
                     .astype(bool)
                 )
@@ -177,7 +183,7 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
 ##=============================syncing==================================================
         result = calculation_data.iloc[start_pos-calculation_start:].copy()
         for column in result.columns:
-            self.data.loc[result.index,column] = result[column]
+            data.loc[result.index,column] = result[column]
         return result
 
 ##==========================================================================================
@@ -185,18 +191,18 @@ class Stock: ##TODO: check index calculation process, and add more needed indexe
 ## take paremeters and do stimulation
 class Operation:
     def __init__(self, port: list[Stock], timespan: str, strategy ,weightdict: dict,
-                 stop = 0.92, target = 1.15, macd = [0.1,0.5], ma_calculation = (5,20),
+                 stop = 0.92, target = 1.15, macd =[0.1, 0.5], ma_calculation = (5,20),
                  macd_calculation = (10,23,8), vma_calculation = (5,20), sizer_adjustment = 0.5, buy_low_gauge = 5, target_selling_ratio = 0.6):
         self.port = port
         self.timespan = timespan## such as "macd" : 0, "upsell": 15, "downsell": 15
-        self.money = 0
+        self.money: float = 0
         self.indexs = sorted({
             related
             for related_indexes in stockrelation.values()
             for related in related_indexes
         }) ##record all indexs data needed in a list
         self.indexsdata = [] ##passing stock object in it
-        self.initial_money = 0
+        self.initial_money: float = 0
         self.start_date = Helper.period_start(timespan)
         self.macd = macd
         self.weight = None
@@ -212,7 +218,7 @@ class Operation:
         self.target = target
         self.stop = stop
         self.equity_curve = pd.DataFrame(columns=["cash","position_value","portfolio_value","profit",]) ##record the panorama of trades
-        self.totalprofit = 0 ##totalprofit
+        self.totalprofit: float = 0 ##totalprofit
         self.transactions = pd.DataFrame({
             "averageprice": pd.Series(dtype="float64"),
             "volume": pd.Series(dtype="int64"),
@@ -253,14 +259,15 @@ class Operation:
                     *[f"MA{window}" for window in self.ma_calculation],
                     *[f"VMA{window}" for window in self.vma_calculation],
                 ]
-                indicator_data = stock.data[indicator_columns]
+                stock_data = cast(pd.DataFrame, stock.data)
+                indicator_data = cast(pd.DataFrame, stock_data[indicator_columns])
                 missing = indicator_data.isna().any(axis=1).to_numpy()
                 cursor = len(missing) -1
                 while cursor >= 0 and missing[cursor]:
                     cursor -= 1
                 tail_start = cursor+1
                 if tail_start < len(missing):
-                    first_missing_date = stock.data.index[tail_start]
+                    first_missing_date = stock_data.index[tail_start]
                     stock.calculateallIndex(
                         macd=self.macd_calculation,
                         ma=self.ma_calculation,
@@ -286,7 +293,7 @@ class Operation:
             sorted({
                 date
                 for stock in self.port
-                for date in stock.data.index
+                for date in cast(pd.DataFrame, stock.data).index
                 if date >= self.start_date
             }),
             name="date",
@@ -307,7 +314,7 @@ class Operation:
             {
                 date
                 for stock in self.port
-                for date in stock.data.index
+                for date in cast(pd.DataFrame, stock.data).index
                 if date >= self.start_date
             }
         )
@@ -321,9 +328,11 @@ class Operation:
         )
             ## initialize transactions dataframe, add more attributes later
     def buy(self, chosenstock: Stock,date: int, price: float, volume: int, show = False) -> bool:
+        stock_data = cast(pd.DataFrame, chosenstock.data)
+        price_scope = cast(pd.DataFrame, self.price_flunctuating_scope)
         old_volume = self.transactions.loc[chosenstock.name,"volume"]
         if old_volume == 0:
-            self.price_flunctuating_scope.loc[chosenstock.name,["stop","target"]] = [
+            price_scope.loc[chosenstock.name,["stop","target"]] = [
                 self.stop,
                 self.target,
             ]
@@ -337,7 +346,7 @@ class Operation:
         self.totalprofit -= price*volume
         sn = chosenstock.name
         ## modifying transactions
-        newrow = {"name": chosenstock.name,"date" : chosenstock.data.index[date],"price" : price,"volume" : volume,"buy" : True}
+        newrow = {"name": chosenstock.name,"date" : stock_data.index[date],"price" : price,"volume" : volume,"buy" : True}
         self.operations = pd.concat([self.operations,pd.DataFrame([newrow])],ignore_index = True)
         lastindex = self.operations.index[-1]
         self.operations.loc[lastindex,"totalprice"] = price*volume
@@ -345,14 +354,15 @@ class Operation:
         old_price = self.transactions.loc[sn,"averageprice"]
         self.transactions.loc[sn,"volume"] +=volume
         self.transactions.loc[sn,"averageprice"] = (old_price*old_volume+price*volume) / (old_volume+volume)
-        self.transactions.loc[sn,"date"] = chosenstock.data.index[date]
+        self.transactions.loc[sn,"date"] = stock_data.index[date]
         name = chosenstock.name
-        actualdate = chosenstock.data.index[date]
+        actualdate = stock_data.index[date]
         if show:
             print(f"Buy {name} at {actualdate}, {volume} in price {price}, total price {volume*price}")
             print(self.totalprofit)
         return True
     def sell(self, chosenstock: Stock, date: int, price: float, volume: int,show =False) -> bool:
+        stock_data = cast(pd.DataFrame, chosenstock.data)
         if volume == 0:
             return False
         sn = chosenstock.name
@@ -362,7 +372,7 @@ class Operation:
             return False
         self.money += price*volume
         self.totalprofit += price * volume
-        newrow = {"name": chosenstock.name,"date" : chosenstock.data.index[date],"price" : price,"volume" : volume,"buy" : False}
+        newrow = {"name": chosenstock.name,"date" : stock_data.index[date],"price" : price,"volume" : volume,"buy" : False}
         self.operations = pd.concat([self.operations,pd.DataFrame([newrow])],ignore_index = True)
         lastindex = self.operations.index[-1]
         self.operations.loc[lastindex, "totalprice"] = -price * volume
@@ -373,13 +383,13 @@ class Operation:
         if volume == old_volume:
             self.transactions.loc[sn,"averageprice"] = 0
         name = chosenstock.name
-        actualdate = chosenstock.data.index[date]
+        actualdate = stock_data.index[date]
         if show:
             print(f"Sell {name} at {actualdate}, {volume} in price {price}, total price {volume*price}")
             print(f"Current profit{int(self.totalprofit)}, {int(self.money)}remains")
         return True
     def prepare_closing_price(self,all_dates):
-        closing_prices = pd.DataFrame({st.name:st.data['Close']
+        closing_prices = pd.DataFrame({st.name:cast(pd.DataFrame, st.data)['Close']
                                        for st in self.port})
         closing_prices = closing_prices.sort_index()
         closing_prices = closing_prices.reindex(all_dates).ffill()
@@ -445,7 +455,7 @@ class Operation:
     # weight < 0: what's the proportion of current holding volume needed to be sold
     def _precompute_signals(self):
         for stock in self.port:
-            data = stock.data.sort_index()
+            data = cast(pd.DataFrame, stock.data).sort_index()
             previous = data.shift(1)
             before_previous = data.shift(2)
 
@@ -510,8 +520,9 @@ class Operation:
 
             for index_stock in self.indexsdata:
                 if index_stock.name in stock.related_index:
+                    index_data = cast(pd.DataFrame, index_stock.data)
                     related_changes.append(
-                        index_stock.data["Weekly_pct_change"]
+                        index_data["Weekly_pct_change"]
                         .reindex(data.index)
                     )
 
@@ -549,6 +560,7 @@ class Operation:
             stock.data = data
     def calculateweight(self,date): ##calculate the buying weight / selling weight for each stocks in every date possible
         macdindex = self.macd
+        weight = cast(pd.DataFrame, self.weight)
         signal_columns = {
             "macd": "signal_macd",
             "devour": "signal_devour",
@@ -562,19 +574,20 @@ class Operation:
             "ma": "signal_sell_ma",
         }
         usage = self.strategy
-        all_dates = self.weight.index
+        all_dates = weight.index
         minimum_history = 34
         p = date
         interactive_list = {}
         for st in self.port:
-            if p not in st.data.index:
+            stock_data = cast(pd.DataFrame, st.data)
+            if p not in stock_data.index:
                 continue
-            row = st.data.loc[p]
+            row = stock_data.loc[p]
             weightcurrent = 0.0
             for factor in self.strategy:
                 column = signal_columns.get(factor)
                 if column and bool(row[column]):
-                    weightcurrent+= self.weight[factor]
+                    weightcurrent+= weight[factor]
             if(
                 self.transactions.loc[st.name,"volume"] > 0
                 and p > self.transactions.loc[st.name,"date"]
@@ -582,26 +595,28 @@ class Operation:
                 for factor in self.strategy:
                     column = sell_columns.get(factor)
                     if column and bool(row[column]):
-                        weightcurrent-= self.weight[factor]
+                        weightcurrent-= weight[factor]
                 interactive_list[st] = weightcurrent
-            self.weight.loc[p, st.name] = weightcurrent
+            weight.loc[p, st.name] = weightcurrent
         ##=================================================adjusting weight interactively
         adjustinglist = list(interactive_list.keys())
         fulfilled_stlist = []
         for st in interactive_list.keys():
-            position = st.data.index.get_loc(p)
-            previousclose = st.data.iloc[position-1]["Close"]
+            stock_data = cast(pd.DataFrame, st.data)
+            position = cast(int, stock_data.index.get_loc(p))
+            previousclose = stock_data.iloc[position-1]["Close"]
             if previousclose >= self.transactions.loc[st.name, "averageprice"] * (1+self.sizer_adjustment):
                 fulfilled_stlist.append((st,round((previousclose - self.transactions.loc[st.name, "averageprice"])/ self.transactions.loc[st.name,"averageprice"],2)))
         num = len(fulfilled_stlist)
         availablemoney = 0
         for st in adjustinglist:
-            position = st.data.index.get_loc(p)
-            previousclose = st.data.iloc[position-1]["Close"]
+            stock_data = cast(pd.DataFrame, st.data)
+            position = cast(int, stock_data.index.get_loc(p))
+            previousclose = stock_data.iloc[position-1]["Close"]
             if previousclose < self.transactions.loc[st.name,"averageprice"]:
-                self.weight.loc[p,st.name] = self.sizer_adjustment * -1
-                sellingvolume = Helper.volumetransformation(volume = self.transactions.loc[st.name,"volume"],ratio = abs(self.weight.loc[p,st.name]))
-                availablemoney = availablemoney + sellingvolume*st.data.loc[p,"Open"]
+                weight.loc[p,st.name] = self.sizer_adjustment * -1
+                sellingvolume = Helper.volumetransformation(volume = self.transactions.loc[st.name,"volume"],ratio = abs(weight.loc[p,st.name]))
+                availablemoney = availablemoney + sellingvolume*stock_data.loc[p,"Open"]
         profit_pct_list = [st[1] for st in fulfilled_stlist]
         pctsum = sum(profit_pct_list)
         profit_pct_dict = {}
@@ -614,7 +629,7 @@ class Operation:
                     2,
                 )
         for key in profit_pct_dict.keys():
-            self.weight.loc[p,key.name] += profit_pct_dict[key]
+            weight.loc[p,key.name] += profit_pct_dict[key]
                 #todo:fulfilling calculate weight
             #todo:add another strategy written in strategy.md
             ##calculating independent weight
@@ -622,10 +637,12 @@ class Operation:
     ##======================================================Strategy functions=======================================
     ##read the factor and execute it to get the corresponding data
     def run(self,show = False):
+        weight = cast(pd.DataFrame, self.weight)
+        price_scope = cast(pd.DataFrame, self.price_flunctuating_scope)
         all_dates = sorted({
             current_date
             for stock in self.port
-            for current_date in stock.data.index
+            for current_date in cast(pd.DataFrame, stock.data).index
             if current_date >= self.start_date
         })
         minimum_history = 34
@@ -633,17 +650,19 @@ class Operation:
         for d in all_dates:
             self.calculateweight(d)
             for st in self.port:
-                if d not in st.data.index:
+                stock_data = cast(pd.DataFrame, st.data)
+                if d not in stock_data.index:
                     continue
-                st.data = st.data.sort_index()
+                stock_data = stock_data.sort_index()
+                st.data = stock_data
                 ##rl --> real index ( im too lazy to change i to date)
-                rl = st.data.index.get_loc(d)
-                current_weight = self.weight.loc[d,st.name]
+                rl = cast(int, stock_data.index.get_loc(d))
+                current_weight = weight.loc[d,st.name]
                 if rl < minimum_history:
                     continue
-                row = st.data.iloc[rl]
-                previous = st.data.iloc[rl-1]
-                before_previous = st.data.iloc[rl-2]
+                row = stock_data.iloc[rl]
+                previous = stock_data.iloc[rl-1]
+                before_previous = stock_data.iloc[rl-2]
     ##===============buy operation===================================
                 if current_weight > 0:
                     entry_price = row["Open"]
@@ -654,9 +673,9 @@ class Operation:
     ##================sell determination====================================
                 if self.transactions.loc[st.name,"volume"] > 0 and d > self.transactions.loc[st.name, "date"]: ## if price > the average price of the holding price then sold all
                     boughtprice = self.transactions.loc[st.name,"averageprice"]
-                    targetratio = self.price_flunctuating_scope.loc[st.name,"target"]
+                    targetratio = price_scope.loc[st.name,"target"]
                     targetprice = boughtprice * targetratio
-                    stopprice = boughtprice * self.price_flunctuating_scope.loc[st.name,"stop"]
+                    stopprice = boughtprice * price_scope.loc[st.name,"stop"]
                     volume = self.transactions.loc[st.name,"volume"]
                     high = row["High"]
                     low = row["Low"]
@@ -679,14 +698,14 @@ class Operation:
                         if targetsellingvolume > 0:
                             sold = self.sell(st,rl,open_price,targetsellingvolume,show = show)
                             if sold and self.transactions.loc[st.name,"volume"] > 0:
-                                self.price_flunctuating_scope.loc[st.name,"stop"] = self.price_flunctuating_scope.loc[st.name,"stop"]*targetratio
-                                self.price_flunctuating_scope.loc[st.name,"target"] = targetratio **2
+                                price_scope.loc[st.name,"stop"] = price_scope.loc[st.name,"stop"]*targetratio
+                                price_scope.loc[st.name,"target"] = targetratio **2
                     elif high >= targetprice:
                         if targetsellingvolume > 0:
                             sold = self.sell(st,rl,targetprice,targetsellingvolume,show = show)
                             if sold and self.transactions.loc[st.name,"volume"] > 0:    
-                                self.price_flunctuating_scope.loc[st.name,"stop"] = self.price_flunctuating_scope.loc[st.name,"stop"]*targetratio
-                                self.price_flunctuating_scope.loc[st.name,"target"] = targetratio **2
+                                price_scope.loc[st.name,"stop"] = price_scope.loc[st.name,"stop"]*targetratio
+                                price_scope.loc[st.name,"target"] = targetratio **2
     ##==================calculating position value=============================
             ##Todo: optimize the logic of showing results
             position_value = 0.0
@@ -781,6 +800,21 @@ def backtest(stop:float,target:float,strategy,showresult = False)->pd.DataFrame:
         teststrategy.showresult()
         teststrategy.showstock(Stock("zgly"))
     return equity_curve
+
+def create_backtest_operation() -> Operation:
+    tradable_names = ['gyfl', 'zgly', 'lxjm', 'hgkj', 'sydl']
+    teststocklist = [Stock(name) for name in tradable_names]
+    operation = Operation(
+        teststocklist,
+        "2y",
+        [],
+        weightdict=wdict,
+        stop=0.86,
+        target=1.18,
+    )
+    operation.addcash(100000)
+    operation.initialize()
+    return operation
 
 ##Todo: Write different stimulation and backtest, change the paremeters so we can find the most profitable Strategy
 
