@@ -7,8 +7,8 @@ import pandas as pd
 from . import IndicatorFunctions as functions
 
 if TYPE_CHECKING:
-    from . import Engine
-    from . import Stock
+    from ..core import Engine
+    from ..core import Stock
 
 
 class Indicators:

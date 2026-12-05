@@ -1,10 +1,10 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 import pandas as pd
-from fool import Analyzer
-from fool import Engine
-from fool import Stock
-from fool import Strategy
+from fool.analysis import Analyzer
+from fool.core import Engine
+from fool.core import Stock
+from fool.strategy import Strategy
 stockdic = {}
 stocks = ['601138.SS', '601600.SS','002475.SZ','000988.SZ','603920.SS']
 stockdic['gyfl'] = stocks[0]
