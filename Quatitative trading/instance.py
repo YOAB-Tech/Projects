@@ -120,15 +120,24 @@ class ma_strategy(Strategy.Strategy):
 class pursue_trending(Strategy.Strategy):
     priority = 3
     name = "trending"
-    sizerparameter = {}
-    functionparameter = {}
+    param = ("single","signal")
+    sizerparameter = {"buy_parameter":0.4}
+    functionparameter = {"pct_change": 0.5,"volume_proportion":1.6}
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         if not product:
             return
-        st = product[0]
+        st: Stock.Stock = product[0]
         intindex = st.getiindex(date)
-        previousclose = st.closeprice(intindex-1)
-        previousopen = st.openprice(intindex-1)
+        pct_change = st.daily_pct_change(intindex-1)
+        previousvolume = st.volume(intindex-1)
+        beforepreviousvolume = st.volume(intindex-2)
+        signal = (
+            previousvolume >= self.functionparameter["volume_proportion"]*beforepreviousvolume
+            and pct_change >= self.functionparameter["pct_change"]
+        )
+        if signal:
+            self.order(stock = st, date = date, parameter = self.sizerparameter["buy_parameter"], price = st.openprice(intindex))
+
 
 
 class limit_prevent_loss_strategy(Strategy.Strategy):
@@ -215,6 +224,16 @@ class devourstrategy(Strategy.Strategy):
         if sellingsignal:
             self.close(st,date,st.openprice(iindex),parameter=self.sizerparameter["sell_parameter"])
 
+class adjust(Strategy.Strategy):
+    priority = 0
+    name = "adjust"
+    param = ("global", "signal")
+    sizerparameter = {}
+    functionparameter = {}
+
+    def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
+        st = product
+
 
 def main():
     stocklist = [Stock.Stock(name=stockname, index=stockindex) for (stockname, stockindex) in stockdic.items()]
@@ -233,10 +252,11 @@ def main():
     macdstr = Helper.build_strategy(macdstrategy)
     devourstr = Helper.build_strategy(devourstrategy)
     prevent_loss = Helper.build_strategy(limit_prevent_loss_strategy)
+    pursue_trend = Helper.build_strategy(pursue_trending)
     sell_profit = Helper.build_strategy(limit_sell_profit_strategy)
     ma = Helper.build_strategy(ma_strategy)
-    my_engine.addstrategy([macdstr, devourstr, prevent_loss, sell_profit,ma])
-    my_engine.initialize(refresh=True)
+    my_engine.addstrategy([macdstr, devourstr, prevent_loss, sell_profit,ma,pursue_trend])
+    my_engine.initialize(refresh=False)
     result = my_engine.run()
     analyzer.initialize(my_engine)
     analyzer.plot()

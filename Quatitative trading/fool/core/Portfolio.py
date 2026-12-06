@@ -115,7 +115,7 @@ class Portfolio:
                                                             + gross_cost
                                                             + commission
                                                     ) / (old_volume + volume)
-        self.transactions.loc[sn, "date"] = date
+        self.transactions.loc[sn, "date"] = date ##todo:solve bought date issue
         name = stock.name
         actualdate = date
         if show:
