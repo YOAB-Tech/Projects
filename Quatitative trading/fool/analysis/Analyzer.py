@@ -53,6 +53,13 @@ class Analyzer:
         profitdiff = self.equity_curve["profit"].diff()
         print(f"maxdrawdown{profitdiff.min()}, maxstride{profitdiff.max()}")
 
+    def operations(self):
+        if self.equity_curve is None or self.equity_curve.empty:
+            raise ValueError("No equity curve")
+        if self.portfolio is None:
+            raise ValueError("No portfolio")
+        print(f"operations {len(self.portfolio.operations)}")
+
     ##parameter example: "szzs" : 0.8, "szcz": 0.2
     def monthly_performance_comparison_index_related(self, parameter: dict[str, float]):
         if self.equity_curve is None or self.equity_curve.empty:

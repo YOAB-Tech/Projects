@@ -440,3 +440,12 @@ class Stock:  ##TODO: check index calculation process, and add more needed index
         if self.Engine is None:
             raise RuntimeError(f"No engine attached to {self.symbol}")
         return pd.Timestamp(self.Engine.portfolio.getboughtdate(self))
+
+    def getprofitpct(self, date:int) -> float:
+        if self.Engine is None:
+            raise RuntimeError(f"No engine attached to {self.symbol}")
+        closeprice = self.closeprice(date)
+        boughtprice = self.getboughtprice()
+        if boughtprice <=0:
+            return 0
+        return round((closeprice - boughtprice) / boughtprice,4)

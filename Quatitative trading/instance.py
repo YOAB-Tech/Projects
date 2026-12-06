@@ -28,7 +28,7 @@ class macdstrategy(Strategy.Strategy):  ##an example of how to use strategy clas
     name = "macd"
     param = ("single", "signal")
     functionparameter = {"macd": 0.1, "macdbefore": 0.5}
-    sizerparameter = {"buy_parameter": 0.5,"sell_parameter":1}
+    sizerparameter = {"buy_parameter": 0.6,"sell_parameter":1}
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         if not product:
             return
@@ -65,7 +65,7 @@ class macdstrategy(Strategy.Strategy):  ##an example of how to use strategy clas
                 and before_previous["DIF"] < parameter["macdbefore"]
                 and previous["VMA5"] > previous["VMA20"]
                 and before_previous["VMA5"] <= before_previous["VMA20"]
-                and previous["Open"] >= previous["Close"] * 0.99
+                and st.openprice(realindex) >= previous["Close"] * 0.99
         )
         if signal:
             self.order(st, date, st.openprice(realindex), parameter=self.sizerparameter["buy_parameter"])
@@ -116,12 +116,13 @@ class ma_strategy(Strategy.Strategy):
             self.order(st,date = date, parameter = self.sizerparameter["buy_parameter"],price = openprice)
         if sellsignal:
             self.close(st,date = date,price = openprice, parameter = self.sizerparameter["sell_parameter"])
+    ##todo: inspect strategy ma and macd
 
 class pursue_trending(Strategy.Strategy):
     priority = 3
     name = "trending"
     param = ("single","signal")
-    sizerparameter = {"buy_parameter":0.4}
+    sizerparameter = {"buy_parameter":0.6}
     functionparameter = {"pct_change": 0.5,"volume_proportion":1.6}
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         if not product:
@@ -187,6 +188,7 @@ class limit_sell_profit_strategy(Strategy.Strategy):
         openprice = st.openprice(realindex)
         if highprice >= run_profit:
             self.close(st,date = date, price = max(openprice,run_profit),parameter = self.sizerparameter["selllimit"])
+    ##todo:adjust strate
 
 class devourstrategy(Strategy.Strategy):
     priority = 2
@@ -225,14 +227,124 @@ class devourstrategy(Strategy.Strategy):
             self.close(st,date,st.openprice(iindex),parameter=self.sizerparameter["sell_parameter"])
 
 class adjust(Strategy.Strategy):
-    priority = 0
+    priority = 4
     name = "adjust"
-    param = ("global", "signal")
-    sizerparameter = {}
-    functionparameter = {}
+    param = ("global", "direct")
+    sizerparameter = {"adjust_lossing": 0.7}
+    functionparameter = {"run_profit": 1.1}
 
-    def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
-        st = product
+    def applystrategy(self, parameter, product, date):
+        profit_st = {}
+        loss_st = []
+
+        total_held_value = 0.0
+
+        for st in product:
+            dateindex = st.getiindex(date)
+
+            if dateindex < 1:
+                continue
+
+            held_volume = st.getheldvolume()
+
+            if held_volume <= 0:
+                continue
+
+            previous_pct = st.getprofitpct(dateindex - 1)
+
+            if previous_pct > self.functionparameter["run_profit"] - 1:
+                profit_st[st] = previous_pct
+            elif previous_pct < 0:
+                loss_st.append(st)
+
+        available_money = 0.0
+
+        for st in loss_st:
+            dateindex = st.getiindex(date)
+            open_price = st.openprice(dateindex)
+            held_volume = st.getheldvolume()
+
+            loss_volume = int(
+                held_volume
+                * self.sizerparameter["adjust_lossing"]
+                // 100
+                * 100
+            )
+
+            if loss_volume <= 0:
+                continue
+
+            gross_proceeds = loss_volume * open_price
+            commission = (
+                self.sizer.portfolio.commission
+                * gross_proceeds
+            )
+
+            self.close(
+                stock=st,
+                date=date,
+                price=open_price,
+                volume=loss_volume,
+            )
+
+            available_money += gross_proceeds - commission
+
+        if not profit_st or available_money <= 0:
+            return
+
+        totalpct = sum(profit_st.values())
+
+        if totalpct <= 0:
+            return
+
+        remaining_money = available_money
+
+        for st in sorted(
+            profit_st.keys(),
+            key=lambda x: profit_st[x],
+            reverse=True,
+        ):
+            dateindex = st.getiindex(date)
+            open_price = st.openprice(dateindex)
+
+            money_usage = (
+                available_money
+                * profit_st[st]
+                / totalpct
+            )
+            money_usage = min(money_usage, remaining_money)
+
+            buy_volume = int(
+                money_usage
+                // (
+                    open_price
+                    * (1 + self.sizer.portfolio.commission)
+                )
+                // 100
+                * 100
+            )
+
+            if buy_volume <= 0:
+                continue
+
+            actual_cost = (
+                buy_volume
+                * open_price
+                * (1 + self.sizer.portfolio.commission)
+            )
+
+            self.order(
+                stock=st,
+                date=date,
+                price=open_price,
+                volume=buy_volume,
+            )
+
+            remaining_money -= actual_cost
+
+            if remaining_money <= 0:
+                break
+##todo:understand this logic
 
 
 def main():
@@ -253,6 +365,7 @@ def main():
     devourstr = Helper.build_strategy(devourstrategy)
     prevent_loss = Helper.build_strategy(limit_prevent_loss_strategy)
     pursue_trend = Helper.build_strategy(pursue_trending)
+    adjusting = Helper.build_strategy(adjust)
     sell_profit = Helper.build_strategy(limit_sell_profit_strategy)
     ma = Helper.build_strategy(ma_strategy)
     my_engine.addstrategy([macdstr, devourstr, prevent_loss, sell_profit,ma,pursue_trend])
@@ -263,6 +376,7 @@ def main():
     analyzer.monthly_profit(show = True)
     analyzer.maxdrawdown()
     analyzer.maxprofit()
+    analyzer.operations()
     print(analyzer.monthly_performance_comparison_index_related(parameter = {'szzs':0.5,'szcz':0.5}))
 
     return result
