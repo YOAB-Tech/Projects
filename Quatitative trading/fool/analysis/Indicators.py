@@ -126,7 +126,23 @@ class Indicators:
         result: pd.DataFrame,
     ) -> pd.DataFrame:
         for column in result.columns:
-            product.data.loc[result.index, column] = result[column]
+            values = result[column]
+
+            if column not in product.data.columns:
+                product.data[column] = values
+                continue
+
+            target_dtype = product.data[column].dtype
+
+            if (
+                pd.api.types.is_bool_dtype(values.dtype)
+                and pd.api.types.is_numeric_dtype(target_dtype)
+            ):
+                values = values.fillna(False).astype(target_dtype)
+            elif pd.api.types.is_bool_dtype(target_dtype):
+                values = values.fillna(False).astype(bool)
+
+            product.data.loc[values.index, column] = values
         return result
 
     @staticmethod
@@ -143,10 +159,7 @@ class Indicators:
         calculation_start: int,
         name: str,
     ) -> pd.DataFrame:
-        for column in result.columns:
-            calculation_data[column] = result[column]
-
-        self._write_result(product, calculation_data)
+        self._write_result(product, result)
         self._mark_calculated(product, name)
 
         return result.iloc[

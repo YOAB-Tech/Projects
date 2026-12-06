@@ -4,7 +4,7 @@ from . import Stock
 from ..analysis import Analyzer
 from ..analysis import Indicators
 from ..strategy import Sizer
-from ..strategy import Strategy
+
 from ..utils import Helper
 
 class Engine:
@@ -18,7 +18,7 @@ class Engine:
         self.databuffer = {}
         self.result = []
         self.initialized = False
-        self.Analyzer = None
+        self.analyzer = None
 
     def addstock(self, stock):
         if isinstance(stock, Stock.Stock):
@@ -33,6 +33,8 @@ class Engine:
     def settimespan(self, timespan: str):
         self.timespan = timespan
         self.start_date = Helper.period_start(timespan)
+        if self.portfolio is not None:
+            self.portfolio.settimespan(timespan)
           ##todo: inspect the parameter type passed in
 
     def setcash(self, amount: int):
@@ -41,18 +43,17 @@ class Engine:
     def setcommision(self, commision: float):
         self.portfolio.setcommision(commision)
 
-    def addstrategy(self, strategy: Strategy.Strategy):
+    def addstrategy(self, strategy):
         if type(strategy) == list:
             for s in strategy:
                 self.portfolio.addstrategy(s)
         else:
             self.portfolio.addstrategy(strategy)
 
-    def initialize(self):
+    def initialize(self, refresh = False):
         if self.timespan is None:
             raise ValueError("Timespan is required")
-        self.portfolio.initialize()
-        self.portfolio.settimespan(self.timespan)
+        self.portfolio.initialize(refresh = refresh)
         self.sizer = Sizer.Sizer()
         self.sizer.initialize(self.portfolio)
         for strategy in self.portfolio.strategy:
@@ -76,6 +77,8 @@ class Engine:
             self.sizer.runstrategy(date)
             self.sizer.operate(date)
             self.portfolio.record_equity(date)
+        if self.analyzer is not None:
+            self.analyzer.initialize(self)
         self.record()
         return self.portfolio.equity_curve.copy()
 
@@ -91,6 +94,6 @@ class Engine:
         self.portfolio.reset()
         if self.sizer is not None:
             self.sizer.reset()
-
+        self.initialized = False
     def addanalyzer(self, analyzer: Analyzer.Analyzer):
         self.analyzer = analyzer

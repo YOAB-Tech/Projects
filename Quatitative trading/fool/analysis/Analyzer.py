@@ -24,19 +24,34 @@ class Analyzer:
         self.indexstock = self.portfolio.indexstock
         self.equity_curve = self.portfolio.equity_curve.copy()
 
-    def monthly_profit(self):
+    def monthly_profit(self,show = False):
         if self.equity_curve is None or self.equity_curve.empty:
             raise ValueError("No equity curve")
         if not isinstance(self.equity_curve.index, pd.DatetimeIndex):
             raise ValueError("must use datatime index")
 
         monthly_value = (
-            self.equity_curve["portfolio_value"].resample("M").last().dropna()
+            self.equity_curve["portfolio_value"].resample("ME").last().dropna()
         )
         monthly_profit = monthly_value.diff()
         monthly_profit.iloc[0] = self.equity_curve["profit"].iloc[0]
         self.result["monthly_profit"] = monthly_profit
+        if show:
+            print(monthly_profit)
         return monthly_profit
+
+    def maxprofit(self):
+        if self.equity_curve is None or self.equity_curve.empty:
+            raise ValueError("No equity curve")
+        else:
+            maxprofit = max(self.equity_curve["profit"])
+            print(f"maxprofit{maxprofit}")
+
+    def maxdrawdown(self):
+        if self.equity_curve is None or self.equity_curve.empty:
+            raise ValueError("No equity curve")
+        profitdiff = self.equity_curve["profit"].diff()
+        print(f"maxdrawdown{profitdiff.min()}, maxstride{profitdiff.max()}")
 
     ##parameter example: "szzs" : 0.8, "szcz": 0.2
     def monthly_performance_comparison_index_related(self, parameter: dict[str, float]):
@@ -49,19 +64,23 @@ class Analyzer:
         start_date = self.equity_curve.index.min()
         end_date = self.equity_curve.index.max()
         portfolio_value = self.equity_curve["portfolio_value"].copy().sort_index()
-        daily_return = portfolio_value.pct_change(fillmethod=None)
-        monthly_return = (1 + daily_return).resample("M").prod() - 1
+        daily_return = portfolio_value.pct_change(fill_method=None)
+        monthly_return = (1 + daily_return).resample("ME").prod() - 1
         indexstock_return = {}
         weight_index_name = []
         for ind in self.indexstock:
             if ind.name not in parameter.keys():
                 continue
             weight_index_name.append(ind.name)
-            ind_dailyreturn = ind.data.loc[start_date:end_date, "Close"].pct_change(fillmethod=None)
-            ind_monthlyreturn = (1 + ind_dailyreturn).resample("M").prod() - 1
+            ind_dailyreturn = ind.data.loc[start_date:end_date, "Close"].pct_change(fill_method=None)
+            ind_monthlyreturn = (1 + ind_dailyreturn).resample("ME").prod() - 1
             indexstock_return[ind.name] = ind_monthlyreturn
         indexstock_return = pd.concat(indexstock_return, axis=1)
+        if indexstock_return is None and indexstock_return.empty:
+            raise ValueError("No indexstock")
         weights = pd.Series(data=parameter, index=weight_index_name, dtype="float64")
+        if weights.isna().any() or weights.sum() == 0:
+            raise ValueError("No weights")
         weights = weights / weights.sum()
         available_weights = weights.reindex(indexstock_return.columns)
         weighted_index_return = indexstock_return.mul(available_weights, axis=1).sum(axis=1,
@@ -82,7 +101,7 @@ class Analyzer:
             raise ValueError("must use datatime index")
         portfolio_value = self.equity_curve["portfolio_value"].copy().sort_index()
         return(
-            portfolio_value.resample("Y").last().pct_change(fillmethod=None).rename("yearly_return")
+            portfolio_value.resample("YE").last().pct_change(fill_method=None).rename("yearly_return")
         )
 
     def monthly_returnrate(self):
@@ -93,9 +112,9 @@ class Analyzer:
         portfolio_value = self.equity_curve["portfolio_value"].copy().sort_index()
         return (
             portfolio_value
-            .resample("M")
+            .resample("ME")
             .last()
-            .pct_change(fillmethod=None)
+            .pct_change(fill_method=None)
             .rename("monthly_returnrate")
         )
 

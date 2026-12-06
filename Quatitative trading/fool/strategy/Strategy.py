@@ -59,16 +59,16 @@ class Strategy:
         if self.sizer is None:
             return None
         if self.param[1] == "signal":
-            self.sizer.addweight(stock, date, parameter, price)
+            self.sizer.addweight(stock, parameter, date, price)
             self.availableexecution -= 1
-        if self.param[1] == "direct":
-            self.sizer.adddirect(stock, date, volume, price)
+        elif self.param[1] == "direct":
+            self.sizer.adddirect(stock, volume, date, price)
             self.availableexecution -= 1
-        if self.param[1] == "proportion_loss":
-            self.sizer.addproportion_loss(stock, date, parameter, price)
+        elif self.param[1] == "proportion_loss":
+            self.sizer.addproportion_loss(stock, parameter, date, price)
             self.availableexecution -= 1
-        if self.param[1] == "proportion_profit":
-            self.sizer.addproportion_profit(stock, date, parameter, price)
+        elif self.param[1] == "proportion_profit":
+            self.sizer.addproportion_profit(stock, parameter, date, price)
             self.availableexecution -= 1
         return None
 
@@ -78,19 +78,21 @@ class Strategy:
             return None
         if date <= stock.getboughtdate():
             return False
+        if stock.getheldvolume() == 0:
+            return False
         if self.sizer is None:
             return None
         if self.param[1] == "signal":
-            self.sizer.addweight(stock, date, -parameter, price)
+            self.sizer.addweight(stock, -parameter, date, price)
             self.availableexecution -= 1
         elif self.param[1] == "direct":
-            self.sizer.adddirect(stock, date, -volume, price)
+            self.sizer.adddirect(stock, -volume, date, price)
             self.availableexecution -= 1
         elif self.param[1] == "proportion_loss":
-            self.sizer.addproportion_loss(stock, date, -parameter, price)
+            self.sizer.addproportion_loss(stock, -parameter, date, price)
             self.availableexecution -= 1
         elif self.param[1] == "proportion_profit":
-            self.sizer.addproportion_profit(stock, date, -parameter, price)
+            self.sizer.addproportion_profit(stock, -parameter, date, price)
             self.availableexecution -= 1
         return None
 

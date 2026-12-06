@@ -34,7 +34,7 @@ class Sizer:
             raise ValueError("Order price must be positive")
         if tag == "direct":
             size = int(size)
-        if tag in {
+        elif tag in {
             "signal",
             "proportion_loss",
             "proportion_profit",
@@ -97,33 +97,26 @@ class Sizer:
                 else:
                     self.portfolio.sell(stock, date=date, volume=abs(int(size)), price=price)
             elif tag == "proportion_loss":
-                if size > 0:
-                    volume = self._buying_volume(price, size)
-                    if openprice <= price:
-                        self.portfolio.buy(stock, date=date, volume=volume, price=price)
-                    if lowprice <= price <= highprice:
-                        self.portfolio.buy(stock, date=date, volume=volume, price=price)
-                else:
-                    volume = Helper.volumetransformation(volume=self.portfolio.transactions.loc[stock, "volume"],
-                                                         ratio=abs(size))
-                    if openprice <= price:
-                        self.portfolio.sell(stock, date=date, volume=volume, price=price)
-                    if lowprice <= price <= highprice:
-                        self.portfolio.sell(stock, date=date, volume=volume, price=price)
+                if lowprice <= price:
+                    fill_price = min(price,openprice)
+                    if size > 0:
+                        volume = self._buying_volume(fill_price, size)
+                        self.portfolio.buy(stock, date=date, volume=volume, price=fill_price)
+                    else:
+                        held = int(self.portfolio.transactions.loc[stock, "volume"])
+                        volume = Helper.volumetransformation(held, abs(size))
+                        self.portfolio.sell(stock, date=date, volume=volume, price=fill_price)
+
             elif tag == "proportion_profit":
-                if size >= 0:
-                    buyingvolume = self._buying_volume(price, size)
-                    if openprice >= price:
-                        self.portfolio.buy(stock, date, openprice, volume=buyingvolume)
-                    elif lowprice <= price <= highprice:
-                        self.portfolio.buy(stock, date, price, volume=buyingvolume)
-                else:
-                    volume = Helper.volumetransformation(volume=self.portfolio.transactions.loc[stock, "volume"],
-                                                         ratio=abs(size))
-                    if openprice >= price:
-                        self.portfolio.sell(stock, date, open, volume=volume)  ##todo:add strategy counting system
-                    elif lowprice <= price <= highprice:
-                        self.portfolio.sell(stock, date, price, volume=volume)
+                if highprice >= price:
+                    fill_price = max(price,openprice)
+                    if size > 0:
+                        volume = self._buying_volume(fill_price, size)
+                        self.portfolio.buy(stock, date=date, volume=volume, price=fill_price)
+                    else:
+                        held = int(self.portfolio.transactions.loc[stock, "volume"])
+                        volume = Helper.volumetransformation(held, abs(size))
+                        self.portfolio.sell(stock, date=date, volume=volume, price=fill_price)
 
     def runstrategy(self, date: pd.Timestamp):
         if self.strategy is None:
@@ -139,3 +132,6 @@ class Sizer:
 
     def reset(self):
         self.orders = []
+        if self.strategy is not None:
+            for strategy in self.strategy:
+                strategy.reset()

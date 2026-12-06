@@ -88,7 +88,7 @@ class Portfolio:
     def getportfolio_value(self, date: pd.Timestamp):
         return self.equity_curve.loc[date, "portfolio_value"]
 
-    def buy(self, stock, volume: int, price: float, date: pd.Timestamp, show=False) -> bool:
+    def buy(self, stock, volume: int, price: float, date: pd.Timestamp, show=True) -> bool:
         volume = int(volume)
         price = float(price)
         if volume <= 0 or price <= 0:
@@ -100,7 +100,7 @@ class Portfolio:
         commission = self.commission * price * volume
         self.commissioncost += commission
         self.cash -= (price * volume + commission)
-        sn = stock.name
+        sn = stock
         ## modifying transactions
         newrow = {"name": stock.name, "date": date, "price": price, "volume": volume,
                   "buy": True}
@@ -124,10 +124,10 @@ class Portfolio:
         stock.addvolume(volume)
         return True
 
-    def sell(self, stock, date: int, price: float, volume: int, show=False) -> bool:
+    def sell(self, stock, date: int, price: float, volume: int, show=True) -> bool:
         if volume == 0:
             return False
-        sn = stock.name
+        sn = stock
         if volume > self.transactions.loc[sn, "volume"]:
             if show:
                 print("volume exceeds")
@@ -163,6 +163,7 @@ class Portfolio:
             "price": pd.Series(dtype="float64"),
             "volume": pd.Series(dtype="int64"),
             "buy": pd.Series(dtype="bool"),
+            "totalprice": pd.Series(dtype="float64"),
         })
         self.transactions = pd.DataFrame({
             "averageprice": pd.Series(dtype="float64"),
@@ -171,6 +172,8 @@ class Portfolio:
             "unrealizedprofit": pd.Series(dtype="float64"),
             "realizedprofit": pd.Series(dtype="float64"),
         })
+        for stock in self.stocks:
+            stock.held_volume = 0
         self.equity_curve = pd.DataFrame(columns=["cash", "position_value", "portfolio_value", "profit", "returnrate"])
         self.cash = self.initialcash
         self.totalprofit = 0
@@ -215,7 +218,7 @@ class Portfolio:
             position_value,
             portfolio_value,
             portfolio_value - self.initialcash,
-            (portfolio_value - self.initialcash) / self.initialcash
+            (portfolio_value - self.initialcash) / self.initialcash if self.initialcash else 0.0,
         ]
         return
     ##todo: finish strategy part

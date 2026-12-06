@@ -1,16 +1,31 @@
+from __future__ import annotations
+
 import yfinance as yf
 import sqlite3
 import pandas as pd
 from numbers import Integral
+from typing import TYPE_CHECKING
 from curl_cffi import requests
 from ..utils import Helper
+
+if TYPE_CHECKING:
+    from .Engine import Engine
 
 session = requests.Session(impersonate='chrome')
 
 
 class Stock:  ##TODO: check index calculation process, and add more needed indexes into consideration
-    def __init__(self, index: str, name: str, data=None, databasename='stocks.db', engine=None, loaded=False,
-                 table_name=None, database_activation=True):
+    def __init__(
+            self,
+            index: str,
+            name: str,
+            data: pd.DataFrame | None = None,
+            databasename: str = 'stocks.db',
+            engine: Engine | None = None,
+            loaded: bool = False,
+            table_name: str | None = None,
+            database_activation: bool = True,
+    ):
         self.data = data
         self.symbol = index
         self.name = name  ## use as repr
@@ -27,21 +42,32 @@ class Stock:  ##TODO: check index calculation process, and add more needed index
         self.database_activation = database_activation
 
     ##add related index stock name to self.related_index
-    def addrelated(self, related: list[Stock]):
+    def addrelated(self, related: list[Stock]) -> None:
         self.related_index.extend(related)
 
+    def _normalize_boolean_columns(self):
+        if self.data is None:
+            return
+
+        for column in ("goldencross", "deadcross"):
+            if column in self.data.columns:
+                self.data[column] = (
+                    self.data[column]
+                    .fillna(False)
+                    .astype(bool)
+                )
     # refresh timespan
-    def anewtimespan(self, newtimespan):
+    def anewtimespan(self, newtimespan: str | None) -> None:
         self.timespan = newtimespan
 
     ##commit current data to database
-    def committodatabase(self):
-        if self.conn is None or self.data is None:
+    def committodatabase(self) -> None:
+        if self.conn is None or self.data is None or self.data.empty:
             return
         self.data.to_sql(self.table_name, self.conn, if_exists='replace', index=True, index_label="Date")
         self.conn.commit()
 
-    def download(self, timespan):  ##imput the string of time span, ##download new data (purely)
+    def download(self, timespan: str) -> None:  ##imput the string of time span, ##download new data (purely)
         data = yf.download(
             self.symbol,
             period=timespan,
@@ -52,39 +78,52 @@ class Stock:  ##TODO: check index calculation process, and add more needed index
             raise RuntimeError(f'Stock {self.symbol} not available')
         self.data = data.sort_index()
 
+    def getiindex(self, date: pd.Timestamp) -> int:
+        if self.data is None or self.data.empty:
+            raise RuntimeError(f'Stock {self.symbol} not available')
+        location = self.data.index.get_loc(pd.Timestamp(date))
+        if not isinstance(location, Integral):
+            raise ValueError(f"Date {date} does not identify a unique row for {self.symbol}")
+        return int(location)
+
+
     def loadfromdatabase(self,
-                         database_activation=None):  ##load the stock data from stock.db, return False if there's now existing corresponding table
+                         database_activation: bool | None = None) -> bool:  ##load the stock data from stock.db, return False if there's now existing corresponding table
         if database_activation is None:
             database_activation = self.database_activation
-        if database_activation:
-            table_exists = self.conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
-                                             (self.table_name,)).fetchone()
-            if table_exists is None:
-                return False
-            safe_table = self.table_name.replace('"', '""')
-            data = pd.read_sql_query(
-                f'SELECT * FROM "{safe_table}"',
-                self.conn,
-                parse_dates=["Date"],
-                index_col="Date",
-            )
-            if data.empty:
-                return False
-            self.data = data.sort_index()
-            self.loaded = True
-            return True
-        else:
+        connection = self.conn
+        if not database_activation or connection is None:
             return False
+        table_exists = connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+            (self.table_name,),
+        ).fetchone()
+        if table_exists is None:
+            return False
+        safe_table = self.table_name.replace('"', '""')
+        data = pd.read_sql_query(
+            f'SELECT * FROM "{safe_table}"',
+            connection,
+            parse_dates=["Date"],
+            index_col="Date",
+        )
+        if data.empty:
+            return False
+        self.data = data.sort_index()
+        self.loaded = True
+        return True
 
-    def update(self, start_date):  ##handle the case where the data is stale
+    def update(self, start_date) -> bool:  ##handle the case where the data is stale
         if self.data is None and not self.loadfromdatabase(self.database_activation):
             return False
-        latest_date = self.data.index.max()
-        earliest_date = self.data.index.min()
+        if self.data is None or self.data.empty:
+            return False
+        data = self.data
+        latest_date = data.index.max()
+        earliest_date = data.index.min()
         changed = False
         next_date = latest_date + pd.Timedelta(days=1)
         today = pd.Timestamp.today().normalize()
-        forwarddata = pd.DataFrame()
         if next_date <= today:
             new_data = yf.download(
                 self.symbol,
@@ -98,8 +137,8 @@ class Stock:  ##TODO: check index calculation process, and add more needed index
             if not new_data.empty:
                 new_data = new_data[new_data.index > latest_date]
                 if not new_data.empty:
-                    self.data = pd.concat([self.data, new_data]).sort_index()
-                changed = True
+                    data = pd.concat([data, new_data])
+                    changed = True
         startdate = pd.Timestamp(start_date)
         if startdate < earliest_date:
             forwarddata = yf.download(
@@ -114,17 +153,19 @@ class Stock:  ##TODO: check index calculation process, and add more needed index
             if not forwarddata.empty:
                 forwarddata = forwarddata[forwarddata.index < earliest_date]
                 if not forwarddata.empty:
-                    self.data = pd.concat([self.data, forwarddata]).sort_index()
-                changed = True
+                    data = pd.concat([data, forwarddata])
+                    changed = True
+        if changed:
+            self.data = data.sort_index()
         return changed
 
     ## add stock data manually
-    def adddata(self, data):
+    def adddata(self, data: pd.DataFrame) -> None:
         self.data = data
 
     ##initialize stock data
     ##todo:solve data cache problem
-    def initialize(self, timespan, refresh=False):
+    def initialize(self, timespan: str, refresh: bool = True) -> None:
         self.timespan = timespan
         start_date = Helper.period_start(period=timespan)
         if self.data is None or self.data.empty:
@@ -145,33 +186,42 @@ class Stock:  ##TODO: check index calculation process, and add more needed index
         elif refresh and self.update(start_date):
             self.committodatabase()
             self.committodatabuffer()
+        if self.data is None or self.data.empty:
+            raise RuntimeError(f"No available data for {self.symbol}")
 
-    def committodatabuffer(self):
+    def committodatabuffer(self) -> None:
         if self.Engine is not None and self.data is not None:
             self.Engine.databuffer[self] = self.data.copy()
 
-    def loadfromdatabuffer(self):
-        return self.Engine.databuffer[self]
+    def loadfromdatabuffer(self) -> pd.DataFrame:
+        if self.Engine is None:
+            raise ValueError(f"No available data for {self.symbol}")
+        data = self.Engine.databuffer.get(self)
+        if data is None:
+            raise ValueError(f"No buffered data for {self.symbol}")
+        return data
 
     ## add index data to self.data
-    def addindex(self, name, indexdata: pd.Series):
+    def addindex(self, name: str, indexdata: pd.Series) -> None:
+        if self.data is None:
+            return
         if name in self.data.columns:
             self.data[name] = indexdata.combine_first(self.data[name])
         else:  ##todo:finish stock class
             self.data = pd.concat([self.data, indexdata], axis=1)
             self.indexname.append(name)
 
-    def addstrategy(self, strategy):
+    def addstrategy(self, strategy) -> None:
         self.strategy.append(strategy)
 
-    def addvolume(self, amount):
+    def addvolume(self, amount: int) -> None:
         new_volume = self.held_volume + int(amount)
         if new_volume < 0:
             raise ValueError("stock position cannot become negative")
         self.held_volume = new_volume
 
-    def _get_row(self, date: int):
-        if self.data is None:
+    def _get_row(self, date: int) -> pd.Series:
+        if self.data is None or self.data.empty:
             raise RuntimeError(f"No data loaded for {self.symbol}")
         if not isinstance(date, Integral):
             raise TypeError("Date must be an integer row index")
@@ -183,20 +233,20 @@ class Stock:  ##TODO: check index calculation process, and add more needed index
         return self.data.iloc[date]
 
     ##==========================================get data section
-    def closeprice(self, date: int):
-        return self._get_row(date)["Close"]
+    def closeprice(self, date: int) -> float:
+        return float(self._get_row(date)["Close"])
 
-    def openprice(self, date: int):
-        return self._get_row(date)["Open"]
+    def openprice(self, date: int) -> float:
+        return float(self._get_row(date)["Open"])
 
-    def highprice(self, date: int):
-        return self._get_row(date)["High"]
+    def highprice(self, date: int) -> float:
+        return float(self._get_row(date)["High"])
 
-    def lowprice(self, date: int):
-        return self._get_row(date)["Low"]
+    def lowprice(self, date: int) -> float:
+        return float(self._get_row(date)["Low"])
 
-    def volume(self, date: int):
-        return self._get_row(date)["Volume"]
+    def volume(self, date: int) -> int:
+        return int(self._get_row(date)["Volume"])
 
     def dif(self, date):
         return self._get_row(date)["DIF"]
@@ -378,11 +428,15 @@ class Stock:  ##TODO: check index calculation process, and add more needed index
     def monthly_pct_change(self, date):
         return self._get_row(date)["Monthly_pct_change"]
 
-    def getheldvolume(self):
-        return self.held_volume
+    def getheldvolume(self) -> int:
+        return int(self.held_volume)
 
-    def getboughtprice(self):
-        return self.Engine.portfolio.getboughtprice(self)
+    def getboughtprice(self) -> float:
+        if self.Engine is None:
+            raise RuntimeError(f"No engine attached to {self.symbol}")
+        return float(self.Engine.portfolio.getboughtprice(self))
 
-    def getboughtdate(self):
-        return self.Engine.portfolio.getboughtdate(self)
+    def getboughtdate(self) -> pd.Timestamp:
+        if self.Engine is None:
+            raise RuntimeError(f"No engine attached to {self.symbol}")
+        return pd.Timestamp(self.Engine.portfolio.getboughtdate(self))

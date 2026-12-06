@@ -12,7 +12,26 @@ import matplotlib.pyplot as plt
 from google.protobuf import timestamp
 from matplotlib.font_manager import weight_dict
 from matplotlib.style import available
+from ..strategy import Strategy
+from copy import deepcopy
 
+
+def build_strategy(strategy_class) -> Strategy.Strategy:
+    strategy = strategy_class(strategy_class.name)
+
+    strategy.priority = strategy_class.priority
+    strategy.param = strategy_class.param
+    strategy.functionparameter = deepcopy(
+        strategy_class.functionparameter
+    )
+    strategy.sizerparameter = deepcopy(
+        strategy_class.sizerparameter
+    )
+    strategy.initialavailableexecution = (
+        strategy.availableexecution
+    )
+
+    return strategy
 
 def period_start(period: str, end_date=None):
     match = re.fullmatch(r"(\d+)(d|wk|mo|y)", period.lower())

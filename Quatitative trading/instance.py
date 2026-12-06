@@ -5,6 +5,7 @@ from fool.analysis import Analyzer
 from fool.core import Engine
 from fool.core import Stock
 from fool.strategy import Strategy
+from fool.utils import Helper
 stockdic = {}
 stocks = ['601138.SS', '601600.SS','002475.SZ','000988.SZ','603920.SS']
 stockdic['gyfl'] = stocks[0]
@@ -12,27 +13,22 @@ stockdic['zgly'] = stocks[1]
 stockdic['lxjm'] = stocks[2]
 stockdic['hgkj'] = stocks[3]
 stockdic['sydl'] = stocks[4]
+stockdic['jjwc'] = '300724.SZ'
+stockdic['wehc'] = '002130.SZ'
+
+
+##stockdic['jdfa'] = '000725.SZ'
+##stockdic['wskj'] = '300017.SZ'
+
+
 indexstock = {'szzs': '000001.SS','szcz': '399001.SZ'}
-
-stocklist = [Stock.Stock(name = stockname, index=stockindex) for (stockname,stockindex) in stockdic.items()]
-indexstocklist = [Stock.Stock(name = indexstockname, index=indexindex) for (indexstockname,indexindex) in indexstock.items()]
-for stock in stocklist:
-    stock.addrelated(indexstocklist)
-
-my_engine = Engine.Engine()
-my_engine.addstock(stocklist)
-my_engine.settimespan("2y")
-my_engine.setcash(100000)
-my_engine.setcommision(0.0002)
-my_engine.addanalyzer(Analyzer.Analyzer())
-
 
 class macdstrategy(Strategy.Strategy):  ##an example of how to use strategy class
     priority = 0
     name = "macd"
     param = ("single", "signal")
     functionparameter = {"macd": 0.1, "macdbefore": 0.5}
-    sizerparameter = {"buy_parameter": 0.4,"sell_parameter":0.8}
+    sizerparameter = {"buy_parameter": 0.5,"sell_parameter":1}
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         if not product:
             return
@@ -81,16 +77,66 @@ class macdstrategy(Strategy.Strategy):  ##an example of how to use strategy clas
             or previous["DEA"] > self.functionparameter["macdbefore"]
             )
         )
-        if sellingsignal:
-            self.order(st,date,st.openprice(realindex),parameter=self.sizerparameter["sell_parameter"])
+        if sellingsignal and st.getheldvolume() > 0:
+            self.close(st,date,st.openprice(realindex),parameter=self.sizerparameter["sell_parameter"])
+
+class ma_strategy(Strategy.Strategy):
+    priority = 4
+    name = "ma"
+    param = ("single", "signal")
+    sizerparameter = {"buy_parameter": 0.5, "sell_parameter": 0.8}
+    functionparameter = {}
+
+    def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
+        if not product:
+            return
+        date = pd.Timestamp(date)
+        st: Stock.Stock = product[0]
+        if st.data is None:
+            return
+        if date not in st.data.index:
+            return
+        realindex = st.getiindex(date)
+        previousma5 = st.ma(date = realindex-1, parameter = 5)
+        p20 = st.ma(date = realindex-1, parameter = 20)
+        bp5 = st.ma(date = realindex-2, parameter = 5)
+        bp20 = st.ma(date = realindex-1, parameter = 20)
+        openprice = st.openprice(realindex)
+        signal = (
+            previousma5>p20
+            and
+            bp5 < bp20
+        )
+        sellsignal = (
+            previousma5 < p20
+            and
+            bp20 < bp5
+        )
+        if signal:
+            self.order(st,date = date, parameter = self.sizerparameter["buy_parameter"],price = openprice)
+        if sellsignal:
+            self.close(st,date = date,price = openprice, parameter = self.sizerparameter["sell_parameter"])
+
+class pursue_trending(Strategy.Strategy):
+    priority = 3
+    name = "trending"
+    sizerparameter = {}
+    functionparameter = {}
+    def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
+        if not product:
+            return
+        st = product[0]
+        intindex = st.getiindex(date)
+        previousclose = st.closeprice(intindex-1)
+        previousopen = st.openprice(intindex-1)
 
 
-class limitstrategy(Strategy.Strategy):
+class limit_prevent_loss_strategy(Strategy.Strategy):
     priority = 1
     name = "limit"
     param = ("single", "proportion_loss")
-    sizerparameter = {"selllimit": 0.7, "run_profit": 0.5}
-    functionparameter = {"selllimit": 0.92, "run_profit": 1.15, "targetprice": 0.0,"stopprice": 0.0}
+    sizerparameter = {"selllimit": 1}
+    functionparameter = {"selllimit": 0.92, "stop_price": 0.0}
 
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         if not product:
@@ -100,26 +146,45 @@ class limitstrategy(Strategy.Strategy):
             return
         st = product[0]
         selllimit = self.functionparameter["selllimit"]
-        run_profit = self.functionparameter["run_profit"]
         realindex = st.data.index.get_loc(date)
         volume = st.getheldvolume()
         price = st.getboughtprice()
+        lowprice = st.lowprice(realindex)
         boughtdate = st.getboughtdate()
         currentprice = st.openprice(realindex)
-        self.functionparameter["targetprice"] = price * run_profit
-        if currentprice > price * run_profit:
-            self.close(st, date, price * run_profit, parameter=self.sizerparameter["run_profit"])
-            self.availableexecution -= 1
-        if currentprice < price * selllimit:
-            self.close(st, date, price=price * self.sizerparameter, parameter=self.sizerparameter["selllimit"])
-            self.availableexecution -= 1
+        self.functionparameter["stop_price"] =  price * selllimit
+        if lowprice <= price * selllimit:
+            self.close(st, date, price=min(currentprice,price * selllimit), parameter=self.sizerparameter["selllimit"])
+
+
+class limit_sell_profit_strategy(Strategy.Strategy):
+    priority = 1
+    name = "limit"
+    param = ("single", "proportion_profit")
+    sizerparameter = {"selllimit": 1}
+    functionparameter = {"run_profit": 1.5, "targetprice": 0.0}
+
+    def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
+        if not product:
+            return
+        date = pd.Timestamp(date)
+        if date not in product[0].data.index:
+            return
+        st: Stock.Stock = product[0]
+        realindex = st.getiindex(date)
+        run_profit = self.functionparameter["run_profit"] * st.getboughtprice()
+        self.functionparameter["targetprice"] = run_profit if self.functionparameter["targetprice"] <=0.0 else self.functionparameter["run_profit"] * self.functionparameter["targetprice"]
+        highprice = st.highprice(realindex)
+        openprice = st.openprice(realindex)
+        if highprice >= run_profit:
+            self.close(st,date = date, price = max(openprice,run_profit),parameter = self.sizerparameter["selllimit"])
 
 class devourstrategy(Strategy.Strategy):
     priority = 2
     name = "devour"
     param = ("single","signal")
-    sizerparameter = {"sell_parameter": 1, "buy_parameter": 0.3}
-
+    sizerparameter = {"sell_parameter": 1, "buy_parameter": 0.5}
+    functionparameter = {}
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         if not product:
             return
@@ -149,3 +214,38 @@ class devourstrategy(Strategy.Strategy):
         )
         if sellingsignal:
             self.close(st,date,st.openprice(iindex),parameter=self.sizerparameter["sell_parameter"])
+
+
+def main():
+    stocklist = [Stock.Stock(name=stockname, index=stockindex) for (stockname, stockindex) in stockdic.items()]
+    indexstocklist = [Stock.Stock(name=indexstockname, index=indexindex) for (indexstockname, indexindex) in
+                      indexstock.items()]
+    for stock in stocklist:
+        stock.addrelated(indexstocklist)
+    analyzer = Analyzer.Analyzer()
+    my_engine = Engine.Engine()
+    my_engine.addanalyzer(analyzer)
+    my_engine.addstock(stocklist)
+    my_engine.settimespan("2y")
+    my_engine.setcash(100000)
+    my_engine.setcommision(0.0002)
+    my_engine.addanalyzer(Analyzer.Analyzer())
+    macdstr = Helper.build_strategy(macdstrategy)
+    devourstr = Helper.build_strategy(devourstrategy)
+    prevent_loss = Helper.build_strategy(limit_prevent_loss_strategy)
+    sell_profit = Helper.build_strategy(limit_sell_profit_strategy)
+    ma = Helper.build_strategy(ma_strategy)
+    my_engine.addstrategy([macdstr, devourstr, prevent_loss, sell_profit,ma])
+    my_engine.initialize(refresh=True)
+    result = my_engine.run()
+    analyzer.initialize(my_engine)
+    analyzer.plot()
+    analyzer.monthly_profit(show = True)
+    analyzer.maxdrawdown()
+    analyzer.maxprofit()
+    print(analyzer.monthly_performance_comparison_index_related(parameter = {'szzs':0.5,'szcz':0.5}))
+
+    return result
+
+if __name__ == "__main__":
+    main()
