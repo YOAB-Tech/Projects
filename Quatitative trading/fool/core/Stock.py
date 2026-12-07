@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 session = requests.Session(impersonate='chrome')
 
 
-class Stock:  ##TODO: check index calculation process, and add more needed indexes into consideration
+class Stock:
     def __init__(
             self,
             index: str,
@@ -36,6 +36,7 @@ class Stock:  ##TODO: check index calculation process, and add more needed index
         self.Engine = engine
         self.strategy = []
         self.loaded = False
+        self.attributes = {}
         self.held_volume = 0
         self.price = 0
         self.table_name = table_name or name or index
@@ -44,6 +45,18 @@ class Stock:  ##TODO: check index calculation process, and add more needed index
     ##add related index stock name to self.related_index
     def addrelated(self, related: list[Stock]) -> None:
         self.related_index.extend(related)
+
+    def setattribute(self,name:str, value:float) -> None:
+        self.attributes[name] = value
+
+    def getattribute(self, name:str) -> float:
+        return self.attributes[name]
+
+    def checkattribute(self, name:str) -> bool:
+        return name in self.attributes.keys()
+
+    def deleteattribute(self, name:str) -> None:
+        self.attributes.pop(name)
 
     def _normalize_boolean_columns(self):
         if self.data is None:
@@ -164,7 +177,7 @@ class Stock:  ##TODO: check index calculation process, and add more needed index
         self.data = data
 
     ##initialize stock data
-    ##todo:solve data cache problem
+
     def initialize(self, timespan: str, refresh: bool = True) -> None:
         self.timespan = timespan
         start_date = Helper.period_start(period=timespan)
@@ -207,7 +220,7 @@ class Stock:  ##TODO: check index calculation process, and add more needed index
             return
         if name in self.data.columns:
             self.data[name] = indexdata.combine_first(self.data[name])
-        else:  ##todo:finish stock class
+        else:
             self.data = pd.concat([self.data, indexdata], axis=1)
             self.indexname.append(name)
 

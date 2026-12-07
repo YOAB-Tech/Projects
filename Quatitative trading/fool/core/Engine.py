@@ -35,7 +35,7 @@ class Engine:
         self.start_date = Helper.period_start(timespan)
         if self.portfolio is not None:
             self.portfolio.settimespan(timespan)
-          ##todo: inspect the parameter type passed in
+
 
     def setcash(self, amount: int):
         self.portfolio.setcash(amount)

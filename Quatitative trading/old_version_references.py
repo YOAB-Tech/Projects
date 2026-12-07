@@ -14,7 +14,7 @@ from matplotlib.font_manager import weight_dict
 from matplotlib.style import available
 
 session = requests.Session(impersonate='chrome')
-## Todo: elaborate and note down all strategy aimed to be implemented in Strategy.md
+
 #=================================helper function=============================
 class Helper:
     @staticmethod
@@ -55,7 +55,7 @@ stockdic.update({'szzs': '000001.SS','szcz': '399001.SZ','kczj':'000680.SS','cyb
 conn = sqlite3.connect('stocks.db')
 wdict = {"macd": 0.4,"devour":0.3,"ma":0.1,"buylow":0.3}
 ##class stock, take real name in
-class Stock: ##TODO: check index calculation process, and add more needed indexes into consideration
+class Stock:
     def __init__(self,name:str,data: pd.DataFrame | None = None):
         self.data: pd.DataFrame | None = data
         self.name = name
@@ -206,7 +206,7 @@ class Operation:
         self.start_date = Helper.period_start(timespan)
         self.macd = macd
         self.weight = None
-        self.weightdict = weightdict ##todo: refine the structure
+        self.weightdict = weightdict
         self.price_flunctuating_scope = None
         self.ma_calculation = list(ma_calculation)
         self.vma_calculation = list(vma_calculation)
@@ -244,7 +244,7 @@ class Operation:
         self.initial_money += money
     def addstrategy(self,strategy):
         self.strategy.append(strategy)
-    def initialize(self): ##Todo:check initialization for indexs needed
+    def initialize(self):
         self.indexsdata.clear()
         for stock in self.port:
             loaded = stock.loadfromdatabase()
@@ -630,8 +630,7 @@ class Operation:
                 )
         for key in profit_pct_dict.keys():
             weight.loc[p,key.name] += profit_pct_dict[key]
-                #todo:fulfilling calculate weight
-            #todo:add another strategy written in strategy.md
+
             ##calculating independent weight
 
     ##======================================================Strategy functions=======================================
@@ -707,7 +706,7 @@ class Operation:
                                 price_scope.loc[st.name,"stop"] = price_scope.loc[st.name,"stop"]*targetratio
                                 price_scope.loc[st.name,"target"] = targetratio **2
     ##==================calculating position value=============================
-            ##Todo: optimize the logic of showing results
+
             position_value = 0.0
             for st in self.port:
                 shares = self.transactions.loc[st.name,"volume"]
@@ -731,7 +730,7 @@ class Operation:
             print(self.transactions)
             print(f"maxprofit:{maxprofit}")
         return self.equity_curve
-    ##Todo: better write a subclass for showing results and all stuff( less priority)
+
     def showresult(self):
         fig, ax = plt.subplots(figsize=(12,6))
         ax.plot(
@@ -816,7 +815,7 @@ def create_backtest_operation() -> Operation:
     operation.initialize()
     return operation
 
-##Todo: Write different stimulation and backtest, change the paremeters so we can find the most profitable Strategy
+
 
 
 if __name__ == "__main__":

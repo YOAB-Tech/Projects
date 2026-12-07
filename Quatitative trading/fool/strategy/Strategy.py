@@ -23,6 +23,9 @@ class Strategy:
         self.initialavailableexecution = self.availableexecution
         ## single, global -- signal, direct, limit
 
+    def __repr__(self):
+        return f"Strategy {self.name}, param{self.param}, functionparameter{self.functionparameter}, sizerparameter{self.sizerparameter}"
+
     def addsizer(self, sizer: Sizer.Sizer):
         self.sizer = sizer
 
@@ -96,4 +99,4 @@ class Strategy:
             self.availableexecution -= 1
         return None
 
-        ##todo:complete this strategy
+

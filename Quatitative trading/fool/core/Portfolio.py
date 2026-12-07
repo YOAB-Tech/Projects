@@ -221,4 +221,4 @@ class Portfolio:
             (portfolio_value - self.initialcash) / self.initialcash if self.initialcash else 0.0,
         ]
         return
-    ##todo: finish strategy part
+

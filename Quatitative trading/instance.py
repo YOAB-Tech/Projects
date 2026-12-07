@@ -1,6 +1,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 import pandas as pd
+import random
 from fool.analysis import Analyzer
 from fool.core import Engine
 from fool.core import Stock
@@ -84,7 +85,7 @@ class ma_strategy(Strategy.Strategy):
     priority = 4
     name = "ma"
     param = ("single", "signal")
-    sizerparameter = {"buy_parameter": 0.5, "sell_parameter": 0.8}
+    sizerparameter = {"buy_parameter": 0.5, "sell_parameter": 0.5}
     functionparameter = {}
 
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
@@ -146,7 +147,7 @@ class limit_prevent_loss_strategy(Strategy.Strategy):
     name = "limit"
     param = ("single", "proportion_loss")
     sizerparameter = {"selllimit": 1}
-    functionparameter = {"selllimit": 0.92, "stop_price": 0.0}
+    functionparameter = {"selllimit": 0.90, "stop_price": 0.0}
 
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         if not product:
@@ -165,16 +166,17 @@ class limit_prevent_loss_strategy(Strategy.Strategy):
         self.functionparameter["stop_price"] =  price * selllimit
         if lowprice <= price * selllimit:
             self.close(st, date, price=min(currentprice,price * selllimit), parameter=self.sizerparameter["selllimit"])
-
+ ##todo: refine this strategy
 
 class limit_sell_profit_strategy(Strategy.Strategy):
     priority = 1
     name = "limit"
     param = ("single", "proportion_profit")
-    sizerparameter = {"selllimit": 1}
-    functionparameter = {"run_profit": 1.5, "targetprice": 0.0}
+    sizerparameter = {"selllimit": 0.7}
+    functionparameter = {"run_profit": 1.5}
 
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
+        attributename = "targetprice"
         if not product:
             return
         date = pd.Timestamp(date)
@@ -182,12 +184,32 @@ class limit_sell_profit_strategy(Strategy.Strategy):
             return
         st: Stock.Stock = product[0]
         realindex = st.getiindex(date)
-        run_profit = self.functionparameter["run_profit"] * st.getboughtprice()
-        self.functionparameter["targetprice"] = run_profit if self.functionparameter["targetprice"] <=0.0 else self.functionparameter["run_profit"] * self.functionparameter["targetprice"]
-        highprice = st.highprice(realindex)
+        heldvolume = st.getheldvolume()
+        if heldvolume <= 0:
+            return
+        bought_price = st.getboughtprice()
+        boughtdate = st.getboughtdate()
+        positionkey = (boughtdate, round(bought_price, 8))
+        if(
+            not st.checkattribute("target_position_key")
+            or st.getattribute("target_position_key") != positionkey
+        ):
+            targetprice = bought_price * self.functionparameter["run_profit"]
+            st.setattribute("target_position_key", positionkey)
+            st.setattribute("target_price", targetprice)
+        else:
+            targetprice = st.getattribute("target_price")
         openprice = st.openprice(realindex)
-        if highprice >= run_profit:
-            self.close(st,date = date, price = max(openprice,run_profit),parameter = self.sizerparameter["selllimit"])
+        highprice = st.highprice(realindex)
+        if date <= boughtdate:
+            return
+        if highprice < targetprice:
+            return
+        self.close(st,date,price = max(openprice,targetprice),parameter = self.sizerparameter["selllimit"])
+        st.setattribute("target_price", targetprice*self.functionparameter["run_profit"])
+
+
+
     ##todo:adjust strate
 
 class devourstrategy(Strategy.Strategy):
@@ -344,7 +366,21 @@ class adjust(Strategy.Strategy):
 
             if remaining_money <= 0:
                 break
-##todo:understand this logic
+#
+
+class randomstrategy(Strategy.Strategy):
+    name = "random"
+    priority = 0
+    param = ("single", "signal")
+    sizerparameter = {"buy":0.0}
+    functionparameter = {}
+    def applystrategy(self, parameter, product, date):
+        st = product[0]
+        signal = random.randint(1,20)
+        self.sizerparameter["buy"] = round(random.uniform(0,0.5),2)
+        realindex = st.getiindex(date)
+        if signal == 1: ##todo: finish monte carlo simulation
+            self.order(st,date,st.openprice(realindex),parameter = self.sizerparameter["buy"])
 
 
 def main():
@@ -364,12 +400,14 @@ def main():
     macdstr = Helper.build_strategy(macdstrategy)
     devourstr = Helper.build_strategy(devourstrategy)
     prevent_loss = Helper.build_strategy(limit_prevent_loss_strategy)
+    randoms = Helper.build_strategy(randomstrategy)
     pursue_trend = Helper.build_strategy(pursue_trending)
     adjusting = Helper.build_strategy(adjust)
     sell_profit = Helper.build_strategy(limit_sell_profit_strategy)
     ma = Helper.build_strategy(ma_strategy)
-    my_engine.addstrategy([macdstr, devourstr, prevent_loss, sell_profit,ma,pursue_trend])
-    my_engine.initialize(refresh=False)
+    normalstrategylist = [macdstr, devourstr, prevent_loss, sell_profit,ma,pursue_trend]
+    my_engine.addstrategy([randoms,sell_profit,prevent_loss])
+    my_engine.initialize(refresh=True)
     result = my_engine.run()
     analyzer.initialize(my_engine)
     analyzer.plot()
