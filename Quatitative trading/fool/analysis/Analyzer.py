@@ -29,16 +29,23 @@ class Analyzer:
             raise ValueError("No equity curve")
         if not isinstance(self.equity_curve.index, pd.DatetimeIndex):
             raise ValueError("must use datatime index")
-
-        monthly_value = (
-            self.equity_curve["portfolio_value"].resample("ME").last().dropna()
+        if self.portfolio is None:
+            raise ValueError("No portfolio")
+        operations = self.portfolio.operations.copy()
+        operations["date"] = pd.to_datetime(operations["date"])
+        monthly = (
+            operations.groupby(pd.Grouper(key = "date", freq = "ME")).size().rename("operations")
         )
-        monthly_profit = monthly_value.diff()
+        self.result["monthly_operations"] = monthly
+        monthly_value = (
+            self.equity_curve["portfolio_value"].copy().resample("ME").last().dropna()
+        )
+        monthly_profit = monthly_value.diff().rename("monthly_profit")
         monthly_profit.iloc[0] = self.equity_curve["profit"].iloc[0]
         self.result["monthly_profit"] = monthly_profit
         if show:
-            print(monthly_profit)
-        return monthly_profit
+            print(pd.concat([monthly_profit,monthly],axis=1))
+        return pd.concat([monthly_profit,monthly],axis=1)
 
     def maxprofit(self):
         if self.equity_curve is None or self.equity_curve.empty:

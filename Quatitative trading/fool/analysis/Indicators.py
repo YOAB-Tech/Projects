@@ -274,15 +274,15 @@ class Indicators:
         pct_change = pd.DataFrame(index=data.index)
         pct_change["Daily_pct_change"] = round(
             data["Close"].pct_change(fill_method=None),
-            2,
+            5,
         )
         pct_change["Weekly_pct_change"] = round(
             data["Close"].pct_change(periods=7, fill_method=None),
-            2,
+            5,
         )
         pct_change["Monthly_pct_change"] = round(
             data["Close"].pct_change(periods=30, fill_method=None),
-            2,
+            5,
         )
 
         stochastic = functions.stochastic(

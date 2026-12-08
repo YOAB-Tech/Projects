@@ -82,7 +82,7 @@ class macdstrategy(Strategy.Strategy):  ##an example of how to use strategy clas
             self.close(st,date,st.openprice(realindex),parameter=self.sizerparameter["sell_parameter"])
 
 class ma_strategy(Strategy.Strategy):
-    priority = 4
+    priority = 5
     name = "ma"
     param = ("single", "signal")
     sizerparameter = {"buy_parameter": 0.5, "sell_parameter": 0.5}
@@ -120,11 +120,11 @@ class ma_strategy(Strategy.Strategy):
     ##todo: inspect strategy ma and macd
 
 class pursue_trending(Strategy.Strategy):
-    priority = 3
+    priority = 4
     name = "trending"
     param = ("single","signal")
     sizerparameter = {"buy_parameter":0.6}
-    functionparameter = {"pct_change": 0.5,"volume_proportion":1.6}
+    functionparameter = {"pct_change": 0.05,"volume_proportion":1.6}
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         if not product:
             return
@@ -147,7 +147,7 @@ class limit_prevent_loss_strategy(Strategy.Strategy):
     name = "limit"
     param = ("single", "proportion_loss")
     sizerparameter = {"selllimit": 1}
-    functionparameter = {"selllimit": 0.90, "stop_price": 0.0}
+    functionparameter = {"selllimit": 0.88, "stop_price": 0.0}
 
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         if not product:
@@ -159,21 +159,23 @@ class limit_prevent_loss_strategy(Strategy.Strategy):
         selllimit = self.functionparameter["selllimit"]
         realindex = st.data.index.get_loc(date)
         volume = st.getheldvolume()
+        if volume <=0:
+            return
         price = st.getboughtprice()
         lowprice = st.lowprice(realindex)
         boughtdate = st.getboughtdate()
         currentprice = st.openprice(realindex)
-        self.functionparameter["stop_price"] =  price * selllimit
-        if lowprice <= price * selllimit:
-            self.close(st, date, price=min(currentprice,price * selllimit), parameter=self.sizerparameter["selllimit"])
- ##todo: refine this strategy
+        if lowprice <= price * self.functionparameter["selllimit"]:
+            self.close(st,date,price = price* self.functionparameter["selllimit"], parameter = self.sizerparameter["selllimit"])
+
+
 
 class limit_sell_profit_strategy(Strategy.Strategy):
-    priority = 1
+    priority = 2
     name = "limit"
     param = ("single", "proportion_profit")
-    sizerparameter = {"selllimit": 0.7}
-    functionparameter = {"run_profit": 1.5}
+    sizerparameter = {"selllimit": 0.8}
+    functionparameter = {"run_profit": 1.4}
 
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         attributename = "targetprice"
@@ -209,11 +211,8 @@ class limit_sell_profit_strategy(Strategy.Strategy):
         st.setattribute("target_price", targetprice*self.functionparameter["run_profit"])
 
 
-
-    ##todo:adjust strate
-
 class devourstrategy(Strategy.Strategy):
-    priority = 2
+    priority = 3
     name = "devour"
     param = ("single","signal")
     sizerparameter = {"sell_parameter": 1, "buy_parameter": 0.5}
@@ -249,18 +248,17 @@ class devourstrategy(Strategy.Strategy):
             self.close(st,date,st.openprice(iindex),parameter=self.sizerparameter["sell_parameter"])
 
 class adjust(Strategy.Strategy):
-    priority = 4
+    priority = 6
     name = "adjust"
     param = ("global", "direct")
     sizerparameter = {"adjust_lossing": 0.7}
-    functionparameter = {"run_profit": 1.1}
+    functionparameter = {"run_profit": 1.2, "loss_limit":0.92}
 
     def applystrategy(self, parameter, product, date):
         profit_st = {}
         loss_st = []
 
         total_held_value = 0.0
-
         for st in product:
             dateindex = st.getiindex(date)
 
@@ -276,7 +274,7 @@ class adjust(Strategy.Strategy):
 
             if previous_pct > self.functionparameter["run_profit"] - 1:
                 profit_st[st] = previous_pct
-            elif previous_pct < 0:
+            elif previous_pct+1 < self.functionparameter["loss_limit"]:
                 loss_st.append(st)
 
         available_money = 0.0
@@ -405,8 +403,8 @@ def main():
     adjusting = Helper.build_strategy(adjust)
     sell_profit = Helper.build_strategy(limit_sell_profit_strategy)
     ma = Helper.build_strategy(ma_strategy)
-    normalstrategylist = [macdstr, devourstr, prevent_loss, sell_profit,ma,pursue_trend]
-    my_engine.addstrategy([randoms,sell_profit,prevent_loss])
+    normalstrategylist = [macdstr, devourstr, prevent_loss, sell_profit,ma,pursue_trend,adjusting]
+    my_engine.addstrategy(normalstrategylist)
     my_engine.initialize(refresh=True)
     result = my_engine.run()
     analyzer.initialize(my_engine)
