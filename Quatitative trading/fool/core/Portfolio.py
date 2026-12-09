@@ -7,7 +7,7 @@ from . import Stock
 class Portfolio:
     def __init__(self, stocks=None):
         self.stocks = list(stocks or [])
-        self.operations = self.operations = pd.DataFrame({
+        self.operations = pd.DataFrame({
             "name": pd.Series(dtype="object"),
             "date": pd.Series(dtype="datetime64[ns]"),
             "price": pd.Series(dtype="float64"),
@@ -27,6 +27,7 @@ class Portfolio:
         self.initialcash = 0
         self.cash = 0.0
         self.commission = 0.0
+        self.settlement_mode = "t+1"
         self.indexstock = None
         self.startdate : pd.Timestamp =  pd.Timestamp.today()
         self.totalprofit = 0.0
@@ -40,6 +41,20 @@ class Portfolio:
 
     def setcommision(self, commission):
         self.commission = commission
+
+    def set_settlement_mode(self, mode: str) -> None:
+        normalized = mode.lower()
+        if normalized not in {"t+0", "t+1"}:
+            raise ValueError("settlement mode must be 't+0' or 't+1'")
+        self.settlement_mode = normalized
+
+    def can_close_position(self, stock, date: pd.Timestamp) -> bool:
+        if self.transactions.loc[stock, "volume"] <= 0:
+            return False
+        if self.settlement_mode == "t+1":
+            if pd.Timestamp(date) <= self.getboughtdate(stock):
+                return False
+        return True
 
     def settimespan(self, timespan: str):
         self.timespan = timespan
@@ -88,7 +103,7 @@ class Portfolio:
     def getportfolio_value(self, date: pd.Timestamp):
         return self.equity_curve.loc[date, "portfolio_value"]
 
-    def buy(self, stock, volume: int, price: float, date: pd.Timestamp, show=True) -> bool:
+    def buy(self, stock, volume: int, price: float, date: pd.Timestamp, show=False) -> bool:
         volume = int(volume)
         price = float(price)
         if volume <= 0 or price <= 0:
@@ -104,9 +119,14 @@ class Portfolio:
         ## modifying transactions
         newrow = {"name": stock.name, "date": date, "price": price, "volume": volume,
                   "buy": True}
-        self.operations = pd.concat([self.operations, pd.DataFrame([newrow])], ignore_index=True)
-        lastindex = self.operations.index[-1]
-        self.operations.loc[lastindex, "totalprice"] = price * volume
+        self.operations.loc[len(self.operations)] = [
+            newrow["name"],
+            newrow["date"],
+            newrow["price"],
+            newrow["volume"],
+            newrow["buy"],
+            price * volume,
+        ]
         old_volume = self.transactions.loc[sn, "volume"]
         old_price = self.transactions.loc[sn, "averageprice"]
         self.transactions.loc[sn, "volume"] += volume
@@ -124,7 +144,7 @@ class Portfolio:
         stock.addvolume(volume)
         return True
 
-    def sell(self, stock, date: int, price: float, volume: int, show=True) -> bool:
+    def sell(self, stock, date: int, price: float, volume: int, show=False) -> bool:
         if volume == 0:
             return False
         sn = stock
@@ -136,9 +156,14 @@ class Portfolio:
         self.commissioncost += commission
         self.cash += (price * volume - commission)
         newrow = {"name": stock.name, "date": date, "price": price, "volume": volume, "buy": False}
-        self.operations = pd.concat([self.operations, pd.DataFrame([newrow])], ignore_index=True)
-        lastindex = self.operations.index[-1]
-        self.operations.loc[lastindex, "totalprice"] = -price * volume
+        self.operations.loc[len(self.operations)] = [
+            newrow["name"],
+            newrow["date"],
+            newrow["price"],
+            newrow["volume"],
+            newrow["buy"],
+            -price * volume,
+        ]
         old_volume = self.transactions.loc[sn, "volume"]
         old_price = self.transactions.loc[sn, "averageprice"]
         realized = (
@@ -157,7 +182,7 @@ class Portfolio:
         return True
 
     def reset(self):
-        self.operations = self.operations = pd.DataFrame({
+        self.operations = pd.DataFrame({
             "name": pd.Series(dtype="object"),
             "date": pd.Series(dtype="datetime64[ns]"),
             "price": pd.Series(dtype="float64"),
@@ -174,6 +199,7 @@ class Portfolio:
         })
         for stock in self.stocks:
             stock.held_volume = 0
+            stock.attributes.clear()
         self.equity_curve = pd.DataFrame(columns=["cash", "position_value", "portfolio_value", "profit", "returnrate"])
         self.cash = self.initialcash
         self.totalprofit = 0

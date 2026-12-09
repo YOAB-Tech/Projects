@@ -24,7 +24,7 @@ class Engine:
         if isinstance(stock, Stock.Stock):
             stock.Engine = self
             self.portfolio.addStock(stock)
-        elif isinstance(stock, list):
+        elif isinstance(stock, (list, tuple, set)):
             for item in stock:
                 self.addstock(item)
         else:
@@ -42,6 +42,9 @@ class Engine:
 
     def setcommision(self, commision: float):
         self.portfolio.setcommision(commision)
+
+    def set_settlement_mode(self, mode: str):
+        self.portfolio.set_settlement_mode(mode)
 
     def addstrategy(self, strategy):
         if type(strategy) == list:
@@ -75,7 +78,6 @@ class Engine:
             raise ValueError("Not initialized")
         for date in self.all_dates:
             self.sizer.runstrategy(date)
-            self.sizer.operate(date)
             self.portfolio.record_equity(date)
         if self.analyzer is not None:
             self.analyzer.initialize(self)
@@ -94,6 +96,8 @@ class Engine:
         self.portfolio.reset()
         if self.sizer is not None:
             self.sizer.reset()
+        self.result.clear()
         self.initialized = False
+
     def addanalyzer(self, analyzer: Analyzer.Analyzer):
         self.analyzer = analyzer

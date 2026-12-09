@@ -31,41 +31,73 @@ class Analyzer:
             raise ValueError("must use datatime index")
         if self.portfolio is None:
             raise ValueError("No portfolio")
-        operations = self.portfolio.operations.copy()
-        operations["date"] = pd.to_datetime(operations["date"])
-        monthly = (
-            operations.groupby(pd.Grouper(key = "date", freq = "ME")).size().rename("operations")
-        )
-        self.result["monthly_operations"] = monthly
-        monthly_value = (
-            self.equity_curve["portfolio_value"].copy().resample("ME").last().dropna()
-        )
+        monthly_value = self.equity_curve["portfolio_value"].copy().resample("ME").last().dropna()
         monthly_profit = monthly_value.diff().rename("monthly_profit")
-        monthly_profit.iloc[0] = self.equity_curve["profit"].iloc[0]
+        if not monthly_profit.empty:
+            monthly_profit.iloc[0] = float(monthly_value.iloc[0]) - float(self.portfolio.initialcash)
+        operations = self.portfolio.operations.copy()
+        if operations.empty:
+            monthly_operations = pd.Series(
+                dtype = "int64",
+                name = "operations",
+            )
+        else:
+            operations["date"] = pd.to_datetime(operations["date"])
+            monthly_operations = operations.groupby(pd.Grouper(key = "date", freq = "ME")).size().astype("int64").rename("operations")
+        result = pd.concat([monthly_profit, monthly_operations], axis = 1)
         self.result["monthly_profit"] = monthly_profit
+        self.result["monthly_operations"] = monthly_operations
         if show:
-            print(pd.concat([monthly_profit,monthly],axis=1))
-        return pd.concat([monthly_profit,monthly],axis=1)
+            print(result)
+        return result
+
 
     def maxprofit(self):
         if self.equity_curve is None or self.equity_curve.empty:
             raise ValueError("No equity curve")
-        else:
-            maxprofit = max(self.equity_curve["profit"])
-            print(f"maxprofit{maxprofit}")
+
+        maxprofit = float(self.equity_curve["profit"].max())
+        peak_date = self.equity_curve["profit"].idxmax()
+        self.result["maxprofit"] = {
+            "value": maxprofit,
+            "date": peak_date,
+        }
+        print(f"maxprofit {maxprofit} on {peak_date}")
+        return self.result["maxprofit"]
 
     def maxdrawdown(self):
         if self.equity_curve is None or self.equity_curve.empty:
             raise ValueError("No equity curve")
-        profitdiff = self.equity_curve["profit"].diff()
-        print(f"maxdrawdown{profitdiff.min()}, maxstride{profitdiff.max()}")
+
+        equity = self.equity_curve["portfolio_value"].dropna().sort_index()
+        running_peak = equity.cummax()
+        drawdown = equity / running_peak - 1
+        result = {
+            "value": float(drawdown.min()),
+            "amount": float((equity - running_peak).min()),
+            "date": drawdown.idxmin(),
+        }
+        self.result["maxdrawdown"] = result
+        print(
+            f"maxdrawdown {result['value']:.2%} "
+            f"({result['amount']:.2f}) on {result['date']}"
+        )
+        return result
 
     def operations(self):
         if self.equity_curve is None or self.equity_curve.empty:
             raise ValueError("No equity curve")
         if self.portfolio is None:
             raise ValueError("No portfolio")
-        print(f"operations {len(self.portfolio.operations)}")
+        operations = self.portfolio.operations
+        result = {
+            "total": len(operations),
+            "buys": int(operations["buy"].sum()),
+            "sells": int((~operations["buy"]).sum()),
+        }
+        self.result["operations"] = result
+        print(f"operations {result}")
+        return result
 
     ##parameter example: "szzs" : 0.8, "szcz": 0.2
     def monthly_performance_comparison_index_related(self, parameter: dict[str, float]):
@@ -89,9 +121,12 @@ class Analyzer:
             ind_dailyreturn = ind.data.loc[start_date:end_date, "Close"].pct_change(fill_method=None)
             ind_monthlyreturn = (1 + ind_dailyreturn).resample("ME").prod() - 1
             indexstock_return[ind.name] = ind_monthlyreturn
-        indexstock_return = pd.concat(indexstock_return, axis=1)
-        if indexstock_return is None and indexstock_return.empty:
+        if not indexstock_return:
             raise ValueError("No indexstock")
+
+        indexstock_return = pd.concat(indexstock_return, axis=1)
+        if indexstock_return.empty:
+            raise ValueError("No index return data")
         weights = pd.Series(data=parameter, index=weight_index_name, dtype="float64")
         if weights.isna().any() or weights.sum() == 0:
             raise ValueError("No weights")
@@ -151,7 +186,7 @@ class Analyzer:
             self.equity_curve["profit"],
             label="Profit",
         )
-        ax.set_title("Portfolio perfomance")
+        ax.set_title("Portfolio performance")
         ax.set_xlabel("Date")
         ax.set_ylabel("Value")
         ax.legend()

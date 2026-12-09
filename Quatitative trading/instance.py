@@ -25,6 +25,7 @@ stockdic['wehc'] = '002130.SZ'
 indexstock = {'szzs': '000001.SS','szcz': '399001.SZ'}
 
 class macdstrategy(Strategy.Strategy):  ##an example of how to use strategy class
+    phase = "managed"
     priority = 0
     name = "macd"
     param = ("single", "signal")
@@ -68,20 +69,29 @@ class macdstrategy(Strategy.Strategy):  ##an example of how to use strategy clas
                 and before_previous["VMA5"] <= before_previous["VMA20"]
                 and st.openprice(realindex) >= previous["Close"] * 0.99
         )
-        if signal:
-            self.order(st, date, st.openprice(realindex), parameter=self.sizerparameter["buy_parameter"])
-
         sellingsignal = (
             bool(previous["deadcross"])
             and (
-            previous["DEA"] < -(self.functionparameter["macdbefore"])
-            or previous["DEA"] > self.functionparameter["macdbefore"]
+                previous["DEA"] < -parameter["macdbefore"]
+                or previous["DEA"] > parameter["macdbefore"]
             )
         )
-        if sellingsignal and st.getheldvolume() > 0:
-            self.close(st,date,st.openprice(realindex),parameter=self.sizerparameter["sell_parameter"])
+        held_volume = st.getheldvolume()
+
+        if held_volume > 0 and sellingsignal:
+            self.close(
+                st,
+                date,
+                st.openprice(realindex),
+                parameter=self.sizerparameter["sell_parameter"],
+            )
+            return
+
+        if signal:
+            self.order(st, date, st.openprice(realindex), parameter=self.sizerparameter["buy_parameter"])
 
 class ma_strategy(Strategy.Strategy):
+    phase = "managed"
     priority = 5
     name = "ma"
     param = ("single", "signal")
@@ -113,13 +123,18 @@ class ma_strategy(Strategy.Strategy):
             and
             bp20 < bp5
         )
-        if signal:
-            self.order(st,date = date, parameter = self.sizerparameter["buy_parameter"],price = openprice)
-        if sellsignal:
+        held_volume = st.getheldvolume()
+
+        if held_volume > 0 and sellsignal:
             self.close(st,date = date,price = openprice, parameter = self.sizerparameter["sell_parameter"])
+            return
+
+        if held_volume == 0 and signal:
+            self.order(st,date = date, parameter = self.sizerparameter["buy_parameter"],price = openprice)
     ##todo: inspect strategy ma and macd
 
 class pursue_trending(Strategy.Strategy):
+    phase = "entry"
     priority = 4
     name = "trending"
     param = ("single","signal")
@@ -130,6 +145,8 @@ class pursue_trending(Strategy.Strategy):
             return
         st: Stock.Stock = product[0]
         intindex = st.getiindex(date)
+        if intindex < 2:
+            return
         pct_change = st.daily_pct_change(intindex-1)
         previousvolume = st.volume(intindex-1)
         beforepreviousvolume = st.volume(intindex-2)
@@ -143,9 +160,10 @@ class pursue_trending(Strategy.Strategy):
 
 
 class limit_prevent_loss_strategy(Strategy.Strategy):
+    phase = "exit"
     priority = 1
     name = "limit"
-    param = ("single", "proportion_loss")
+    param = ("single", "direct")
     sizerparameter = {"selllimit": 1}
     functionparameter = {"selllimit": 0.88, "stop_price": 0.0}
 
@@ -163,17 +181,23 @@ class limit_prevent_loss_strategy(Strategy.Strategy):
             return
         price = st.getboughtprice()
         lowprice = st.lowprice(realindex)
-        boughtdate = st.getboughtdate()
         currentprice = st.openprice(realindex)
         if lowprice <= price * self.functionparameter["selllimit"]:
-            self.close(st,date,price = price* self.functionparameter["selllimit"], parameter = self.sizerparameter["selllimit"])
+            stop_price = price * self.functionparameter["selllimit"]
+            self.close(
+                st,
+                date,
+                price=min(currentprice, stop_price),
+                volume=volume,
+            )
 
 
 
 class limit_sell_profit_strategy(Strategy.Strategy):
+    phase = "exit"
     priority = 2
     name = "limit"
-    param = ("single", "proportion_profit")
+    param = ("single", "direct")
     sizerparameter = {"selllimit": 0.8}
     functionparameter = {"run_profit": 1.4}
 
@@ -207,11 +231,30 @@ class limit_sell_profit_strategy(Strategy.Strategy):
             return
         if highprice < targetprice:
             return
-        self.close(st,date,price = max(openprice,targetprice),parameter = self.sizerparameter["selllimit"])
-        st.setattribute("target_price", targetprice*self.functionparameter["run_profit"])
+        sell_volume = int(
+            heldvolume
+            * self.sizerparameter["selllimit"]
+            // 100
+            * 100
+        )
+        if sell_volume <= 0:
+            sell_volume = heldvolume
+
+        queued = self.close(
+            st,
+            date,
+            price=max(openprice, targetprice),
+            volume=sell_volume,
+        )
+        if queued:
+            st.setattribute(
+                "target_price",
+                targetprice * self.functionparameter["run_profit"],
+            )
 
 
 class devourstrategy(Strategy.Strategy):
+    phase = "entry"
     priority = 3
     name = "devour"
     param = ("single","signal")
@@ -224,30 +267,32 @@ class devourstrategy(Strategy.Strategy):
         if date not in product[0].data.index:
             return
         st = product[0]
-        sellparameter = self.sizerparameter["sell_parameter"]
-        buyparameter = self.sizerparameter["buy_parameter"]
         iindex = self.getiindex(st,date)
         if iindex is None or iindex < 2:
             return
         previousopen = st.openprice(iindex-1)
         previousclose = st.closeprice(iindex-1)
         beforeprevioushigh = st.highprice(iindex-2)
-        beforepreviouslow = st.lowprice(iindex-2)
+        beforepreviouslow = st.lowprice(iindex-1)
         signal = (
             previousclose > beforeprevioushigh
             and previousopen < beforepreviouslow
         )
-        if signal:
-            self.order(st,date,st.openprice(iindex),parameter=self.sizerparameter["buy_parameter"])
-
         sellingsignal = (
             previousclose < beforepreviouslow
             and previousopen > beforeprevioushigh
         )
-        if sellingsignal:
+        held_volume = st.getheldvolume()
+
+        if held_volume > 0 and sellingsignal:
             self.close(st,date,st.openprice(iindex),parameter=self.sizerparameter["sell_parameter"])
+            return
+
+        if signal:
+            self.order(st,date,st.openprice(iindex),parameter=self.sizerparameter["buy_parameter"])
 
 class adjust(Strategy.Strategy):
+    phase = "rebalance"
     priority = 6
     name = "adjust"
     param = ("global", "direct")
@@ -258,7 +303,6 @@ class adjust(Strategy.Strategy):
         profit_st = {}
         loss_st = []
 
-        total_held_value = 0.0
         for st in product:
             dateindex = st.getiindex(date)
 
@@ -367,6 +411,7 @@ class adjust(Strategy.Strategy):
 #
 
 class randomstrategy(Strategy.Strategy):
+    phase = "entry"
     name = "random"
     priority = 0
     param = ("single", "signal")
@@ -394,7 +439,7 @@ def main():
     my_engine.settimespan("2y")
     my_engine.setcash(100000)
     my_engine.setcommision(0.0002)
-    my_engine.addanalyzer(Analyzer.Analyzer())
+    my_engine.set_settlement_mode("t+1")
     macdstr = Helper.build_strategy(macdstrategy)
     devourstr = Helper.build_strategy(devourstrategy)
     prevent_loss = Helper.build_strategy(limit_prevent_loss_strategy)
@@ -406,6 +451,8 @@ def main():
     normalstrategylist = [macdstr, devourstr, prevent_loss, sell_profit,ma,pursue_trend,adjusting]
     my_engine.addstrategy(normalstrategylist)
     my_engine.initialize(refresh=True)
+    my_engine.sizer.max_entry_weight = 1
+    my_engine.sizer.allow_position_add = True
     result = my_engine.run()
     analyzer.initialize(my_engine)
     analyzer.plot()

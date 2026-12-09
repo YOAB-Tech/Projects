@@ -272,17 +272,16 @@ class Indicators:
             index=data.index,
         )
         pct_change = pd.DataFrame(index=data.index)
-        pct_change["Daily_pct_change"] = round(
-            data["Close"].pct_change(fill_method=None),
-            5,
+        pct_change["Daily_pct_change"] = data["Close"].pct_change(
+            fill_method=None
         )
-        pct_change["Weekly_pct_change"] = round(
-            data["Close"].pct_change(periods=7, fill_method=None),
-            5,
+        pct_change["Weekly_pct_change"] = data["Close"].pct_change(
+            periods=7,
+            fill_method=None,
         )
-        pct_change["Monthly_pct_change"] = round(
-            data["Close"].pct_change(periods=30, fill_method=None),
-            5,
+        pct_change["Monthly_pct_change"] = data["Close"].pct_change(
+            periods=30,
+            fill_method=None,
         )
 
         stochastic = functions.stochastic(
@@ -652,17 +651,16 @@ class Indicators:
         if data.empty:
             return data
         result = pd.DataFrame(index=data.index)
-        result["Daily_pct_change"] = round(
-            data["Close"].pct_change(fill_method=None),
-            2,
+        result["Daily_pct_change"] = data["Close"].pct_change(
+            fill_method=None
         )
-        result["Weekly_pct_change"] = round(
-            data["Close"].pct_change(periods=7, fill_method=None),
-            2,
+        result["Weekly_pct_change"] = data["Close"].pct_change(
+            periods=7,
+            fill_method=None,
         )
-        result["Monthly_pct_change"] = round(
-            data["Close"].pct_change(periods=30, fill_method=None),
-            2,
+        result["Monthly_pct_change"] = data["Close"].pct_change(
+            periods=30,
+            fill_method=None,
         )
         return self._finish(
             product,

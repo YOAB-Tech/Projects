@@ -4,7 +4,7 @@ import yfinance as yf
 import sqlite3
 import pandas as pd
 from numbers import Integral
-from typing import TYPE_CHECKING
+from typing import Any, TYPE_CHECKING
 from curl_cffi import requests
 from ..utils import Helper
 
@@ -36,7 +36,7 @@ class Stock:
         self.Engine = engine
         self.strategy = []
         self.loaded = False
-        self.attributes = {}
+        self.attributes: dict[str, Any] = {}
         self.held_volume = 0
         self.price = 0
         self.table_name = table_name or name or index
@@ -46,10 +46,10 @@ class Stock:
     def addrelated(self, related: list[Stock]) -> None:
         self.related_index.extend(related)
 
-    def setattribute(self,name:str, value:float) -> None:
+    def setattribute(self, name: str, value: Any) -> None:
         self.attributes[name] = value
 
-    def getattribute(self, name:str) -> float:
+    def getattribute(self, name: str) -> Any:
         return self.attributes[name]
 
     def checkattribute(self, name:str) -> bool:

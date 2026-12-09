@@ -12,6 +12,8 @@ from . import Sizer
 
 
 class Strategy:
+    phase = "entry"
+
     def __init__(self, name: str):
         self.sizer = None
         self.name = name
@@ -58,45 +60,45 @@ class Strategy:
     def order(self, stock: Stock.Stock, date: pd.Timestamp, price: float, volume=0, parameter=0.0):
         if self.availableexecution <= 0:
             print("execution volume exceeds")
-            return None
+            return False
         if self.sizer is None:
-            return None
+            return False
         if self.param[1] == "signal":
-            self.sizer.addweight(stock, parameter, date, price)
-            self.availableexecution -= 1
+            queued = self.sizer.addweight(stock, parameter, date, price)
         elif self.param[1] == "direct":
-            self.sizer.adddirect(stock, volume, date, price)
-            self.availableexecution -= 1
+            queued = self.sizer.adddirect(stock, volume, date, price)
         elif self.param[1] == "proportion_loss":
-            self.sizer.addproportion_loss(stock, parameter, date, price)
-            self.availableexecution -= 1
+            queued = self.sizer.addproportion_loss(stock, parameter, date, price)
         elif self.param[1] == "proportion_profit":
-            self.sizer.addproportion_profit(stock, parameter, date, price)
+            queued = self.sizer.addproportion_profit(stock, parameter, date, price)
+        else:
+            return False
+
+        if queued:
             self.availableexecution -= 1
-        return None
+        return queued
 
     def close(self, stock: Stock.Stock, date: pd.Timestamp, price: float, volume=0, parameter=0.0):
         if self.availableexecution <= 0:
             print("execution volume exceeds")
-            return None
-        if date <= stock.getboughtdate():
-            return False
-        if stock.getheldvolume() == 0:
             return False
         if self.sizer is None:
-            return None
+            return False
+        if not self.sizer.portfolio.can_close_position(stock, date):
+            return False
         if self.param[1] == "signal":
-            self.sizer.addweight(stock, -parameter, date, price)
-            self.availableexecution -= 1
+            queued = self.sizer.addweight(stock, -parameter, date, price)
         elif self.param[1] == "direct":
-            self.sizer.adddirect(stock, -volume, date, price)
-            self.availableexecution -= 1
+            queued = self.sizer.adddirect(stock, -volume, date, price)
         elif self.param[1] == "proportion_loss":
-            self.sizer.addproportion_loss(stock, -parameter, date, price)
-            self.availableexecution -= 1
+            queued = self.sizer.addproportion_loss(stock, -parameter, date, price)
         elif self.param[1] == "proportion_profit":
-            self.sizer.addproportion_profit(stock, -parameter, date, price)
+            queued = self.sizer.addproportion_profit(stock, -parameter, date, price)
+        else:
+            return False
+
+        if queued:
             self.availableexecution -= 1
-        return None
+        return queued
 
 

@@ -1,197 +1,123 @@
 # Quantitative Trading Backtester
 
-A small, single-process A-share backtesting prototype. It downloads daily
-market data with `yfinance`, caches price history and technical indicators in
-SQLite, runs a rule-based portfolio simulation, and plots the resulting equity
-curve and trades.
+A daily OHLCV backtesting prototype for A-share stocks. Market data and
+technical indicators are cached in SQLite, strategies generate orders, and a
+portfolio layer enforces cash, positions, commission, settlement, and reporting.
 
-The project is currently an experiment rather than a production trading
-system. The active simulation, indicator calculations, and plotting workflow
-live in `old_version_references.py`.
-
-## Project structure
+## Package Layout
 
 ```text
 Quatitative trading/
-├── main.py          # Data access, indicators, backtest engine, and plots
-├── stocks.db        # Local SQLite cache, with one table per symbol
-├── README.md        # Project overview and usage
-├── Strategy.md      # Empty placeholder for future strategy documentation
-├── .idea/           # Local JetBrains IDE metadata
-├── .vscode/         # Local VS Code settings
-└── __pycache__/     # Generated Python bytecode
+├── instance.py                 # Local strategy definitions and backtest runner
+├── fool/
+│   ├── core/
+│   │   ├── Engine.py           # Backtest orchestration
+│   │   ├── Portfolio.py        # Cash, positions, trades, equity
+│   │   └── Stock.py            # Market data and indicator accessors
+│   ├── strategy/
+│   │   ├── Strategy.py         # Strategy base and order API
+│   │   └── Sizer.py            # Phased execution and position sizing
+│   ├── analysis/
+│   │   ├── Indicators.py       # Indicator orchestration
+│   │   ├── IndicatorFunctions.py
+│   │   └── Analyzer.py         # Performance reporting
+│   └── utils/
+│       └── Helper.py
+├── tests/test_core.py
+├── stocks.db
+├── Strategy.md
+└── REFACTOR_NOTES.md
 ```
 
-`.idea/`, `.vscode/`, and `__pycache__/` are local development artifacts and
-do not contain application logic.
-
-## Current workflow
-
-`old_version_references.py` implements the following high-level pipeline:
-
-1. Map short aliases such as `gyfl` and `szzs` to Yahoo Finance symbols.
-2. Open `stocks.db` in the current working directory.
-3. Load each symbol from its SQLite table.
-4. Refresh only missing date ranges from Yahoo Finance when stale data is
-   detected.
-5. Calculate moving averages, volume moving averages, MACD, crossover flags,
-   and weekly/monthly percentage changes.
-6. Iterate over trading dates and evaluate buy and sell rules.
-7. Record cash, positions, portfolio value, profit, and individual
-   transactions.
-8. Display a portfolio equity chart and a buy/sell chart for one stock.
-
-Run the default backtest from the project directory:
+## Environment
 
 ```powershell
-python main.py
+uv sync
+uv run python instance.py
 ```
 
-The default `backtest()` configuration uses:
+The project currently targets Python 3.15 and pins its dependencies in
+`pyproject.toml` and `uv.lock`.
 
-| Setting | Current value |
-| --- | --- |
-| History | 2 years |
-| Starting capital | CNY 100,000 |
-| Active factors | `macd`, `devour`, `ma` |
-| Stop price | 95% of average purchase price |
-| Target price | 150% of average purchase price |
-| Trading unit | 100 shares |
+## Data
 
-## Main components
+`stocks.db` is the local market-data cache.
 
-### `Stock`
+- `refresh=False` runs deterministically from cached data.
+- `refresh=True` updates stale Yahoo Finance ranges before backtesting.
 
-Represents one tradable symbol or market index. It is responsible for:
+Network refresh is intentionally separate from cached runs because Yahoo can
+rate-limit or fail independently of the backtest engine.
 
-- downloading and updating OHLCV data;
-- loading and replacing a symbol table in `stocks.db`;
-- calculating technical indicators; and
-- recording each stock's related index aliases.
+## Settlement
 
-### `Operation`
+The portfolio controls T+0/T+1 behavior globally:
 
-Acts as the current backtest engine. Its main methods are:
-
-| Method | Responsibility |
-| --- | --- |
-| `initialize()` | Loads or downloads the portfolio and prepares cached indicators |
-| `buy()` / `sell()` | Updates cash, holdings, realized profit, and trade records |
-| `readandexecute()` | Walks through all dates and evaluates entry and exit rules |
-| `prepare_closing_price()` | Builds a date-aligned close-price matrix for valuation |
-| `showresult()` | Plots portfolio value, cash, and cumulative profit |
-| `showstock()` | Plots executed buys and sells for one symbol |
-
-The current buy rules recognize MACD momentum, a bullish engulfing pattern
-(`devour`), and a fast/slow moving-average crossover. Exit rules include MACD
-death crosses, bearish engulfing patterns, stop levels, and target levels.
-
-### Strategy class placeholders
-
-`Strategy`, `Sizer`, and `Judge` are scaffolds for a planned refactor. They
-currently have no active influence on the backtest:
-
-- `Sizer` declares a per-stock weight list.
-- `Judge` declares methods for MACD, engulfing, moving-average, and index
-  fluctuation decisions.
-
-## Symbols and index relationships
-
-Tradable aliases are defined in `old_version_references.py` and resolved to Yahoo Finance symbols:
-
-| Alias | Yahoo Finance symbol |
-| --- | --- |
-| `gyfl` | `601138.SS` |
-| `zgly` | `601600.SS` |
-| `lxjm` | `002475.SZ` |
-| `hgkj` | `000988.SZ` |
-| `sydl` | `603920.SS` |
-
-Market-index aliases are:
-
-| Alias | Yahoo Finance symbol |
-| --- | --- |
-| `szzs` | `000001.SS` |
-| `szcz` | `399001.SZ` |
-| `kczj` | `000680.SS` |
-| `cybz` | `399006.SZ` |
-
-`stockrelation` associates every tradable alias with `szzs` and `szcz`.
-`gyfl`, `lxjm`, `hgkj`, and `sydl` are also associated with `cybz`. These
-relationships are wired into `Stock.related_index`, but they do not yet affect
-trading decisions.
-
-## SQLite cache
-
-`stocks.db` contains one table per security alias. The current snapshot has
-nine tables: `gyfl`, `zgly`, `lxjm`, `hgkj`, `sydl`, `szzs`, `szcz`, `kczj`,
-and `cybz`.
-
-The usual table columns are:
-
-```text
-Date, Open, High, Low, Close, Volume,
-MA5, MA20, VMA5, VMA20,
-DIF, DEA, MACD, goldencross, deadcross
+```python
+engine.set_settlement_mode("t+1")  # Default for A-shares
+engine.set_settlement_mode("t+0")
 ```
 
-The database snapshot currently contains roughly two years of daily rows for
-most symbols, from 2024-11-06 through 2026-11-06. `cybz` and `kczj` contain
-only one row in the current snapshot. The schema has no explicit primary key,
-and `Stock.committodatabase()` replaces a symbol table when indicators are
-written back.
+Daily-bar backtests simulate at most one portfolio action per date. T+0 permits
+same-day portfolio re-entry; it does not model intraday order sequencing.
 
-## Dependencies
+## Execution Phases
 
-The source currently imports:
+The sizer executes strategies in this order:
 
-- `yfinance`
-- `pandas`
-- `curl_cffi`
-- `seaborn`
-- `matplotlib`
+1. Exits: stops and profit targets
+2. Managed strategies: MACD and moving-average crossovers
+3. Entries: engulfing and trend/volume signals
+4. Rebalancing: loser-to-winner capital allocation
 
-`sqlite3` and `re` are part of the Python standard library. There is no
-`requirements.txt` or `pyproject.toml` yet. A minimal environment can be
-created manually with:
+Later phases see positions and cash changes produced by earlier phases.
+
+## Entry Allocation
+
+```python
+engine.sizer.max_entry_weight = 0.6
+engine.sizer.allow_position_add = False
+```
+
+- Simultaneous positive signals for one stock are combined before execution.
+- Total simultaneous entry weights are normalized to available cash.
+- Position adding through normal entry strategies is disabled by default.
+- Rebalancing uses direct share orders and is processed separately.
+
+## Commission and Lots
+
+- Buying commission is included in average position cost.
+- Selling commission is included in realized profit.
+- Signal-based buys and partial sells round to 100-share lots.
+- Full stop and target exits can liquidate remaining odd lots.
+
+The default commission in `instance.py` is `0.0002`.
+
+## Strategy Configuration
+
+Strategies live in `instance.py` for local backtest experiments. Their class
+configuration is instantiated with `Helper.build_strategy()`.
+
+Productive strategy logic should eventually move into the `fool.strategy`
+package, leaving `instance.py` as a configuration and execution file.
+
+## Analysis
+
+`fool.analysis.Analyzer` reports:
+
+- monthly profit and operation counts,
+- maximum profit and peak date,
+- peak-to-trough maximum drawdown,
+- buy/sell/total operation counts,
+- monthly portfolio returns versus weighted related indexes.
+
+## Tests
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install yfinance pandas curl_cffi seaborn matplotlib
-python main.py
+uv run python -m unittest discover -s tests -v
+uv run pyrefly check fool
+uv run pyrefly check instance.py
 ```
 
-The first run may require network access if a symbol is absent from
-`stocks.db` or its cached history is incomplete.
-
-## Current limitations
-
-- The project is a single-file prototype with no package boundaries or test
-  suite.
-- Index-aware trading is scaffolded but inactive: `Operation.indexs` is
-  initialized to an empty tuple, so index data is not loaded by the default
-  backtest.
-- The `buylow` factor has no scoring logic yet and therefore does not generate
-  a signal on its own.
-- `Strategy`, `Sizer`, and `Judge` are placeholders rather than the active
-  architecture.
-- The simulation does not model commissions, slippage, taxes, market impact,
-  order rejection, or limit-up/limit-down constraints.
-- Fills use open, stop, or target prices from daily OHLC data and are therefore
-  optimistic approximations.
-- Backtest parameters are hard-coded in `backtest()` rather than loaded from a
-  configuration file or command-line arguments.
-- `Strategy.md` is currently empty.
-
-## Planned work
-
-The TODOs embedded in `old_version_references.py` point toward:
-
-- integrating the required market indexes into the engine;
-- finishing index-fluctuation and buy-low judgments;
-- moving signal, sizing, and execution logic into `Strategy`, `Sizer`,
-  `Judge`, and related classes;
-- improving result reporting;
-- running parameter sweeps across different backtest configurations; and
-- documenting all intended strategies in `Strategy.md`.
+See `REFACTOR_NOTES.md` for the changes made to the execution and accounting
+infrastructure.
