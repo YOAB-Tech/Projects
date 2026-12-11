@@ -48,13 +48,54 @@ class Portfolio:
             raise ValueError("settlement mode must be 't+0' or 't+1'")
         self.settlement_mode = normalized
 
+    def _remaining_lots(self, stock, through_date=None):
+        history = self.operations.loc[
+            self.operations["name"] == stock.name
+        ]
+        if through_date is not None:
+            cutoff = pd.Timestamp(through_date).normalize()
+            operation_days = pd.to_datetime(history["date"]).dt.normalize()
+            history = history.loc[operation_days <= cutoff]
+
+        lots = []
+        for operation in history.itertuples(index=False):
+            if operation.buy:
+                lots.append({
+                    "date": pd.Timestamp(operation.date),
+                    "volume": int(operation.volume),
+                    "unit_cost": float(operation.price) * (1 + self.commission),
+                })
+                continue
+
+            remaining_to_sell = int(operation.volume)
+            updated_lots = []
+            for lot in lots:
+                lot_volume = int(lot["volume"])
+                if remaining_to_sell > 0:
+                    sold_from_lot = min(lot_volume, remaining_to_sell)
+                    lot_volume -= sold_from_lot
+                    remaining_to_sell -= sold_from_lot
+                if lot_volume > 0:
+                    updated_lots.append({**lot, "volume": lot_volume})
+            lots = updated_lots
+        return lots
+
+    def get_sellable_volume(self, stock, date: pd.Timestamp) -> int:
+        held_volume = int(self.transactions.loc[stock, "volume"])
+        if held_volume <= 0:
+            return 0
+        if self.settlement_mode == "t+0":
+            return held_volume
+
+        sale_day = pd.Timestamp(date).normalize()
+        return sum(
+            int(lot["volume"])
+            for lot in self._remaining_lots(stock, sale_day)
+            if pd.Timestamp(lot["date"]).normalize() < sale_day
+        )
+
     def can_close_position(self, stock, date: pd.Timestamp) -> bool:
-        if self.transactions.loc[stock, "volume"] <= 0:
-            return False
-        if self.settlement_mode == "t+1":
-            if pd.Timestamp(date) <= self.getboughtdate(stock):
-                return False
-        return True
+        return self.get_sellable_volume(stock, date) > 0
 
     def settimespan(self, timespan: str):
         self.timespan = timespan
@@ -102,7 +143,7 @@ class Portfolio:
 
     def getportfolio_value(self, date: pd.Timestamp):
         return self.equity_curve.loc[date, "portfolio_value"]
-
+    ##todo: check portfolio logic
     def buy(self, stock, volume: int, price: float, date: pd.Timestamp, show=False) -> bool:
         volume = int(volume)
         price = float(price)
@@ -135,7 +176,7 @@ class Portfolio:
                                                             + gross_cost
                                                             + commission
                                                     ) / (old_volume + volume)
-        self.transactions.loc[sn, "date"] = date ##todo:solve bought date issue
+        self.transactions.loc[sn, "date"] = date
         name = stock.name
         actualdate = date
         if show:
@@ -144,35 +185,46 @@ class Portfolio:
         stock.addvolume(volume)
         return True
 
-    def sell(self, stock, date: int, price: float, volume: int, show=False) -> bool:
-        if volume == 0:
+    def sell(self, stock, date: pd.Timestamp, price: float, volume: int, show=False) -> bool:
+        volume = int(volume)
+        price = float(price)
+        if volume <= 0 or price <= 0:
             return False
         sn = stock
-        if volume > self.transactions.loc[sn, "volume"]:
+        sale_date = pd.Timestamp(date).normalize()
+        lots = self._remaining_lots(stock, sale_date)
+        sellable_volume = sum(
+            int(lot["volume"])
+            for lot in lots
+            if (
+                self.settlement_mode == "t+0"
+                or pd.Timestamp(lot["date"]).normalize() < sale_date
+            )
+        )
+        if volume > sellable_volume:
             if show:
-                print("volume exceeds")
+                print("volume exceeds T+1 sellable volume")
             return False
+
         commission = self.commission * price * volume
         self.commissioncost += commission
         self.cash += (price * volume - commission)
-        newrow = {"name": stock.name, "date": date, "price": price, "volume": volume, "buy": False}
-        self.operations.loc[len(self.operations)] = [
-            newrow["name"],
-            newrow["date"],
-            newrow["price"],
-            newrow["volume"],
-            newrow["buy"],
-            -price * volume,
-        ]
         old_volume = self.transactions.loc[sn, "volume"]
         old_price = self.transactions.loc[sn, "averageprice"]
-        realized = (
-                (price - old_price) * volume - commission
-        )
+        realized = (price - old_price) * volume - commission
         self.transactions.loc[sn, "realizedprofit"] += realized
         self.transactions.loc[sn, "volume"] -= volume
         if volume == old_volume:
             self.transactions.loc[sn, "averageprice"] = 0
+            stock.attributes.pop("target_price", None)
+        self.operations.loc[len(self.operations)] = [
+            stock.name,
+            date,
+            price,
+            volume,
+            False,
+            -price * volume,
+        ]
         name = stock.name
         actualdate = date
         if show:

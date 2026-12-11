@@ -17,6 +17,7 @@ class Strategy:
     def __init__(self, name: str):
         self.sizer = None
         self.name = name
+        self.juncture = "open" #open, middle, close
         self.param = ("single", "signal")
         self.functionparameter = {}
         self.sizerparameter = {}
@@ -64,13 +65,13 @@ class Strategy:
         if self.sizer is None:
             return False
         if self.param[1] == "signal":
-            queued = self.sizer.addweight(stock, parameter, date, price)
+            queued = self.sizer.addweight(stock, parameter, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority)
         elif self.param[1] == "direct":
-            queued = self.sizer.adddirect(stock, volume, date, price)
+            queued = self.sizer.adddirect(stock, volume, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority)
         elif self.param[1] == "proportion_loss":
-            queued = self.sizer.addproportion_loss(stock, parameter, date, price)
+            queued = self.sizer.addproportion_loss(stock, parameter, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority)
         elif self.param[1] == "proportion_profit":
-            queued = self.sizer.addproportion_profit(stock, parameter, date, price)
+            queued = self.sizer.addproportion_profit(stock, parameter, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority)
         else:
             return False
 
@@ -87,13 +88,13 @@ class Strategy:
         if not self.sizer.portfolio.can_close_position(stock, date):
             return False
         if self.param[1] == "signal":
-            queued = self.sizer.addweight(stock, -parameter, date, price)
+            queued = self.sizer.addweight(stock, -parameter, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority)
         elif self.param[1] == "direct":
-            queued = self.sizer.adddirect(stock, -volume, date, price)
+            queued = self.sizer.adddirect(stock, -volume, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority)
         elif self.param[1] == "proportion_loss":
-            queued = self.sizer.addproportion_loss(stock, -parameter, date, price)
+            queued = self.sizer.addproportion_loss(stock, -parameter, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority)
         elif self.param[1] == "proportion_profit":
-            queued = self.sizer.addproportion_profit(stock, -parameter, date, price)
+            queued = self.sizer.addproportion_profit(stock, -parameter, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority)
         else:
             return False
 

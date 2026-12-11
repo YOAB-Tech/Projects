@@ -60,6 +60,11 @@ engine.set_settlement_mode("t+0")
 
 Daily-bar backtests simulate at most one portfolio action per date. T+0 permits
 same-day portfolio re-entry; it does not model intraday order sequencing.
+Under T+1, shares bought on the current date remain unsellable while older
+purchases can still be sold. Remaining purchase lots are reconstructed from the
+portfolio operations history, and exit orders are capped to that sellable
+volume. Partial sales use and preserve the aggregate average cost; it is reset
+only when the position is fully closed.
 
 ## Execution Phases
 

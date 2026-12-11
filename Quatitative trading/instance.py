@@ -26,11 +26,12 @@ indexstock = {'szzs': '000001.SS','szcz': '399001.SZ'}
 
 class macdstrategy(Strategy.Strategy):  ##an example of how to use strategy class
     phase = "managed"
+    juncture = "open"
     priority = 0
     name = "macd"
     param = ("single", "signal")
     functionparameter = {"macd": 0.1, "macdbefore": 0.5}
-    sizerparameter = {"buy_parameter": 0.6,"sell_parameter":1}
+    sizerparameter = {"buy_parameter": 0.3,"sell_parameter":1}
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         if not product:
             return
@@ -93,9 +94,10 @@ class macdstrategy(Strategy.Strategy):  ##an example of how to use strategy clas
 class ma_strategy(Strategy.Strategy):
     phase = "managed"
     priority = 5
+    juncture = "open"
     name = "ma"
     param = ("single", "signal")
-    sizerparameter = {"buy_parameter": 0.5, "sell_parameter": 0.5}
+    sizerparameter = {"buy_parameter": 0.2, "sell_parameter": 0.5}
     functionparameter = {}
 
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
@@ -137,8 +139,9 @@ class pursue_trending(Strategy.Strategy):
     phase = "entry"
     priority = 4
     name = "trending"
+    juncture = "open"
     param = ("single","signal")
-    sizerparameter = {"buy_parameter":0.6}
+    sizerparameter = {"buy_parameter":0.2}
     functionparameter = {"pct_change": 0.05,"volume_proportion":1.6}
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         if not product:
@@ -163,9 +166,10 @@ class limit_prevent_loss_strategy(Strategy.Strategy):
     phase = "exit"
     priority = 1
     name = "limit"
+    juncture = "middle"
     param = ("single", "direct")
     sizerparameter = {"selllimit": 1}
-    functionparameter = {"selllimit": 0.88, "stop_price": 0.0}
+    functionparameter = {"selllimit": 0.92, "stop_price": 0.0}
 
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         if not product:
@@ -197,12 +201,12 @@ class limit_sell_profit_strategy(Strategy.Strategy):
     phase = "exit"
     priority = 2
     name = "limit"
+    juncture = "middle"
     param = ("single", "direct")
-    sizerparameter = {"selllimit": 0.8}
-    functionparameter = {"run_profit": 1.4}
+    sizerparameter = {"selllimit": 0.5}
+    functionparameter = {"run_profit": 1.3}
 
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
-        attributename = "targetprice"
         if not product:
             return
         date = pd.Timestamp(date)
@@ -214,21 +218,13 @@ class limit_sell_profit_strategy(Strategy.Strategy):
         if heldvolume <= 0:
             return
         bought_price = st.getboughtprice()
-        boughtdate = st.getboughtdate()
-        positionkey = (boughtdate, round(bought_price, 8))
-        if(
-            not st.checkattribute("target_position_key")
-            or st.getattribute("target_position_key") != positionkey
-        ):
+        if not st.checkattribute("target_price"):
             targetprice = bought_price * self.functionparameter["run_profit"]
-            st.setattribute("target_position_key", positionkey)
             st.setattribute("target_price", targetprice)
         else:
             targetprice = st.getattribute("target_price")
         openprice = st.openprice(realindex)
         highprice = st.highprice(realindex)
-        if date <= boughtdate:
-            return
         if highprice < targetprice:
             return
         sell_volume = int(
@@ -257,8 +253,9 @@ class devourstrategy(Strategy.Strategy):
     phase = "entry"
     priority = 3
     name = "devour"
+    juncture = "open"
     param = ("single","signal")
-    sizerparameter = {"sell_parameter": 1, "buy_parameter": 0.5}
+    sizerparameter = {"sell_parameter": 1, "buy_parameter": 0.4}
     functionparameter = {}
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         if not product:
@@ -273,7 +270,7 @@ class devourstrategy(Strategy.Strategy):
         previousopen = st.openprice(iindex-1)
         previousclose = st.closeprice(iindex-1)
         beforeprevioushigh = st.highprice(iindex-2)
-        beforepreviouslow = st.lowprice(iindex-1)
+        beforepreviouslow = st.lowprice(iindex-2)
         signal = (
             previousclose > beforeprevioushigh
             and previousopen < beforepreviouslow
@@ -294,10 +291,11 @@ class devourstrategy(Strategy.Strategy):
 class adjust(Strategy.Strategy):
     phase = "rebalance"
     priority = 6
+    juncture = "open"
     name = "adjust"
     param = ("global", "direct")
-    sizerparameter = {"adjust_lossing": 0.7}
-    functionparameter = {"run_profit": 1.2, "loss_limit":0.92}
+    sizerparameter = {"adjust_lossing": 0.8}
+    functionparameter = {"run_profit": 1.2, "loss_limit":0.95}
 
     def applystrategy(self, parameter, product, date):
         profit_st = {}
@@ -414,6 +412,7 @@ class randomstrategy(Strategy.Strategy):
     phase = "entry"
     name = "random"
     priority = 0
+    juncture = "open"
     param = ("single", "signal")
     sizerparameter = {"buy":0.0}
     functionparameter = {}
@@ -450,7 +449,7 @@ def main():
     ma = Helper.build_strategy(ma_strategy)
     normalstrategylist = [macdstr, devourstr, prevent_loss, sell_profit,ma,pursue_trend,adjusting]
     my_engine.addstrategy(normalstrategylist)
-    my_engine.initialize(refresh=True)
+    my_engine.initialize(refresh=False)
     my_engine.sizer.max_entry_weight = 1
     my_engine.sizer.allow_position_add = True
     result = my_engine.run()
@@ -460,6 +459,7 @@ def main():
     analyzer.maxdrawdown()
     analyzer.maxprofit()
     analyzer.operations()
+    analyzer.printoperations()
     print(analyzer.monthly_performance_comparison_index_related(parameter = {'szzs':0.5,'szcz':0.5}))
 
     return result

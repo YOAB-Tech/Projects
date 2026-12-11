@@ -252,3 +252,231 @@ Operations: 279 total (113 buys, 166 sells)
   after actual sale execution.
 - The benchmark comparison uses price returns from related index close prices.
   Total-return indexes would be preferable if available.
+
+## 2026-12-11: T+1 Lot Settlement Correction
+
+### Files Changed
+
+#### `fool/core/Portfolio.py`
+
+- Added a purchase-lot ledger for each stock.
+- Added `get_sellable_volume()` to calculate the quantity that has settled under
+  the active T+1 or T+0 mode.
+- Updated `can_close_position()` to use the actual settled quantity.
+- Updated `sell()` to reject orders larger than the settled quantity and to
+  consume only eligible purchase lots.
+- Same-day purchases remain unsellable, while older settled shares remain
+  sellable even when more shares are bought today.
+- Partial exits now recalculate the remaining average cost and realized profit
+  from the actual lots consumed.
+- Reset and initialization clear the purchase-lot ledger.
+
+#### `fool/strategy/Sizer.py`
+
+- Capped signal exits, direct exits, stop losses, and profit-taking at the
+  portfolio-level T+1 sellable quantity.
+- An exit can now sell all previously settled shares even if part of the
+  position was purchased on the current date.
+
+#### `instance.py`
+
+- Restored the A-share backtest to `t+1` settlement.
+- Removed the profit-taking strategy's separate last-purchase-date check because
+  portfolio lot settlement is now the single source of truth.
+
+#### `tests/test_core.py`
+
+- Added regression coverage for portfolio-level T+1 sell rejection.
+- Added coverage proving that a same-day purchase blocks only the new shares,
+  not older settled shares.
+- Added coverage proving that sizer exits are capped to the T+1 sellable
+  quantity.
+
+#### `README.md`
+
+- Documented that T+1 settlement is tracked by purchase lot and that exits are
+  capped to settled shares.
+
+### Validation
+
+```text
+Unit tests: 6 passed
+Python syntax: OK
+git diff --check: OK
+```
+
+The test suite includes a case with 100 previously settled shares plus 900
+shares bought today. An exit request for 1,000 shares sells only the 100 settled
+shares and leaves the 900 same-day shares unsellable.
+
+## 2026-12-12: Operations-Backed T+1 Settlement
+
+### Files Changed
+
+#### `fool/core/Portfolio.py`
+
+- Removed the duplicate `buy_lots` ledger.
+- Added `_remaining_lots()` to reconstruct unsold purchase lots from
+  `Portfolio.operations`.
+- Updated `get_sellable_volume()` and `sell()` to use the reconstructed
+  operations history as the single source of truth.
+- Preserved FIFO lot consumption for T+1 eligibility and partial-sale cost
+  accounting without storing a second position ledger.
+
+#### `tests/test_core.py`
+
+- Updated Sizer calls for the current order-signature contract.
+- Replaced the obsolete same-stock aggregation expectation with coverage of
+  the current per-signal portfolio-value sizing behavior.
+- Preserved T+1 and partial-position exit coverage using the operations-backed
+  implementation.
+
+#### `README.md`
+
+- Documented that T+1 sellable quantities are derived from `operations` history.
+
+### Validation
+
+```text
+Unit tests: 6 passed
+Python syntax: OK
+```
+
+## 2026-12-12: Stable Profit-Target State
+
+### Files Changed
+
+#### `instance.py`
+
+- Removed the changing `(boughtdate, averageprice)` position key.
+- Kept the existing `target_price` attribute as the only profit-target state.
+- Partial FIFO sales no longer reset the profit target.
+- The target advances when the existing direct close order is queued.
+
+#### `fool/core/Portfolio.py`
+
+- Clears `target_price` when the position is sold completely, allowing a later
+  entry to start a fresh profit target.
+
+#### `fool/utils/Helper.py`
+
+- Preserved each strategy class's `phase` and `juncture` when building an
+  instance.
+
+#### `tests/test_core.py`
+
+- Added regression coverage proving that a partial FIFO sale changes the
+  remaining average cost without resetting or corrupting the profit target.
+
+### Validation
+
+```text
+Unit tests: 7 passed
+Python syntax: OK
+```
+
+## 2026-12-12: Whole-Position Accounting
+
+This supersedes the temporary lot-ledger and operations-reconstruction designs.
+
+### Files Changed
+
+#### `fool/core/Portfolio.py`
+
+- Removed all purchase-lot reconstruction and FIFO consumption.
+- T+1 now treats the position as one aggregate volume.
+- The latest purchase date determines whether the whole position is sellable.
+- Partial sales retain the aggregate average price; a full sale resets it.
+- `Portfolio.operations` remains a trade log and is not replayed for position
+  accounting.
+
+#### `tests/test_core.py`
+
+- Updated T+1 tests to reflect whole-position settlement.
+- Added coverage that a same-day position increase blocks the entire position
+  until the following trading date.
+- Preserved coverage that a partial sale does not reset the profit target.
+
+#### `README.md`
+
+- Documented whole-position T+1 behavior and aggregate average-cost accounting.
+
+### Validation
+
+```text
+Unit tests: 7 passed
+Python syntax: OK
+git diff --check: OK
+```
+
+## 2026-12-12: Restore Operations-Backed Settlement
+
+This restores the implementation that existed before whole-position accounting.
+
+### Files Changed
+
+#### `fool/core/Portfolio.py`
+
+- Restored `_remaining_lots()` to reconstruct purchase dates and remaining
+  volumes from `Portfolio.operations`.
+- T+1 again blocks only same-day purchases while allowing older purchases to be
+  sold.
+- Partial sales again consume reconstructed purchases FIFO and recalculate the
+  remaining average cost.
+- Removed the unused whole-position operations lookup.
+
+#### `tests/test_core.py`
+
+- Restored coverage that only same-day purchases are blocked after a position
+  increase.
+- Restored Sizer coverage that only the settled quantity is sold.
+- Restored aggregate-average checks after a partial sale.
+
+#### `README.md`
+
+- Restored documentation for operations-backed T+1 settlement.
+
+### Validation
+
+```text
+Unit tests: 7 passed
+Python syntax: OK
+git diff --check: OK
+```
+
+## 2026-12-12: Preserve Average Cost on Partial Sales
+
+### Files Changed
+
+#### `fool/core/Portfolio.py`
+
+- Partial sales continue using operations-derived dates and quantities for T+1.
+- Partial sales no longer recalculate `transactions.averageprice`.
+- Realized profit uses the existing aggregate average price.
+- A full sale still resets the aggregate average price and clears
+  `target_price`.
+
+#### `fool/utils/Helper.py`
+
+- Strategy construction now falls back to the base `phase` and `juncture` when a
+  strategy class omits either attribute. This fixes `instance.main()` failing
+  while constructing `randomstrategy`.
+
+#### `tests/test_core.py`
+
+- Added an assertion that the aggregate average price remains unchanged after a
+  partial sale.
+
+#### `README.md`
+
+- Documented that partial sales preserve the aggregate average cost.
+
+### Validation
+
+```text
+Unit tests: 7 passed
+Python syntax: OK
+Pyrefly: 0 errors
+Full cached two-year backtest: completed successfully
+git diff --check: OK
+```

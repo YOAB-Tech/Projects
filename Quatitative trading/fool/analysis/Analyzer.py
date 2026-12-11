@@ -49,8 +49,17 @@ class Analyzer:
         self.result["monthly_operations"] = monthly_operations
         if show:
             print(result)
+            print(f"final profit{self.equity_curve.iloc[-1]['profit']}")
         return result
 
+    def printoperations(self):
+        if self.portfolio is None:
+            raise ValueError("No portfolio")
+        print(self.portfolio.operations)
+    def printprofit(self):
+        if self.equity_curve is None or self.equity_curve.empty:
+            raise ValueError("No equity curve")
+        print(self.equity_curve["profit"])
 
     def maxprofit(self):
         if self.equity_curve is None or self.equity_curve.empty:

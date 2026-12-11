@@ -11,6 +11,8 @@ def build_strategy(strategy_class) -> Strategy.Strategy:
 
     strategy.priority = strategy_class.priority
     strategy.param = strategy_class.param
+    strategy.phase = getattr(strategy_class, "phase", strategy.phase)
+    strategy.juncture = getattr(strategy_class, "juncture", strategy.juncture)
     strategy.functionparameter = deepcopy(
         strategy_class.functionparameter
     )
@@ -49,3 +51,23 @@ def volumetransformation(volume, ratio, lotsize=100):
     if ratio > 1:
         raise ValueError(f"Volume ratio {ratio} is out of range")
     return int((volume * ratio) // lotsize) * lotsize
+
+def compareorders(order1:tuple, order2:tuple): #return 1 if order1 should prior to order2, otherwise 0
+    juncture1, tag1, priority1 = order1[5:]
+    juncture2, tag2, priority2 = order2[5:]
+    if juncture1 < juncture2:
+        return 1
+    elif juncture1 > juncture2:
+        return 0
+    else:
+        if tag1 < tag2:
+            return 1
+        elif tag1 > tag2:
+            return 0
+        else:
+            if priority1 < priority2:
+                return 1
+            elif priority1 > priority2:
+                return 0
+            else:
+                return 0
