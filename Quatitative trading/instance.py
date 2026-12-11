@@ -16,6 +16,8 @@ stockdic['hgkj'] = stocks[3]
 stockdic['sydl'] = stocks[4]
 stockdic['jjwc'] = '300724.SZ'
 stockdic['wehc'] = '002130.SZ'
+stockdic['zjky'] = '601899.SS'
+stockdic['gsyh'] = '601398.SS'
 
 
 ##stockdic['jdfa'] = '000725.SZ'
@@ -110,6 +112,8 @@ class ma_strategy(Strategy.Strategy):
         if date not in st.data.index:
             return
         realindex = st.getiindex(date)
+        if realindex < 2:
+            return
         previousma5 = st.ma(date = realindex-1, parameter = 5)
         p20 = st.ma(date = realindex-1, parameter = 20)
         bp5 = st.ma(date = realindex-2, parameter = 5)
@@ -471,7 +475,7 @@ def main():
     ma = Helper.build_strategy(ma_strategy)
     normalstrategylist = [macdstr, devourstr, prevent_loss, sell_profit,ma,pursue_trend]
     my_engine.addstrategy(normalstrategylist)
-    my_engine.initialize(refresh=False)
+    my_engine.initialize(refresh=True)
     result = my_engine.run()
     analyzer.initialize(my_engine)
     analyzer.plot()
