@@ -66,6 +66,9 @@ portfolio operations history, and exit orders are capped to that sellable
 volume. Partial sales use and preserve the aggregate average cost; it is reset
 only when the position is fully closed.
 
+Executions apply configurable A-share stamp duty and slippage. The default
+backtest enables sell-side stamp duty and sets slippage to zero.
+
 ## Execution Phases
 
 The sizer executes strategies in this order:

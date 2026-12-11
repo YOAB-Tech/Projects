@@ -19,10 +19,6 @@ def build_strategy(strategy_class) -> Strategy.Strategy:
     strategy.sizerparameter = deepcopy(
         strategy_class.sizerparameter
     )
-    strategy.initialavailableexecution = (
-        strategy.availableexecution
-    )
-
     return strategy
 
 def period_start(period: str, end_date=None):
@@ -53,8 +49,8 @@ def volumetransformation(volume, ratio, lotsize=100):
     return int((volume * ratio) // lotsize) * lotsize
 
 def compareorders(order1:tuple, order2:tuple): #return 1 if order1 should prior to order2, otherwise 0
-    juncture1, tag1, priority1 = order1[5:]
-    juncture2, tag2, priority2 = order2[5:]
+    juncture1, tag1, priority1 = order1[5:8]
+    juncture2, tag2, priority2 = order2[5:8]
     if juncture1 < juncture2:
         return 1
     elif juncture1 > juncture2:

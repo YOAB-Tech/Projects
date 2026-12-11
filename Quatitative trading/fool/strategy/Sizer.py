@@ -20,7 +20,7 @@ class Sizer:
             "entry":2,
             "rebalance":3,
         }
-        self.setbackrate = 0.7
+        self.setbackvolume = 100
 
     def initialize(self, portfolio: Portfolio.Portfolio):
         self.portfolio = portfolio
@@ -43,7 +43,7 @@ class Sizer:
         buying_volume = Helper.volumetransformation(portfolio_value // cost_per_share, ratio=weight)
         buying_cost = cost_per_share * buying_volume
         while buying_cost > self.portfolio.cash:
-            buying_volume = Helper.volumetransformation(buying_volume, ratio = self.setbackrate)
+            buying_volume -=self.setbackvolume
             buying_cost = cost_per_share * buying_volume
         return buying_volume
 
@@ -108,7 +108,6 @@ class Sizer:
         pending = self.orders
         if self.portfolio is None:
             raise ValueError("No portfolio")
-        exited = set()
         ##we need
         for orders in pending:
             stock, order_date, size, tag, price, juncture, phasetag, strategy_priority, on_fill = orders
@@ -119,8 +118,6 @@ class Sizer:
             lowprice = stock.lowprice(realindex)
             if tag == "signal":
                 if size < 0:
-                    if phasetag == self.phasepriority["exit"] and stock in exited:
-                        continue
                     held = int(self.portfolio.transactions.loc[stock, "volume"])
                     volume = min(
                         Helper.volumetransformation(held, abs(size)),
@@ -130,8 +127,6 @@ class Sizer:
                         continue
                     sold = self.portfolio.sell(price = price, date = date, stock = stock, volume = volume)
                     if sold:
-                        if phasetag == self.phasepriority["exit"]:
-                            exited.add(stock)
                         if on_fill is not None:
                             on_fill()
                 else:
@@ -143,8 +138,6 @@ class Sizer:
                 if size > 0:
                     self.portfolio.buy(stock, date=date, volume=abs(int(size)), price=price)
                 else:
-                    if phasetag == self.phasepriority["exit"] and stock in exited:
-                        continue
                     volume = min(
                         abs(int(size)),
                         self.portfolio.get_sellable_volume(stock, date),
@@ -158,8 +151,6 @@ class Sizer:
                         price=price,
                     )
                     if sold:
-                        if phasetag == self.phasepriority["exit"]:
-                            exited.add(stock)
                         if on_fill is not None:
                             on_fill()
             elif tag == "proportion_loss":
@@ -169,8 +160,6 @@ class Sizer:
                         volume = self._buying_volume(stock, fill_price, size,date)
                         self.portfolio.buy(stock, date=date, volume=volume, price=fill_price)
                     else:
-                        if phasetag == self.phasepriority["exit"] and stock in exited:
-                            continue
                         held = int(self.portfolio.transactions.loc[stock, "volume"])
                         volume = min(
                             Helper.volumetransformation(held, abs(size)),
@@ -185,8 +174,6 @@ class Sizer:
                                 price=fill_price,
                         )
                         if sold:
-                            if phasetag == self.phasepriority["exit"]:
-                                exited.add(stock)
                             if on_fill is not None:
                                 on_fill()
 
@@ -197,8 +184,6 @@ class Sizer:
                         volume = self._buying_volume(stock,fill_price, size,date)
                         self.portfolio.buy(stock, date=date, volume=volume, price=fill_price)
                     else:
-                        if phasetag == self.phasepriority["exit"] and stock in exited:
-                            continue
                         held = int(self.portfolio.transactions.loc[stock, "volume"])
                         volume = min(
                             Helper.volumetransformation(held, abs(size)),
@@ -213,12 +198,11 @@ class Sizer:
                                 price=fill_price,
                         )
                         if sold:
-                            if phasetag == self.phasepriority["exit"]:
-                                exited.add(stock)
                             if on_fill is not None:
                                 on_fill()
 
     def runstrategy(self, date: pd.Timestamp):
+        self.orders = []
         if self.strategy is None:
             return
         if self.portfolio is None:

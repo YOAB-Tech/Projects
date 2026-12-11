@@ -480,3 +480,107 @@ Pyrefly: 0 errors
 Full cached two-year backtest: completed successfully
 git diff --check: OK
 ```
+
+## 2026-12-12: Execution and Strategy Corrections
+
+### Files Changed
+
+#### `instance.py`
+
+- Kept adjustment orders aligned with the strategy's `"open"` juncture.
+- Capped adjustment sales at the T+1 sellable volume and counted proceeds only
+  after a sale order was accepted.
+- Included stamp duty and slippage in adjustment proceeds and allocation
+  estimates.
+- Made the profit target advance through an order-fill callback rather than at
+  queue time.
+- Enabled stamp duty and slippage in the default backtest.
+
+#### `fool/strategy/Sizer.py`
+
+- Removed unused entry-weight, position-add, and execution-counter state.
+- Added optional fill callbacks to queued orders.
+- Preserved priority ordering while allowing multiple exit orders for the same
+  stock to execute on one date.
+
+#### `fool/strategy/Strategy.py`
+
+- Removed unused imports and execution counters.
+- Allowed `order()` and `close()` to attach an optional fill callback.
+
+#### `fool/core/Portfolio.py`
+
+- Added configurable sell stamp duty and slippage.
+- Applied slippage to actual buy and sell prices.
+- Included sell stamp duty in cash, realized profit, and transaction-cost
+  accounting.
+
+#### `fool/core/Engine.py`
+
+- Added `setstampduty()` and `setslippage()` forwarding methods.
+
+#### `fool/utils/Helper.py`
+
+- Updated order comparison for the expanded order record.
+
+#### `tests/test_core.py`
+
+- Added coverage for multiple same-day exits per stock.
+- Added coverage for stamp duty and slippage.
+- Updated profit-target coverage so the target advances only after execution.
+
+### Validation
+
+```text
+Unit tests: 9 passed
+Python syntax: OK
+Pyrefly: 0 errors
+Full cached two-year backtest: completed successfully
+git diff --check: OK
+```
+
+## 2026-12-12: Allow Multiple Same-Day Sells
+
+### Files Changed
+
+#### `fool/strategy/Sizer.py`
+
+- Removed the one-exit-per-stock-per-date restriction.
+- Multiple successful sell orders for the same stock can execute in sorted
+  order on the same date.
+
+#### `tests/test_core.py`
+
+- Changed exit coverage to verify that two same-day sell orders both execute.
+
+### Validation
+
+```text
+Unit tests: 9 passed
+Python syntax: OK
+Pyrefly: 0 errors
+Full cached two-year backtest: completed successfully
+git diff --check: OK
+```
+
+## 2026-12-12: Disable Default Slippage
+
+### Files Changed
+
+#### `instance.py`
+
+- Set default backtest slippage to `0.0`.
+- Sell-side stamp duty remains enabled at `0.0005`.
+
+#### `README.md`
+
+- Updated the documented default cost configuration.
+
+### Validation
+
+```text
+Unit tests: 9 passed
+Python syntax: OK
+Full cached two-year backtest: completed successfully
+git diff --check: OK
+```

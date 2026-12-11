@@ -31,7 +31,7 @@ class macdstrategy(Strategy.Strategy):  ##an example of how to use strategy clas
     name = "macd"
     param = ("single", "signal")
     functionparameter = {"macd": 0.1, "macdbefore": 0.5}
-    sizerparameter = {"buy_parameter": 0.3,"sell_parameter":1}
+    sizerparameter = {"buy_parameter": 0.6,"sell_parameter":1}
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         if not product:
             return
@@ -97,7 +97,7 @@ class ma_strategy(Strategy.Strategy):
     juncture = "open"
     name = "ma"
     param = ("single", "signal")
-    sizerparameter = {"buy_parameter": 0.2, "sell_parameter": 0.5}
+    sizerparameter = {"buy_parameter": 0.2, "sell_parameter": 0.8}
     functionparameter = {}
 
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
@@ -113,7 +113,7 @@ class ma_strategy(Strategy.Strategy):
         previousma5 = st.ma(date = realindex-1, parameter = 5)
         p20 = st.ma(date = realindex-1, parameter = 20)
         bp5 = st.ma(date = realindex-2, parameter = 5)
-        bp20 = st.ma(date = realindex-1, parameter = 20)
+        bp20 = st.ma(date = realindex-2, parameter = 20)
         openprice = st.openprice(realindex)
         signal = (
             previousma5>p20
@@ -141,7 +141,7 @@ class pursue_trending(Strategy.Strategy):
     name = "trending"
     juncture = "open"
     param = ("single","signal")
-    sizerparameter = {"buy_parameter":0.2}
+    sizerparameter = {"buy_parameter":0.6}
     functionparameter = {"pct_change": 0.05,"volume_proportion":1.6}
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         if not product:
@@ -203,8 +203,8 @@ class limit_sell_profit_strategy(Strategy.Strategy):
     name = "limit"
     juncture = "middle"
     param = ("single", "direct")
-    sizerparameter = {"selllimit": 0.5}
-    functionparameter = {"run_profit": 1.3}
+    sizerparameter = {"selllimit": 1}
+    functionparameter = {"run_profit": 1.5}
 
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         if not product:
@@ -236,17 +236,20 @@ class limit_sell_profit_strategy(Strategy.Strategy):
         if sell_volume <= 0:
             sell_volume = heldvolume
 
-        queued = self.close(
+        def advance_target():
+            if st.getheldvolume() > 0:
+                st.setattribute(
+                    "target_price",
+                    targetprice * self.functionparameter["run_profit"],
+                )
+
+        self.close(
             st,
             date,
             price=max(openprice, targetprice),
             volume=sell_volume,
+            on_fill=advance_target,
         )
-        if queued:
-            st.setattribute(
-                "target_price",
-                targetprice * self.functionparameter["run_profit"],
-            )
 
 
 class devourstrategy(Strategy.Strategy):
@@ -255,7 +258,7 @@ class devourstrategy(Strategy.Strategy):
     name = "devour"
     juncture = "open"
     param = ("single","signal")
-    sizerparameter = {"sell_parameter": 1, "buy_parameter": 0.4}
+    sizerparameter = {"sell_parameter": 1, "buy_parameter": 0.5}
     functionparameter = {}
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         if not product:
@@ -335,21 +338,33 @@ class adjust(Strategy.Strategy):
 
             if loss_volume <= 0:
                 continue
-
-            gross_proceeds = loss_volume * open_price
-            commission = (
-                self.sizer.portfolio.commission
-                * gross_proceeds
+            sellable_volume = self.sizer.portfolio.get_sellable_volume(
+                st,
+                date,
             )
+            loss_volume = min(loss_volume, sellable_volume)
+            if loss_volume <= 0:
+                continue
 
-            self.close(
+            execution_price = (
+                open_price
+                * (1 - self.sizer.portfolio.slippage)
+            )
+            gross_proceeds = loss_volume * execution_price
+            transaction_cost = (
+                self.sizer.portfolio.commission
+                + self.sizer.portfolio.stamp_duty
+            ) * gross_proceeds
+
+            queued = self.close(
                 stock=st,
                 date=date,
                 price=open_price,
                 volume=loss_volume,
             )
 
-            available_money += gross_proceeds - commission
+            if queued:
+                available_money += gross_proceeds - transaction_cost
 
         if not profit_st or available_money <= 0:
             return
@@ -368,6 +383,10 @@ class adjust(Strategy.Strategy):
         ):
             dateindex = st.getiindex(date)
             open_price = st.openprice(dateindex)
+            execution_price = (
+                open_price
+                * (1 + self.sizer.portfolio.slippage)
+            )
 
             money_usage = (
                 available_money
@@ -379,7 +398,7 @@ class adjust(Strategy.Strategy):
             buy_volume = int(
                 money_usage
                 // (
-                    open_price
+                    execution_price
                     * (1 + self.sizer.portfolio.commission)
                 )
                 // 100
@@ -391,18 +410,19 @@ class adjust(Strategy.Strategy):
 
             actual_cost = (
                 buy_volume
-                * open_price
+                * execution_price
                 * (1 + self.sizer.portfolio.commission)
             )
 
-            self.order(
+            queued = self.order(
                 stock=st,
                 date=date,
                 price=open_price,
                 volume=buy_volume,
             )
 
-            remaining_money -= actual_cost
+            if queued:
+                remaining_money -= actual_cost
 
             if remaining_money <= 0:
                 break
@@ -438,6 +458,8 @@ def main():
     my_engine.settimespan("2y")
     my_engine.setcash(100000)
     my_engine.setcommision(0.0002)
+    my_engine.setstampduty(0.0)
+    my_engine.setslippage(0.0)
     my_engine.set_settlement_mode("t+1")
     macdstr = Helper.build_strategy(macdstrategy)
     devourstr = Helper.build_strategy(devourstrategy)
@@ -447,11 +469,9 @@ def main():
     adjusting = Helper.build_strategy(adjust)
     sell_profit = Helper.build_strategy(limit_sell_profit_strategy)
     ma = Helper.build_strategy(ma_strategy)
-    normalstrategylist = [macdstr, devourstr, prevent_loss, sell_profit,ma,pursue_trend,adjusting]
+    normalstrategylist = [macdstr, devourstr, prevent_loss, sell_profit,ma,pursue_trend]
     my_engine.addstrategy(normalstrategylist)
     my_engine.initialize(refresh=False)
-    my_engine.sizer.max_entry_weight = 1
-    my_engine.sizer.allow_position_add = True
     result = my_engine.run()
     analyzer.initialize(my_engine)
     analyzer.plot()

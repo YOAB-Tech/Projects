@@ -1,13 +1,5 @@
-from datetime import date
-from math import inf
-
-import yfinance as yf
-import sqlite3
 import pandas as pd
-from curl_cffi import requests
-from ..core import Portfolio
 from ..core import Stock
-from ..utils import Helper
 from . import Sizer
 
 
@@ -21,9 +13,7 @@ class Strategy:
         self.param = ("single", "signal")
         self.functionparameter = {}
         self.sizerparameter = {}
-        self.availableexecution = inf
         self.priority = 0
-        self.initialavailableexecution = self.availableexecution
         ## single, global -- signal, direct, limit
 
     def __repr__(self):
@@ -36,7 +26,7 @@ class Strategy:
         return None
 
     def reset(self):
-        self.availableexecution = self.initialavailableexecution
+        return None
 
     def adjustfunctionparameter(self,parametername:str,value):
         if parametername not in self.functionparameter:
@@ -58,48 +48,38 @@ class Strategy:
             return None
         return stock.data.index.get_loc(date)
 
-    def order(self, stock: Stock.Stock, date: pd.Timestamp, price: float, volume=0, parameter=0.0):
-        if self.availableexecution <= 0:
-            print("execution volume exceeds")
-            return False
+    def order(self, stock: Stock.Stock, date: pd.Timestamp, price: float, volume=0, parameter=0.0, on_fill=None):
         if self.sizer is None:
             return False
         if self.param[1] == "signal":
-            queued = self.sizer.addweight(stock, parameter, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority)
+            queued = self.sizer.addweight(stock, parameter, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority, on_fill=on_fill)
         elif self.param[1] == "direct":
-            queued = self.sizer.adddirect(stock, volume, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority)
+            queued = self.sizer.adddirect(stock, volume, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority, on_fill=on_fill)
         elif self.param[1] == "proportion_loss":
-            queued = self.sizer.addproportion_loss(stock, parameter, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority)
+            queued = self.sizer.addproportion_loss(stock, parameter, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority, on_fill=on_fill)
         elif self.param[1] == "proportion_profit":
-            queued = self.sizer.addproportion_profit(stock, parameter, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority)
+            queued = self.sizer.addproportion_profit(stock, parameter, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority, on_fill=on_fill)
         else:
             return False
 
-        if queued:
-            self.availableexecution -= 1
         return queued
 
-    def close(self, stock: Stock.Stock, date: pd.Timestamp, price: float, volume=0, parameter=0.0):
-        if self.availableexecution <= 0:
-            print("execution volume exceeds")
-            return False
+    def close(self, stock: Stock.Stock, date: pd.Timestamp, price: float, volume=0, parameter=0.0, on_fill=None):
         if self.sizer is None:
             return False
         if not self.sizer.portfolio.can_close_position(stock, date):
             return False
         if self.param[1] == "signal":
-            queued = self.sizer.addweight(stock, -parameter, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority)
+            queued = self.sizer.addweight(stock, -parameter, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority, on_fill=on_fill)
         elif self.param[1] == "direct":
-            queued = self.sizer.adddirect(stock, -volume, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority)
+            queued = self.sizer.adddirect(stock, -volume, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority, on_fill=on_fill)
         elif self.param[1] == "proportion_loss":
-            queued = self.sizer.addproportion_loss(stock, -parameter, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority)
+            queued = self.sizer.addproportion_loss(stock, -parameter, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority, on_fill=on_fill)
         elif self.param[1] == "proportion_profit":
-            queued = self.sizer.addproportion_profit(stock, -parameter, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority)
+            queued = self.sizer.addproportion_profit(stock, -parameter, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority, on_fill=on_fill)
         else:
             return False
 
-        if queued:
-            self.availableexecution -= 1
         return queued
 
 

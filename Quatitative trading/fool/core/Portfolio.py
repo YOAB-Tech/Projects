@@ -27,6 +27,8 @@ class Portfolio:
         self.initialcash = 0
         self.cash = 0.0
         self.commission = 0.0
+        self.stamp_duty = 0.0005
+        self.slippage = 0.0
         self.settlement_mode = "t+1"
         self.indexstock = None
         self.startdate : pd.Timestamp =  pd.Timestamp.today()
@@ -41,6 +43,12 @@ class Portfolio:
 
     def setcommision(self, commission):
         self.commission = commission
+
+    def setstampduty(self, stamp_duty):
+        self.stamp_duty = max(float(stamp_duty), 0.0)
+
+    def setslippage(self, slippage):
+        self.slippage = max(float(slippage), 0.0)
 
     def set_settlement_mode(self, mode: str) -> None:
         normalized = mode.lower()
@@ -146,9 +154,10 @@ class Portfolio:
     ##todo: check portfolio logic
     def buy(self, stock, volume: int, price: float, date: pd.Timestamp, show=False) -> bool:
         volume = int(volume)
-        price = float(price)
-        if volume <= 0 or price <= 0:
+        quoted_price = float(price)
+        if volume <= 0 or quoted_price <= 0:
             return False
+        price = quoted_price * (1 + self.slippage)
         gross_cost = volume * price
         commission = self.commission * gross_cost
         if self.cash + 1e-9 < gross_cost + commission:
@@ -187,9 +196,10 @@ class Portfolio:
 
     def sell(self, stock, date: pd.Timestamp, price: float, volume: int, show=False) -> bool:
         volume = int(volume)
-        price = float(price)
-        if volume <= 0 or price <= 0:
+        quoted_price = float(price)
+        if volume <= 0 or quoted_price <= 0:
             return False
+        price = quoted_price * (1 - self.slippage)
         sn = stock
         sale_date = pd.Timestamp(date).normalize()
         lots = self._remaining_lots(stock, sale_date)
@@ -207,11 +217,13 @@ class Portfolio:
             return False
 
         commission = self.commission * price * volume
-        self.commissioncost += commission
-        self.cash += (price * volume - commission)
+        stamp_duty = self.stamp_duty * price * volume
+        transaction_cost = commission + stamp_duty
+        self.commissioncost += transaction_cost
+        self.cash += (price * volume - transaction_cost)
         old_volume = self.transactions.loc[sn, "volume"]
         old_price = self.transactions.loc[sn, "averageprice"]
-        realized = (price - old_price) * volume - commission
+        realized = (price - old_price) * volume - transaction_cost
         self.transactions.loc[sn, "realizedprofit"] += realized
         self.transactions.loc[sn, "volume"] -= volume
         if volume == old_volume:

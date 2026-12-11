@@ -43,6 +43,12 @@ class Engine:
     def setcommision(self, commision: float):
         self.portfolio.setcommision(commision)
 
+    def setstampduty(self, stamp_duty: float):
+        self.portfolio.setstampduty(stamp_duty)
+
+    def setslippage(self, slippage: float):
+        self.portfolio.setslippage(slippage)
+
     def set_settlement_mode(self, mode: str):
         self.portfolio.set_settlement_mode(mode)
 
