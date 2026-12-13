@@ -30,21 +30,21 @@ class Sizer:
     def _buying_volume(self, stock:Stock.Stock, price, weight, date:pd.Timestamp):
         if self.portfolio is None:
             raise ValueError("No portfolio")
-        realindex = stock.getiindex(date)
-        position_value = sum(
-            int(self.portfolio.transactions.loc[st, "volume"])
-            * st.openprice(realindex)
-            for st in self.portfolio.stocks
-            if self.portfolio.transactions.loc[st, "volume"] > 0
-        )
-        portfolio_value = self.portfolio.cash + position_value
-        commission = max(float(self.portfolio.commission),0.0)
-        cost_per_share = float(price) * (1+commission)
-        buying_volume = Helper.volumetransformation(portfolio_value // cost_per_share, ratio=weight)
-        buying_cost = cost_per_share * buying_volume
+        position_value = 0
+        for st in self.portfolio.stocks:
+            volume = int(self.portfolio.transactions.loc[st, "volume"])
+            if volume <= 0:
+                continue
+            prices = st.data.loc[:date,"Open"]
+            if prices.empty:
+                continue
+            position_value += volume * float(prices.iloc[-1])
+        total_value = self.portfolio.cash + position_value
+        buying_volume = Helper.volumetransformation(total_value // price, weight)
+        buying_cost = float(1+self.portfolio.commission) * buying_volume * price
         while buying_cost > self.portfolio.cash:
-            buying_volume -=self.setbackvolume
-            buying_cost = cost_per_share * buying_volume
+            buying_volume -= self.setbackvolume
+            buying_cost = float(1+self.portfolio.commission) * buying_volume * price
         return buying_volume
 
     def _queue(
@@ -119,13 +119,21 @@ class Sizer:
             if tag == "signal":
                 if size < 0:
                     held = int(self.portfolio.transactions.loc[stock, "volume"])
-                    volume = min(
-                        Helper.volumetransformation(held, abs(size)),
-                        self.portfolio.get_sellable_volume(stock, date),
+                    sellable_volume = self.portfolio.get_sellable_volume(
+                        stock,
+                        date,
                     )
+                    volume = Helper.volumetransformation(held, abs(size))
                     if volume <= 0:
                         continue
-                    sold = self.portfolio.sell(price = price, date = date, stock = stock, volume = volume)
+                    sold = self.portfolio.sell(
+                        price=price,
+                        date=date,
+                        stock=stock,
+                        volume=volume,
+                        sellable_volume=sellable_volume,
+                        setbackvolume=self.setbackvolume,
+                    )
                     if sold:
                         if on_fill is not None:
                             on_fill()
@@ -138,10 +146,11 @@ class Sizer:
                 if size > 0:
                     self.portfolio.buy(stock, date=date, volume=abs(int(size)), price=price)
                 else:
-                    volume = min(
-                        abs(int(size)),
-                        self.portfolio.get_sellable_volume(stock, date),
+                    sellable_volume = self.portfolio.get_sellable_volume(
+                        stock,
+                        date,
                     )
+                    volume = abs(int(size))
                     if volume <= 0:
                         continue
                     sold = self.portfolio.sell(
@@ -149,6 +158,8 @@ class Sizer:
                         date=date,
                         volume=volume,
                         price=price,
+                        sellable_volume=sellable_volume,
+                        setbackvolume=self.setbackvolume,
                     )
                     if sold:
                         if on_fill is not None:
@@ -161,10 +172,11 @@ class Sizer:
                         self.portfolio.buy(stock, date=date, volume=volume, price=fill_price)
                     else:
                         held = int(self.portfolio.transactions.loc[stock, "volume"])
-                        volume = min(
-                            Helper.volumetransformation(held, abs(size)),
-                            self.portfolio.get_sellable_volume(stock, date),
+                        sellable_volume = self.portfolio.get_sellable_volume(
+                            stock,
+                            date,
                         )
+                        volume = Helper.volumetransformation(held, abs(size))
                         if volume <= 0:
                             continue
                         sold = self.portfolio.sell(
@@ -172,6 +184,8 @@ class Sizer:
                                 date=date,
                                 volume=volume,
                                 price=fill_price,
+                                sellable_volume=sellable_volume,
+                                setbackvolume=self.setbackvolume,
                         )
                         if sold:
                             if on_fill is not None:
@@ -185,10 +199,11 @@ class Sizer:
                         self.portfolio.buy(stock, date=date, volume=volume, price=fill_price)
                     else:
                         held = int(self.portfolio.transactions.loc[stock, "volume"])
-                        volume = min(
-                            Helper.volumetransformation(held, abs(size)),
-                            self.portfolio.get_sellable_volume(stock, date),
+                        sellable_volume = self.portfolio.get_sellable_volume(
+                            stock,
+                            date,
                         )
+                        volume = Helper.volumetransformation(held, abs(size))
                         if volume <= 0:
                             continue
                         sold = self.portfolio.sell(
@@ -196,6 +211,8 @@ class Sizer:
                                 date=date,
                                 volume=volume,
                                 price=fill_price,
+                                sellable_volume=sellable_volume,
+                                setbackvolume=self.setbackvolume,
                         )
                         if sold:
                             if on_fill is not None:

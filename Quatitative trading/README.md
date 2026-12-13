@@ -69,6 +69,47 @@ only when the position is fully closed.
 Executions apply configurable A-share stamp duty and slippage. The default
 backtest enables sell-side stamp duty and sets slippage to zero.
 
+Trade records are appended to an internal list during execution and converted
+to `Portfolio.operations` once at the end of the backtest.
+
+## Strategy Search
+
+`strategy_search.py` runs a two-stage strategy search:
+
+1. Test every combination of factor strategies with default parameters.
+2. Tune parameters for the best strategy subsets using coordinate search.
+
+The search uses cached data, selects by return divided by absolute drawdown,
+and writes results to `backtest_results/`:
+
+- `leaderboard.csv`
+- `best_strategy.json`
+- `best_equity_curve.csv`
+- `best_operations.csv`
+
+Set `TOP_SUBSET_COUNT` and `COORDINATE_PASSES` in `strategy_search.py` to
+control the search depth. Run the ordinary single-strategy backtest with:
+
+```powershell
+uv run python instance.py
+```
+
+Run the strategy search with:
+
+```powershell
+uv run python strategy_search.py
+```
+
+Load and plot the top saved strategies:
+
+```powershell
+uv run python plot_strategy_results.py --top 5
+uv run python plot_strategy_results.py --column profit --show
+```
+
+The plotting command reconstructs any missing equity curves from the saved
+leaderboard and writes a comparison PNG.
+
 ## Execution Phases
 
 The sizer executes strategies in this order:

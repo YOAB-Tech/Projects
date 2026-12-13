@@ -30,6 +30,16 @@ class Engine:
         else:
             raise TypeError("Expected Stock or list[Stock]")
 
+    def setup(self,products,timespan:str,cash:int,commission:float,stamp:float,slippage:float,mode:str):
+        self.addanalyzer(Analyzer.Analyzer())
+        self.addstock(products)
+        self.settimespan(timespan)
+        self.setcash(cash)
+        self.setcommision(commission)
+        self.setstampduty(stamp)
+        self.setslippage(slippage)
+        self.set_settlement_mode(mode)
+
     def settimespan(self, timespan: str):
         self.timespan = timespan
         self.start_date = Helper.period_start(timespan)
@@ -59,7 +69,7 @@ class Engine:
         else:
             self.portfolio.addstrategy(strategy)
 
-    def initialize(self, refresh = False):
+    def initialize(self, refresh=False, calculate_indicators=True):
         if self.timespan is None:
             raise ValueError("Timespan is required")
         self.portfolio.initialize(refresh = refresh)
@@ -67,8 +77,9 @@ class Engine:
         self.sizer.initialize(self.portfolio)
         for strategy in self.portfolio.strategy:
             strategy.addsizer(self.sizer)
-        self.indicators = Indicators.Indicators(engine=self)
-        self.indicators.calculateallindex()
+        if calculate_indicators:
+            self.indicators = Indicators.Indicators(engine=self)
+            self.indicators.calculateallindex()
         self.databuffer = {
             stock: stock.data.copy()
             for stock in self.portfolio.stocks
@@ -77,7 +88,7 @@ class Engine:
         self.initialized = True
         return self
 
-    def run(self):
+    def run(self,printcontents = None):
         if not self.initialized:
             self.initialize()
         if not self.all_dates or not self.sizer:
@@ -85,9 +96,12 @@ class Engine:
         for date in self.all_dates:
             self.sizer.runstrategy(date)
             self.portfolio.record_equity(date)
+        self.portfolio.finalize_operations()
         if self.analyzer is not None:
             self.analyzer.initialize(self)
         self.record()
+        if printcontents:
+            print(f"running with parameter{printcontents}done")
         return self.portfolio.equity_curve.copy()
 
     def record(self):

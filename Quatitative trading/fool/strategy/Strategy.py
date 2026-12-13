@@ -67,8 +67,6 @@ class Strategy:
     def close(self, stock: Stock.Stock, date: pd.Timestamp, price: float, volume=0, parameter=0.0, on_fill=None):
         if self.sizer is None:
             return False
-        if not self.sizer.portfolio.can_close_position(stock, date):
-            return False
         if self.param[1] == "signal":
             queued = self.sizer.addweight(stock, -parameter, date, price, juncture = self.juncture, strategytag = self.phase, strategy_priority = self.priority, on_fill=on_fill)
         elif self.param[1] == "direct":

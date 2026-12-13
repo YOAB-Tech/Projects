@@ -584,3 +584,144 @@ Python syntax: OK
 Full cached two-year backtest: completed successfully
 git diff --check: OK
 ```
+
+## 2026-12-12: Reduce Execution and DataFrame Overhead
+
+### Files Changed
+
+#### `fool/core/Portfolio.py`
+
+- Added an internal `operation_records` list for trade execution.
+- Buy and sell operations now append one dictionary instead of inserting a row
+  into a pandas DataFrame.
+- `_remaining_lots()` reads the lightweight operation records directly.
+- Added `finalize_operations()` to construct `Portfolio.operations` once after
+  the backtest.
+- Added an optional `sellable_volume` argument to `sell()` so callers can reuse
+  an already calculated T+1 quantity.
+
+#### `fool/strategy/Sizer.py`
+
+- Calculate sellable volume once per exit order and pass it into
+  `Portfolio.sell()`.
+- Avoid a duplicate operation-history reconstruction during each sale.
+
+#### `fool/strategy/Strategy.py`
+
+- Removed the pre-queue sellable-volume check. The Sizer remains responsible for
+  the authoritative T+1 execution check.
+
+#### `fool/core/Engine.py`
+
+- Materialize the operations DataFrame once after all dates are processed.
+
+#### `README.md`
+
+- Documented batch operation materialization.
+
+### Validation
+
+```text
+Unit tests: 9 passed
+Python syntax: OK
+git diff --check: OK
+```
+
+## 2026-12-12: Step Oversized Sells Down to Sellable Volume
+
+### Files Changed
+
+#### `fool/core/Portfolio.py`
+
+- Applied the oversized-sell reduction inside `sell()`.
+- When requested volume exceeds the T+1 sellable volume, the portfolio
+  repeatedly subtracts `setbackvolume` until the quantity fits.
+- Orders that become non-positive after adjustment are rejected.
+- Added a guard requiring `setbackvolume > 0`.
+
+#### `fool/strategy/Sizer.py`
+
+- Passes the configured `setbackvolume` into every sell operation.
+- Removed the duplicate Sizer-side quantity adjustment.
+
+#### `tests/test_core.py`
+
+- Added coverage for an oversized sell being reduced in 100-share steps.
+
+### Validation
+
+```text
+Unit tests: 10 passed
+Python syntax: OK
+Pyrefly: 0 errors
+git diff --check: OK
+```
+
+## 2026-12-12: Complete Strategy Search and Result Recording
+
+### Files Changed
+
+#### `strategy_search.py`
+
+- Moved the completed strategy-range loop into an independent search file.
+- Kept `instance.py` as the compact single-backtest entry point.
+- Added exhaustive strategy-subset search using default parameters.
+- Added coordinate search for strategy and exit parameters on the best subsets.
+- Added a risk-adjusted ranking score based on total return divided by absolute
+  maximum drawdown.
+- Added cached data-template reuse so indicator calculations occur once.
+- Added structured result recording for every candidate.
+- Added output of the leaderboard, best configuration, best equity curve, and
+  best operations.
+
+#### `fool/core/Engine.py`
+
+- Added an optional `calculate_indicators` flag so search candidates can reuse
+  prepared market and indicator data.
+
+#### `README.md`
+
+- Documented strategy-subset search, parameter tuning, selection metric, and
+  generated result files.
+
+### Generated Result Files
+
+```text
+backtest_results/leaderboard.csv
+backtest_results/best_strategy.json
+backtest_results/best_equity_curve.csv
+backtest_results/best_operations.csv
+```
+
+### Validation
+
+```text
+Unit tests: 10 passed
+Python syntax: OK
+Pyrefly: 0 errors
+Reduced search integration: completed
+Result files generated: verified
+```
+
+The complete configured search also completed and selected:
+
+```text
+Strategies:    MACD + trending + buy_low + exits
+Final profit:  250,889.63
+Max drawdown:  -11.87%
+Sharpe:        2.46
+Score:         21.13
+Operations:    161
+```
+
+The winning parameter set is recorded in
+`backtest_results/best_strategy.json`.
+
+### Multi-Result Equity Plotting
+
+- Search now retains equity curves for the top configured number of results.
+- Saved curves are written under `backtest_results/equity_curves/`.
+- `plot_strategy_results.py` loads multiple saved results and plots any equity
+  column.
+- Missing curves can be rebuilt from `leaderboard.csv` without rerunning the
+  entire search.

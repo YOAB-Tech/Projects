@@ -9,6 +9,13 @@ if TYPE_CHECKING:
 
 import matplotlib.pyplot as plt
 
+import pandas as pd
+
+pd.set_option("display.max_columns", None)
+pd.set_option("display.max_rows", None)
+pd.set_option("display.width", None)
+pd.set_option("display.expand_frame_repr", False)
+pd.set_option("display.max_colwidth", None)
 
 class Analyzer:
     def __init__(self):
@@ -52,6 +59,34 @@ class Analyzer:
             print(f"final profit{self.equity_curve.iloc[-1]['profit']}")
         return result
 
+    def summarizeoperations(self):
+        if self.portfolio is None:
+            raise ValueError("No portfolio")
+        operations: pd.DataFrame = self.portfolio.operations.copy()
+        operations["size"] = operations["buy"].map({
+            True: "buy",
+            False: "sell",
+        })
+        summary = operations.groupby(["name",'size']).agg(
+            operations_count = ("volume","size"),
+        ).unstack(fill_value = 0).reset_index()
+        summary = summary.rename(columns={"name": "stocks"})
+
+        profits = self.portfolio.transactions[[
+            "realizedprofit",
+            "unrealizedprofit",
+        ]].copy()
+        summary.columns = [
+            "_".join(str(part) for part in column if part)
+            if isinstance(column, tuple)
+            else str(column)
+            for column in summary.columns
+        ]
+        profits.index = pd.Index([stock.name for stock in profits.index], name = "stocks")
+        profits = profits.reset_index()
+        summary = summary.merge(profits, on = "stocks", how = "left")
+        print(summary)
+
     def printoperations(self):
         if self.portfolio is None:
             raise ValueError("No portfolio")
@@ -59,7 +94,7 @@ class Analyzer:
     def printprofit(self):
         if self.equity_curve is None or self.equity_curve.empty:
             raise ValueError("No equity curve")
-        print(self.equity_curve["profit"])
+        print(self.equity_curve["profit"].iloc[-1])
 
     def maxprofit(self):
         if self.equity_curve is None or self.equity_curve.empty:
@@ -92,7 +127,7 @@ class Analyzer:
             f"({result['amount']:.2f}) on {result['date']}"
         )
         return result
-
+    ##TODO:add functions to compare strategy performance
     def operations(self):
         if self.equity_curve is None or self.equity_curve.empty:
             raise ValueError("No equity curve")
@@ -120,7 +155,7 @@ class Analyzer:
         end_date = self.equity_curve.index.max()
         portfolio_value = self.equity_curve["portfolio_value"].copy().sort_index()
         daily_return = portfolio_value.pct_change(fill_method=None)
-        monthly_return = (1 + daily_return).resample("ME").prod() - 1
+        monthly_return = (1 + daily_return).resample("YE").prod() - 1
         indexstock_return = {}
         weight_index_name = []
         for ind in self.indexstock:
@@ -128,7 +163,7 @@ class Analyzer:
                 continue
             weight_index_name.append(ind.name)
             ind_dailyreturn = ind.data.loc[start_date:end_date, "Close"].pct_change(fill_method=None)
-            ind_monthlyreturn = (1 + ind_dailyreturn).resample("ME").prod() - 1
+            ind_monthlyreturn = (1 + ind_dailyreturn).resample("YE").prod() - 1
             indexstock_return[ind.name] = ind_monthlyreturn
         if not indexstock_return:
             raise ValueError("No indexstock")
@@ -175,6 +210,14 @@ class Analyzer:
             .pct_change(fill_method=None)
             .rename("monthly_returnrate")
         )
+
+    def compare_index(self):
+        if self.equity_curve is None or self.equity_curve.empty:
+            raise ValueError("No equity curve")
+        if not isinstance(self.equity_curve.index, pd.DatetimeIndex):
+            raise ValueError("must use datatime index")
+        portfolio_value = self.equity_curve["portfolio_value"].copy().sort_index()
+
 
     def plot(self):
         if self.equity_curve is None or self.equity_curve.empty:

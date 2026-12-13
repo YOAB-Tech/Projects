@@ -1,8 +1,9 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING
-import pandas as pd
+
 import random
-from fool.analysis import Analyzer
+
+import pandas as pd
+
 from fool.core import Engine
 from fool.core import Stock
 from fool.strategy import Strategy
@@ -18,6 +19,9 @@ stockdic['jjwc'] = '300724.SZ'
 stockdic['wehc'] = '002130.SZ'
 stockdic['zjky'] = '601899.SS'
 stockdic['gsyh'] = '601398.SS'
+stockdic['jhgf'] = '600160.SS'
+stockdic['dzsk'] = '301200.SZ'
+stockdic['zgrs'] = '601628.SS'
 
 
 ##stockdic['jdfa'] = '000725.SZ'
@@ -32,8 +36,8 @@ class macdstrategy(Strategy.Strategy):  ##an example of how to use strategy clas
     priority = 0
     name = "macd"
     param = ("single", "signal")
-    functionparameter = {"macd": 0.1, "macdbefore": 0.5}
-    sizerparameter = {"buy_parameter": 0.6,"sell_parameter":1}
+    functionparameter = {"macd": 0.1, "macdbefore": 0.7}
+    sizerparameter = {"buy_parameter": 0.3,"sell_parameter":1}
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         if not product:
             return
@@ -99,7 +103,7 @@ class ma_strategy(Strategy.Strategy):
     juncture = "open"
     name = "ma"
     param = ("single", "signal")
-    sizerparameter = {"buy_parameter": 0.2, "sell_parameter": 0.8}
+    sizerparameter = {"buy_parameter": 0.3, "sell_parameter": 1}
     functionparameter = {}
 
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
@@ -137,7 +141,6 @@ class ma_strategy(Strategy.Strategy):
 
         if held_volume == 0 and signal:
             self.order(st,date = date, parameter = self.sizerparameter["buy_parameter"],price = openprice)
-    ##todo: inspect strategy ma and macd
 
 class pursue_trending(Strategy.Strategy):
     phase = "entry"
@@ -145,8 +148,8 @@ class pursue_trending(Strategy.Strategy):
     name = "trending"
     juncture = "open"
     param = ("single","signal")
-    sizerparameter = {"buy_parameter":0.6}
-    functionparameter = {"pct_change": 0.05,"volume_proportion":1.6}
+    sizerparameter = {"buy_parameter":0.2}
+    functionparameter = {"pct_change": 0.06,"volume_proportion":1.6}
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         if not product:
             return
@@ -173,7 +176,7 @@ class limit_prevent_loss_strategy(Strategy.Strategy):
     juncture = "middle"
     param = ("single", "direct")
     sizerparameter = {"selllimit": 1}
-    functionparameter = {"selllimit": 0.92, "stop_price": 0.0}
+    functionparameter = {"selllimit": 0.88, "stop_price": 0.0}
 
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         if not product:
@@ -301,8 +304,8 @@ class adjust(Strategy.Strategy):
     juncture = "open"
     name = "adjust"
     param = ("global", "direct")
-    sizerparameter = {"adjust_lossing": 0.8}
-    functionparameter = {"run_profit": 1.2, "loss_limit":0.95}
+    sizerparameter = {"adjust_lossing": 0.7}
+    functionparameter = {"run_profit": 1.3, "loss_limit":0.95}
 
     def applystrategy(self, parameter, product, date):
         profit_st = {}
@@ -442,51 +445,93 @@ class randomstrategy(Strategy.Strategy):
     functionparameter = {}
     def applystrategy(self, parameter, product, date):
         st = product[0]
-        signal = random.randint(1,20)
-        self.sizerparameter["buy"] = round(random.uniform(0,0.5),2)
+        signal = random.randint(1,8)
+        self.sizerparameter["buy"] = round(random.uniform(0,0.1),2)
         realindex = st.getiindex(date)
         if signal == 1: ##todo: finish monte carlo simulation
             self.order(st,date,st.openprice(realindex),parameter = self.sizerparameter["buy"])
 
+class buy_lowstrategy(Strategy.Strategy):
+    phase = "entry"
+    juncture = "open"
+    priority = 7
+    name = "buy_low"
+    param = ("single", "signal")
+    sizerparameter = {"buy":0.2}
+    functionparameter = {"buy_low":-0.3}
+    def applystrategy(self,parameter,product,date):
+        st: Stock.Stock = product[0]
+        realindex = st.getiindex(date)
+        realindex -=1
+        realindex = max(realindex,0)
+        monthlyflunctuation = st.monthly_pct_change(realindex)
+        if monthlyflunctuation < self.functionparameter["buy_low"]:
+            self.order(st,date,st.openprice(realindex+1),parameter = self.sizerparameter["buy"])
+
+
+EXIT_STRATEGIES = (
+    limit_prevent_loss_strategy,
+    limit_sell_profit_strategy,
+)
+
+ACTIVE_STRATEGIES = (
+    macdstrategy,
+    pursue_trending,
+    buy_lowstrategy,
+
+)
+
 
 def main():
-    stocklist = [Stock.Stock(name=stockname, index=stockindex) for (stockname, stockindex) in stockdic.items()]
-    indexstocklist = [Stock.Stock(name=indexstockname, index=indexindex) for (indexstockname, indexindex) in
-                      indexstock.items()]
+    stocklist = [
+        Stock.Stock(name=name, index=symbol)
+        for name, symbol in stockdic.items()
+    ]
+    indexstocklist = [
+        Stock.Stock(name=name, index=symbol)
+        for name, symbol in indexstock.items()
+    ]
     for stock in stocklist:
         stock.addrelated(indexstocklist)
-    analyzer = Analyzer.Analyzer()
+
     my_engine = Engine.Engine()
-    my_engine.addanalyzer(analyzer)
-    my_engine.addstock(stocklist)
-    my_engine.settimespan("2y")
-    my_engine.setcash(100000)
-    my_engine.setcommision(0.0002)
-    my_engine.setstampduty(0.0)
-    my_engine.setslippage(0.0)
-    my_engine.set_settlement_mode("t+1")
-    macdstr = Helper.build_strategy(macdstrategy)
-    devourstr = Helper.build_strategy(devourstrategy)
-    prevent_loss = Helper.build_strategy(limit_prevent_loss_strategy)
-    randoms = Helper.build_strategy(randomstrategy)
-    pursue_trend = Helper.build_strategy(pursue_trending)
-    adjusting = Helper.build_strategy(adjust)
-    sell_profit = Helper.build_strategy(limit_sell_profit_strategy)
-    ma = Helper.build_strategy(ma_strategy)
-    normalstrategylist = [macdstr, devourstr, prevent_loss, sell_profit,ma,pursue_trend]
-    my_engine.addstrategy(normalstrategylist)
+    my_engine.setup(
+        products=stocklist,
+        timespan="1y",
+        cash=100000,
+        commission=0.0002,
+        stamp=0.0,
+        slippage=0.0,
+        mode="t+1",
+    )
+    strategies = [
+        Helper.build_strategy(strategy_class)
+        for strategy_class in (*ACTIVE_STRATEGIES, *EXIT_STRATEGIES)
+    ]
+    my_engine.addstrategy(strategies)
     my_engine.initialize(refresh=True)
     result = my_engine.run()
-    analyzer.initialize(my_engine)
-    analyzer.plot()
-    analyzer.monthly_profit(show = True)
-    analyzer.maxdrawdown()
-    analyzer.maxprofit()
-    analyzer.operations()
-    analyzer.printoperations()
-    print(analyzer.monthly_performance_comparison_index_related(parameter = {'szzs':0.5,'szcz':0.5}))
+    if my_engine.analyzer is not None:
+        my_engine.analyzer.printprofit()
+        my_engine.analyzer.plot()
+        my_engine.analyzer.maxprofit()
+        my_engine.analyzer.maxdrawdown()
+        monthly = my_engine.analyzer.monthly_profit()
+        print("\nMonthly profit")
+        print(monthly.to_string())
 
+        comparison = (
+            my_engine.analyzer
+            .monthly_performance_comparison_index_related({
+                "szzs": 0.5,
+                "szcz": 0.5,
+            })
+        )
+        print("\nMonthly performance comparison")
+        print(comparison.to_string())
+        my_engine.analyzer.summarizeoperations()
     return result
+
 
 if __name__ == "__main__":
     main()

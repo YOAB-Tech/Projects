@@ -1,0 +1,67 @@
+{
+  "selection_metric": "total_return / max(abs(max_drawdown), 0.01)",
+  "record": {
+    "run": 113,
+    "phase": "tune_2_pass_1_limit.selllimit=0.88",
+    "strategy": "macd+trending+buy_low",
+    "configuration_json": "{\"buy_lowstrategy\": {\"functionparameter\": {\"buy_low\": -0.3}, \"sizerparameter\": {\"buy\": 0.2}}, \"limit_prevent_loss_strategy\": {\"functionparameter\": {\"selllimit\": 0.88, \"stop_price\": 0.0}, \"sizerparameter\": {\"selllimit\": 1}}, \"limit_sell_profit_strategy\": {\"functionparameter\": {\"run_profit\": 1.5}, \"sizerparameter\": {\"selllimit\": 1}}, \"macdstrategy\": {\"functionparameter\": {\"macd\": 0.1, \"macdbefore\": 0.7}, \"sizerparameter\": {\"buy_parameter\": 0.3, \"sell_parameter\": 1}}, \"pursue_trending\": {\"functionparameter\": {\"pct_change\": 0.06, \"volume_proportion\": 1.6}, \"sizerparameter\": {\"buy_parameter\": 0.2}}}",
+    "final_value": 350889.6313830118,
+    "final_profit": 250889.63138301182,
+    "total_return": 2.5088963138301184,
+    "max_profit": 292292.15454730316,
+    "max_drawdown": -0.11871980560071904,
+    "sharpe": 2.4611530121141327,
+    "operations": 161,
+    "buys": 95,
+    "sells": 66,
+    "score": 21.132921344801485,
+    "runtime_seconds": 2.097643999994034,
+    "error": ""
+  },
+  "configuration": {
+    "buy_lowstrategy": {
+      "functionparameter": {
+        "buy_low": -0.3
+      },
+      "sizerparameter": {
+        "buy": 0.2
+      }
+    },
+    "limit_prevent_loss_strategy": {
+      "functionparameter": {
+        "selllimit": 0.88,
+        "stop_price": 0.0
+      },
+      "sizerparameter": {
+        "selllimit": 1
+      }
+    },
+    "limit_sell_profit_strategy": {
+      "functionparameter": {
+        "run_profit": 1.5
+      },
+      "sizerparameter": {
+        "selllimit": 1
+      }
+    },
+    "macdstrategy": {
+      "functionparameter": {
+        "macd": 0.1,
+        "macdbefore": 0.7
+      },
+      "sizerparameter": {
+        "buy_parameter": 0.3,
+        "sell_parameter": 1
+      }
+    },
+    "pursue_trending": {
+      "functionparameter": {
+        "pct_change": 0.06,
+        "volume_proportion": 1.6
+      },
+      "sizerparameter": {
+        "buy_parameter": 0.2
+      }
+    }
+  }
+}

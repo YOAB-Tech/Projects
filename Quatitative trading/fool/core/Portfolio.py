@@ -36,6 +36,7 @@ class Portfolio:
         self.commissioncost = 0.0
         self.strategy = []
         self.all_dates = None
+        self.operation_records = []
 
     ## add stocks into portfolio
     def addStock(self, stock):
@@ -57,25 +58,27 @@ class Portfolio:
         self.settlement_mode = normalized
 
     def _remaining_lots(self, stock, through_date=None):
-        history = self.operations.loc[
-            self.operations["name"] == stock.name
-        ]
-        if through_date is not None:
-            cutoff = pd.Timestamp(through_date).normalize()
-            operation_days = pd.to_datetime(history["date"]).dt.normalize()
-            history = history.loc[operation_days <= cutoff]
-
+        cutoff = (
+            pd.Timestamp(through_date).normalize()
+            if through_date is not None
+            else None
+        )
         lots = []
-        for operation in history.itertuples(index=False):
-            if operation.buy:
+        for operation in self.operation_records:
+            if operation["name"] != stock.name:
+                continue
+            operation_day = pd.Timestamp(operation["date"]).normalize()
+            if cutoff is not None and operation_day > cutoff:
+                continue
+
+            if operation["buy"]:
                 lots.append({
-                    "date": pd.Timestamp(operation.date),
-                    "volume": int(operation.volume),
-                    "unit_cost": float(operation.price) * (1 + self.commission),
+                    "date": pd.Timestamp(operation["date"]),
+                    "volume": int(operation["volume"]),
                 })
                 continue
 
-            remaining_to_sell = int(operation.volume)
+            remaining_to_sell = int(operation["volume"])
             updated_lots = []
             for lot in lots:
                 lot_volume = int(lot["volume"])
@@ -115,6 +118,8 @@ class Portfolio:
             self.settimespan(timespan)
         if self.timespan is None:
             raise ValueError("timespan not set")
+        self.operation_records = []
+        self.operations = self.operations.iloc[0:0].copy()
         for stock in self.stocks:
             stock.initialize(timespan=self.timespan, refresh=refresh)
             self.transactions.loc[stock] = [0.0, 0, pd.Timestamp.today().normalize(), 0.0, 0.0]
@@ -167,16 +172,14 @@ class Portfolio:
         self.cash -= (price * volume + commission)
         sn = stock
         ## modifying transactions
-        newrow = {"name": stock.name, "date": date, "price": price, "volume": volume,
-                  "buy": True}
-        self.operations.loc[len(self.operations)] = [
-            newrow["name"],
-            newrow["date"],
-            newrow["price"],
-            newrow["volume"],
-            newrow["buy"],
-            price * volume,
-        ]
+        self.operation_records.append({
+            "name": stock.name,
+            "date": date,
+            "price": price,
+            "volume": volume,
+            "buy": True,
+            "totalprice": price * volume,
+        })
         old_volume = self.transactions.loc[sn, "volume"]
         old_price = self.transactions.loc[sn, "averageprice"]
         self.transactions.loc[sn, "volume"] += volume
@@ -194,26 +197,33 @@ class Portfolio:
         stock.addvolume(volume)
         return True
 
-    def sell(self, stock, date: pd.Timestamp, price: float, volume: int, show=False) -> bool:
+    def sell(
+        self,
+        stock,
+        date: pd.Timestamp,
+        price: float,
+        volume: int,
+        show=False,
+        sellable_volume: int | None = None,
+        setbackvolume: int = 100,
+    ) -> bool:
         volume = int(volume)
         quoted_price = float(price)
         if volume <= 0 or quoted_price <= 0:
             return False
         price = quoted_price * (1 - self.slippage)
         sn = stock
-        sale_date = pd.Timestamp(date).normalize()
-        lots = self._remaining_lots(stock, sale_date)
-        sellable_volume = sum(
-            int(lot["volume"])
-            for lot in lots
-            if (
-                self.settlement_mode == "t+0"
-                or pd.Timestamp(lot["date"]).normalize() < sale_date
-            )
-        )
-        if volume > sellable_volume:
+        if sellable_volume is None:
+            sellable_volume = self.get_sellable_volume(stock, date)
+        setbackvolume = int(setbackvolume)
+        if setbackvolume <= 0:
+            raise ValueError("setbackvolume must be positive")
+
+        while volume > sellable_volume:
+            volume -= setbackvolume
+        if volume <= 0:
             if show:
-                print("volume exceeds T+1 sellable volume")
+                print("no sellable volume remains after setback")
             return False
 
         commission = self.commission * price * volume
@@ -229,14 +239,14 @@ class Portfolio:
         if volume == old_volume:
             self.transactions.loc[sn, "averageprice"] = 0
             stock.attributes.pop("target_price", None)
-        self.operations.loc[len(self.operations)] = [
-            stock.name,
-            date,
-            price,
-            volume,
-            False,
-            -price * volume,
-        ]
+        self.operation_records.append({
+            "name": stock.name,
+            "date": date,
+            "price": price,
+            "volume": volume,
+            "buy": False,
+            "totalprice": -price * volume,
+        })
         name = stock.name
         actualdate = date
         if show:
@@ -268,6 +278,8 @@ class Portfolio:
         self.cash = self.initialcash
         self.totalprofit = 0
         self.commissioncost = 0
+        self.operation_records = []
+        self.operations = self.operations.iloc[0:0].copy()
 
     def addstrategy(self, strategy):
         self.strategy.append(strategy)
@@ -277,6 +289,20 @@ class Portfolio:
 
     def getboughtprice(self, stock):
         return self.transactions.loc[stock, "averageprice"]
+
+    def finalize_operations(self):
+        self.operations = pd.DataFrame(
+            self.operation_records,
+            columns=[
+                "name",
+                "date",
+                "price",
+                "volume",
+                "buy",
+                "totalprice",
+            ],
+        )
+        return self.operations
 
     def record_equity(self, date):
         date = pd.Timestamp(date)
