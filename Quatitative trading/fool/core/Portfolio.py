@@ -16,6 +16,8 @@ class Portfolio:
             "totalprice": pd.Series(dtype="float64"),
         })
         self.timespan = None
+        self.start_date = None
+        self.end_date = None
         self.transactions = pd.DataFrame({
             "averageprice": pd.Series(dtype="float64"),
             "volume": pd.Series(dtype="int64"),
@@ -108,20 +110,43 @@ class Portfolio:
     def can_close_position(self, stock, date: pd.Timestamp) -> bool:
         return self.get_sellable_volume(stock, date) > 0
 
-    def settimespan(self, timespan: str):
+    def setperiod(self, start_date, end_date):
+        self.start_date = (
+            pd.Timestamp(start_date) if start_date is not None else None
+        )
+        self.end_date = (
+            pd.Timestamp(end_date) if end_date is not None else None
+        )
+
+        if (
+                self.start_date is not None
+                and self.end_date is not None
+                and self.start_date > self.end_date
+        ):
+            raise ValueError("start_date must not be after end_date")
+
+    def settimespan(self, timespan: str | None):
         self.timespan = timespan
-        self.startdate = Helper.period_start(timespan)
+
+        if timespan is not None:
+            self.startdate = Helper.period_start(timespan)
 
     ##setting cash
-    def initialize(self, timespan=None, refresh=False):
-        if timespan is not None:
-            self.settimespan(timespan)
-        if self.timespan is None:
-            raise ValueError("timespan not set")
+    def initialize(self,refresh=False):
+        has_dates = (
+                self.start_date is not None
+                and self.end_date is not None
+        )
+
+        if self.timespan is None and not has_dates:
+            raise ValueError(
+                "timespan or both start_date and end_date are required"
+            )
         self.operation_records = []
+        # pyrefly: ignore [bad-assignment]
         self.operations = self.operations.iloc[0:0].copy()
         for stock in self.stocks:
-            stock.initialize(timespan=self.timespan, refresh=refresh)
+            stock.initialize(timespan=self.timespan,start_date = self.start_date, end_date = self.end_date, refresh=refresh)
             self.transactions.loc[stock] = [0.0, 0, pd.Timestamp.today().normalize(), 0.0, 0.0]
         seen = set()
         unique_indexes = []
@@ -131,16 +156,25 @@ class Portfolio:
                     seen.add(id(index_stock))
                     unique_indexes.append(index_stock)
         for index_stock in unique_indexes:
-            index_stock.initialize(timespan=self.timespan, refresh=refresh)
+            index_stock.initialize(timespan=self.timespan, start_date = self.start_date, end_date = self.end_date,refresh=refresh)
         self.indexstock = unique_indexes
-        self.all_dates = sorted(
-            {
-                date
-                for stock in self.stocks
-                for date in stock.data.index
-                if date >= self.startdate
-            }
-        )
+        if self.start_date is not None and self.end_date is not None:
+            effective_start = self.start_date
+            effective_end = self.end_date
+        else:
+            effective_start = self.startdate
+            effective_end = None
+        valid_date = set()
+        for stock in self.stocks:
+            required = stock.data[["Open","High","Low","Close","Volume"]]
+            valid_rows = stock.data.loc[required.notna().all(axis=1)]
+            for date in valid_rows.index:
+                if date < effective_start:
+                    continue
+                if effective_end is not None and date > effective_end:
+                    continue
+                valid_date.add(date)
+        self.all_dates = sorted(valid_date)
         if not self.all_dates:
             raise ValueError("No trading dates available")
 

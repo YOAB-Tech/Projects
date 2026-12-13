@@ -13,6 +13,8 @@ class Engine:
         self.timespan = None
         self.indicators = None
         self.start_date = None
+        self.end_date = None
+        self.start_date_timespan = None
         self.sizer = None
         self.all_dates = None
         self.databuffer = {}
@@ -30,21 +32,64 @@ class Engine:
         else:
             raise TypeError("Expected Stock or list[Stock]")
 
-    def setup(self,products,timespan:str,cash:int,commission:float,stamp:float,slippage:float,mode:str):
+
+    def setup(
+            self,
+            products,
+            timespan=None,
+            cash=100000,
+            commission=0.0,
+            stamp=0.0,
+            slippage=0.0,
+            mode="t+1",
+            start_date=None,
+            end_date=None,
+    ):
         self.addanalyzer(Analyzer.Analyzer())
         self.addstock(products)
-        self.settimespan(timespan)
+        self.settimespan(timespan = timespan,start_date = start_date, end_date = end_date)
         self.setcash(cash)
         self.setcommision(commission)
         self.setstampduty(stamp)
         self.setslippage(slippage)
         self.set_settlement_mode(mode)
 
-    def settimespan(self, timespan: str):
+    def settimespan(self, timespan = None,start_date = None, end_date = None):
         self.timespan = timespan
-        self.start_date = Helper.period_start(timespan)
-        if self.portfolio is not None:
-            self.portfolio.settimespan(timespan)
+        self.start_date = (
+            pd.Timestamp(start_date)
+            if start_date is not None
+            else None
+        )
+        self.end_date = (
+            pd.Timestamp(end_date)
+            if end_date is not None
+            else None
+        )
+
+        if (
+                self.start_date is not None
+                and self.end_date is not None
+                and self.start_date > self.end_date
+        ):
+            raise ValueError("start_date must not be after end_date")
+
+        if self.timespan is None and (
+                start_date is None or end_date is None
+        ):
+            raise ValueError(
+                "Provide timespan or both start_date and end_date"
+            )
+
+        if self.timespan is not None:
+            self.start_date_timespan = Helper.period_start(
+                self.timespan,
+                end_date=self.end_date,
+            )
+        # pyrefly: ignore [bad-argument-type]
+        self.portfolio.settimespan(self.timespan)
+        self.portfolio.setperiod(self.start_date, self.end_date)
+
 
 
     def setcash(self, amount: int):
@@ -70,8 +115,12 @@ class Engine:
             self.portfolio.addstrategy(strategy)
 
     def initialize(self, refresh=False, calculate_indicators=True):
-        if self.timespan is None:
-            raise ValueError("Timespan is required")
+        has_dates = (
+            self.start_date is not None
+            and self.end_date is not None
+        )
+        if self.timespan is None and not has_dates:
+            raise ValueError("Timespan or date range is required")
         self.portfolio.initialize(refresh = refresh)
         self.sizer = Sizer.Sizer()
         self.sizer.initialize(self.portfolio)

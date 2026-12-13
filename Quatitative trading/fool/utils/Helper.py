@@ -21,7 +21,9 @@ def build_strategy(strategy_class) -> Strategy.Strategy:
     )
     return strategy
 
-def period_start(period: str, end_date=None):
+def period_start(period, end_date=None):
+    if not period:
+        return pd.Timestamp.today()
     match = re.fullmatch(r"(\d+)(d|wk|mo|y)", period.lower())
     if match is None:
         raise ValueError(f"Invalid period {period}")
@@ -67,3 +69,43 @@ def compareorders(order1:tuple, order2:tuple): #return 1 if order1 should prior 
                 return 0
             else:
                 return 0
+
+def generateseasondate(season, year):
+    if len(season) not in {1, 2}:
+        raise ValueError("season must contain one or two values")
+    if len(year) not in {1, 2}:
+        raise ValueError("year must contain one or two values")
+    if any(value not in {1, 2, 3, 4} for value in season):
+        raise ValueError("season values must be 1, 2, 3, or 4")
+
+    start_season = season[0]
+    end_season = season[-1]
+    start_year = year[0]
+    end_year = year[-1]
+
+    start_date = seasonstart(start_year, start_season)
+    end_date = seasonend(end_year, end_season)
+
+    if end_date < start_date:
+        raise ValueError("end season must not precede start season")
+
+    return start_date, end_date
+
+def seasonstart(year,season):
+    starts = {
+        1:(3,1),
+        2:(6,1),
+        3:(9,1),
+        4:(12,1),
+    }
+    month,day = starts[season]
+    return pd.Timestamp(year,month,day)
+
+def seasonend(year,season):
+    if season == 1:
+        return pd.Timestamp(year,5,31)
+    if season == 2:
+        return pd.Timestamp(year, 8, 31)
+    if season == 3:
+        return pd.Timestamp(year, 11, 30)
+    return pd.Timestamp(year+1,2,1)+ pd.offsets.MonthEnd(0)

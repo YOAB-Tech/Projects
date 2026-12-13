@@ -23,9 +23,9 @@ stockdic['jhgf'] = '600160.SS'
 stockdic['dzsk'] = '301200.SZ'
 stockdic['zgrs'] = '601628.SS'
 
-
-##stockdic['jdfa'] = '000725.SZ'
-##stockdic['wskj'] = '300017.SZ'
+#stockdic['zgsh'] = '600028.SS'
+#stockdic['jdfa'] = '000725.SZ'
+#stockdic['wskj'] = '300017.SZ'
 
 
 indexstock = {'szzs': '000001.SS','szcz': '399001.SZ'}
@@ -481,6 +481,7 @@ ACTIVE_STRATEGIES = (
 
 )
 
+start_date, end_date = Helper.generateseasondate([1,3],[2026])
 
 def main():
     stocklist = [
@@ -497,7 +498,9 @@ def main():
     my_engine = Engine.Engine()
     my_engine.setup(
         products=stocklist,
-        timespan="1y",
+        timespan='2y',
+        start_date=None,
+        end_date=None,
         cash=100000,
         commission=0.0002,
         stamp=0.0,

@@ -34,6 +34,8 @@ class Stock:
         self.indexname = []
         self.timespan = None
         self.Engine = engine
+        self.start_date = None
+        self.end_date = None
         self.strategy = []
         self.loaded = False
         self.attributes: dict[str, Any] = {}
@@ -91,6 +93,25 @@ class Stock:
             raise RuntimeError(f'Stock {self.symbol} not available')
         self.data = data.sort_index()
 
+    def download_range(self, start_date, end_date):
+        data = yf.download(
+            self.symbol,
+            start=pd.Timestamp(start_date),
+            end=pd.Timestamp(end_date) + pd.Timedelta(days=1),
+            multi_level_index=False,
+            auto_adjust=True,
+            progress=False,
+            session=session,
+        )
+
+        if data is None or data.empty:
+            raise RuntimeError(
+                f"Stock {self.symbol} not available for "
+                f"{start_date} to {end_date}"
+            )
+
+        self.data = data.sort_index()
+
     def getiindex(self, date: pd.Timestamp) -> int:
         if self.data is None or self.data.empty:
             raise RuntimeError(f'Stock {self.symbol} not available')
@@ -126,7 +147,7 @@ class Stock:
         self.loaded = True
         return True
 
-    def update(self, start_date) -> bool:  ##handle the case where the data is stale
+    def update(self, start_date, end_date = None) -> bool:  ##handle the case where the data is stale
         if self.data is None and not self.loadfromdatabase(self.database_activation):
             return False
         if self.data is None or self.data.empty:
@@ -136,12 +157,16 @@ class Stock:
         earliest_date = data.index.min()
         changed = False
         next_date = latest_date + pd.Timedelta(days=1)
-        today = pd.Timestamp.today().normalize()
-        if next_date <= today:
+        target_end = (
+            pd.Timestamp(end_date).normalize()
+            if end_date is not None
+            else pd.Timestamp.today().normalize()
+        )
+        if next_date <= target_end:
             new_data = yf.download(
                 self.symbol,
                 start=next_date,
-                end=(today + pd.Timedelta(days=1)),
+                end=(target_end + pd.Timedelta(days=1)),
                 multi_level_index=False,
                 auto_adjust=True,
                 progress=False,
@@ -178,25 +203,41 @@ class Stock:
 
     ##initialize stock data
 
-    def initialize(self, timespan: str, refresh: bool = True) -> None:
+    def initialize(self, timespan = None, start_date = None, end_date = None, refresh: bool = True, warmup_days = 300) -> None:
         self.timespan = timespan
-        start_date = Helper.period_start(period=timespan)
+        self.start_date = (
+            pd.Timestamp(start_date) - pd.Timedelta(days=warmup_days)
+            if start_date is not None
+            else None
+        )
+        self.end_date = (
+            pd.Timestamp(end_date)
+            if end_date is not None
+            else pd.Timestamp.today().normalize()
+        )
+        start_date_timespan = Helper.period_start(period=timespan) if timespan else self.start_date
+        last_date = start_date_timespan
+        if self.start_date and last_date >= self.start_date:
+            last_date = self.start_date
         if self.data is None or self.data.empty:
             if self.database_activation:
                 loaded = self.loadfromdatabase(database_activation=self.database_activation)
                 if loaded:
-                    if refresh and self.update(start_date):
+                    if refresh and self.update(last_date):
                         self.committodatabase()
                         self.committodatabuffer()
                 else:
-                    self.download(timespan=timespan)
+                    if timespan is not None:
+                        self.download(timespan=timespan)
+                    else:
+                        self.download_range(start_date = self.start_date, end_date = pd.Timestamp.today())
                     self.committodatabase()
                     self.committodatabuffer()
             elif self.Engine is not None:
                 self.data = self.loadfromdatabuffer()
             else:
                 raise RuntimeError(f"No available data for {self.symbol}")
-        elif refresh and self.update(start_date):
+        elif refresh and self.update(last_date):
             self.committodatabase()
             self.committodatabuffer()
         if self.data is None or self.data.empty:
