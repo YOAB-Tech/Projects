@@ -9,7 +9,7 @@ from strategy_search import (
     rebuild_equity_curves_from_leaderboard,
 )
 
-
+##todo: understand parser
 def parse_args():
     parser = argparse.ArgumentParser(
         description="Plot saved strategy-search equity curves.",

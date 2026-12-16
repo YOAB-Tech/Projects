@@ -132,7 +132,7 @@ def _build_configured_strategy(strategy_class, configuration):
 
 def _make_stock_universe(stock_templates=None, index_templates=None):
     stocklist = []
-    for name, symbol in stockdic.items():
+    for name, symbol in stockdic.items(): ##todo: generalize stockdic(data fetching method)
         data = (
             stock_templates[name].copy()
             if stock_templates is not None
@@ -169,7 +169,7 @@ def _make_stock_universe(stock_templates=None, index_templates=None):
 
 
 def _clean_market_data(data):
-    required = data[["Open", "High", "Low", "Close"]]
+    required = data[["Open", "High", "Low", "Close","Volume"]]
     return data.loc[required.notna().all(axis=1)].copy()
 
 
@@ -178,7 +178,7 @@ def _prepare_data_templates():
     engine = Engine.Engine()
     engine.setup(
         products=stocklist,
-        timespan="2y",
+        timespan="2y", ##todo: change seting up function
         cash=100000,
         commission=0.0002,
         stamp=0.0,
@@ -207,7 +207,7 @@ def _single_parameter_variants(strategy_class, settings):
                 candidate_settings[group_name][parameter_name] = value
                 if candidate_settings == settings:
                     continue
-                yield (
+                yield ( ##todo: implement exhausive searching
                     f"{strategy_class.name}.{parameter_name}={value}",
                     candidate_settings,
                 )
@@ -246,7 +246,7 @@ def _evaluate_engine(engine):
         if daily_std > 0
         else 0.0
     )
-
+    ##todo: add more parameter to refine evaluation logic
     operations = engine.portfolio.operations
     buys = int(operations["buy"].sum()) if not operations.empty else 0
     sells = int((~operations["buy"]).sum()) if not operations.empty else 0
@@ -404,7 +404,7 @@ def _save_search_results(
         curve = equity_curves.get(run)
         if curve is None:
             continue
-        curve.to_csv(equity_dir / f"run_{run:05d}.csv")
+        curve.to_csv(equity_dir / f"run_{run:05d}.csv") ##todo: refine this logic
     return leaderboard
 
 
@@ -431,7 +431,7 @@ def load_result_equity_curves(results_dir, top_n=5):
         curves[label] = curve
     return leaderboard, curves
 
-
+##todo: understand functions below
 def rebuild_equity_curves_from_leaderboard(
     results_dir,
     top_n=5,
