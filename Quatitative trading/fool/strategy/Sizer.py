@@ -32,13 +32,13 @@ class Sizer:
             raise ValueError("No portfolio")
         position_value = 0
         for st in self.portfolio.stocks:
-            volume = int(self.portfolio.transactions.loc[st, "volume"])
+            volume = int(self.portfolio.transactions.at[st, "volume"])
             if volume <= 0:
                 continue
-            prices = st.data.loc[:date,"Open"]
-            if prices.empty:
+            open_price = st.latest_price("Open", date)
+            if pd.isna(open_price):
                 continue
-            position_value += volume * float(prices.iloc[-1])
+            position_value += volume * open_price
         total_value = self.portfolio.cash + position_value
         buying_volume = Helper.volumetransformation(total_value // price, weight)
         buying_cost = float(1+self.portfolio.commission) * buying_volume * price
@@ -111,14 +111,9 @@ class Sizer:
         ##we need
         for orders in pending:
             stock, order_date, size, tag, price, juncture, phasetag, strategy_priority, on_fill = orders
-            realindex = stock.getiindex(date)
-            openprice = stock.openprice(realindex)
-            closeprice = stock.closeprice(realindex)
-            highprice = stock.highprice(realindex)
-            lowprice = stock.lowprice(realindex)
             if tag == "signal":
                 if size < 0:
-                    held = int(self.portfolio.transactions.loc[stock, "volume"])
+                    held = int(self.portfolio.transactions.at[stock, "volume"])
                     sellable_volume = self.portfolio.get_sellable_volume(
                         stock,
                         date,
@@ -165,13 +160,16 @@ class Sizer:
                         if on_fill is not None:
                             on_fill()
             elif tag == "proportion_loss":
+                realindex = stock.getiindex(date)
+                openprice = stock.openprice(realindex)
+                lowprice = stock.lowprice(realindex)
                 if lowprice <= price:
                     fill_price = min(price, openprice)
                     if size > 0:
                         volume = self._buying_volume(stock, fill_price, size,date)
                         self.portfolio.buy(stock, date=date, volume=volume, price=fill_price)
                     else:
-                        held = int(self.portfolio.transactions.loc[stock, "volume"])
+                        held = int(self.portfolio.transactions.at[stock, "volume"])
                         sellable_volume = self.portfolio.get_sellable_volume(
                             stock,
                             date,
@@ -192,13 +190,16 @@ class Sizer:
                                 on_fill()
 
             elif tag == "proportion_profit":
+                realindex = stock.getiindex(date)
+                openprice = stock.openprice(realindex)
+                highprice = stock.highprice(realindex)
                 if highprice >= price:
                     fill_price = max(price, openprice)
                     if size > 0:
                         volume = self._buying_volume(stock,fill_price, size,date)
                         self.portfolio.buy(stock, date=date, volume=volume, price=fill_price)
                     else:
-                        held = int(self.portfolio.transactions.loc[stock, "volume"])
+                        held = int(self.portfolio.transactions.at[stock, "volume"])
                         sellable_volume = self.portfolio.get_sellable_volume(
                             stock,
                             date,
@@ -236,18 +237,10 @@ class Sizer:
         #now we have a bunch of messy orders
         #we need to sort it in the priority here: juncture: open> middle > close, phase: exit, managed, entry, rebalance, strategy priority
         #on the top of these, juncture > phase > strategy priority
-        #do an insert sort
+        #C-level stable sort is equivalent to the previous insertion sort
+        #because tuple order is (juncture, phase, strategy priority).
         if self.orders:
-            for i in range(1,len(self.orders)):
-                current = self.orders[i]
-                j = i
-                while(
-                    j>0
-                    and Helper.compareorders(order1 = current, order2 = self.orders[j-1])
-                ):
-                    self.orders[j] = self.orders[j-1]
-                    self.orders[j-1] = current
-                    j-=1
+            self.orders.sort(key=lambda order: (order[5], order[6], order[7]))
         ##now our orders is sorted
             self.operate(date)
 

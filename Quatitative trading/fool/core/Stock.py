@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import yfinance as yf
 import sqlite3
+import numpy as np
 import pandas as pd
 from numbers import Integral
 from typing import Any, TYPE_CHECKING
@@ -27,6 +28,8 @@ class Stock:
             database_activation: bool = True,
     ):
         self.data = data
+        self._column_cache: dict[str, pd.Series] = {}
+        self._array_cache: dict[str, np.ndarray] = {}
         self.symbol = index
         self.name = name  ## use as repr
         self.conn = (sqlite3.connect(databasename) if database_activation else None)
@@ -71,6 +74,32 @@ class Stock:
                     .fillna(False)
                     .astype(bool)
                 )
+        self._column_cache.clear()
+        self._array_cache.clear()
+
+    def _column(self, name: str) -> pd.Series:
+        """Cache a column Series for fast scalar reads without changing data."""
+        series = self._column_cache.get(name)
+        if series is None:
+            series = self.data[name]
+            self._column_cache[name] = series
+        return series
+
+    def _array(self, name: str) -> np.ndarray:
+        """Cache a column's underlying values for fast numeric scalar reads."""
+        values = self._array_cache.get(name)
+        if values is None:
+            values = self.data[name].to_numpy(copy=False)
+            self._array_cache[name] = values
+        return values
+
+    def latest_price(self, column: str, date: pd.Timestamp) -> float:
+        """Return the latest value at or before ``date`` using a cached Series."""
+        series = self._column(column)
+        position = series.index.searchsorted(pd.Timestamp(date), side="right") - 1
+        if position < 0:
+            return float("nan")
+        return float(series.iat[position])
     # refresh timespan
     def anewtimespan(self, newtimespan: str | None) -> None:
         self.timespan = newtimespan
@@ -92,6 +121,8 @@ class Stock:
         if data is None or data.empty:
             raise RuntimeError(f'Stock {self.symbol} not available')
         self.data = data.sort_index()
+        self._column_cache.clear()
+        self._array_cache.clear()
 
     def download_range(self, start_date, end_date):
         data = yf.download(
@@ -111,6 +142,8 @@ class Stock:
             )
 
         self.data = data.sort_index()
+        self._column_cache.clear()
+        self._array_cache.clear()
 
     def getiindex(self, date: pd.Timestamp) -> int:
         if self.data is None or self.data.empty:
@@ -144,6 +177,8 @@ class Stock:
         if data.empty:
             return False
         self.data = data.sort_index()
+        self._column_cache.clear()
+        self._array_cache.clear()
         self.loaded = True
         return True
 
@@ -195,11 +230,15 @@ class Stock:
                     changed = True
         if changed:
             self.data = data.sort_index()
+            self._column_cache.clear()
+            self._array_cache.clear()
         return changed
 
     ## add stock data manually
     def adddata(self, data: pd.DataFrame) -> None:
         self.data = data
+        self._column_cache.clear()
+        self._array_cache.clear()
 
     ##initialize stock data
 
@@ -264,6 +303,8 @@ class Stock:
         else:
             self.data = pd.concat([self.data, indexdata], axis=1)
             self.indexname.append(name)
+        self._column_cache.clear()
+        self._array_cache.clear()
 
     def addstrategy(self, strategy) -> None:
         self.strategy.append(strategy)
@@ -286,48 +327,60 @@ class Stock:
             raise IndexError("Row index is outside the available data")
         return self.data.iloc[date]
 
+    def _scalar(self, column: str, date: int):
+        """Fast scalar lookup through a cached column Series."""
+        data = self.data
+        if data is None or len(data) == 0:
+            raise RuntimeError(f"No data loaded for {self.symbol}")
+        if not isinstance(date, Integral):
+            raise TypeError("Date must be an integer row index")
+        date = int(date)
+        if date < 0 or date >= len(data):
+            raise IndexError("Row index is outside the available data")
+        return self._array(column)[date]
+
     ##==========================================get data section
     def closeprice(self, date: int) -> float:
-        return float(self._get_row(date)["Close"])
+        return float(self._scalar("Close", date))
 
     def openprice(self, date: int) -> float:
-        return float(self._get_row(date)["Open"])
+        return float(self._scalar("Open", date))
 
     def highprice(self, date: int) -> float:
-        return float(self._get_row(date)["High"])
+        return float(self._scalar("High", date))
 
     def lowprice(self, date: int) -> float:
-        return float(self._get_row(date)["Low"])
+        return float(self._scalar("Low", date))
 
     def volume(self, date: int) -> int:
-        return int(self._get_row(date)["Volume"])
+        return int(self._scalar("Volume", date))
 
     def dif(self, date):
-        return self._get_row(date)["DIF"]
+        return self._scalar("DIF", date)
 
     def dea(self, date):
-        return self._get_row(date)["DEA"]
+        return self._scalar("DEA", date)
 
     def macd_value(self, date):
-        return self._get_row(date)["MACD"]
+        return self._scalar("MACD", date)
 
     def goldencross(self, date) -> bool:
-        return bool(self._get_row(date)["goldencross"])
+        return bool(self._scalar("goldencross", date))
 
     def deadcross(self, date) -> bool:
-        return bool(self._get_row(date)["deadcross"])
+        return bool(self._scalar("deadcross", date))
 
     def ma(self, date, parameter):
-        return self._get_row(date)[f"MA{parameter}"]
+        return self._scalar(f"MA{parameter}", date)
 
     def vma(self, date, parameter):
-        return self._get_row(date)[f"VMA{parameter}"]
+        return self._scalar(f"VMA{parameter}", date)
 
     def rsi(self, date, parameter=14):
-        return self._get_row(date)[f"RSI{parameter}"]
+        return self._scalar(f"RSI{parameter}", date)
 
     def indicator(self, date, column):
-        return self._get_row(date)[column]
+        return self._scalar(column, date)
 
     def ema(self, date, parameter=20):
         return self.indicator(date, f"EMA{parameter}")
@@ -474,13 +527,13 @@ class Stock:
         return self.indicator(date, f"TSF{parameter}")
 
     def daily_pct_change(self, date):
-        return self._get_row(date)["Daily_pct_change"]
+        return self._scalar("Daily_pct_change", date)
 
     def weekly_pct_change(self, date):
-        return self._get_row(date)["Weekly_pct_change"]
+        return self._scalar("Weekly_pct_change", date)
 
     def monthly_pct_change(self, date):
-        return self._get_row(date)["Monthly_pct_change"]
+        return self._scalar("Monthly_pct_change", date)
 
     def getheldvolume(self) -> int:
         return int(self.held_volume)

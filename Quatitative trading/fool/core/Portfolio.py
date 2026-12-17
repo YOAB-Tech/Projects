@@ -94,7 +94,7 @@ class Portfolio:
         return lots
 
     def get_sellable_volume(self, stock, date: pd.Timestamp) -> int:
-        held_volume = int(self.transactions.loc[stock, "volume"])
+        held_volume = int(self.transactions.at[stock, "volume"])
         if held_volume <= 0:
             return 0
         if self.settlement_mode == "t+0":
@@ -214,15 +214,13 @@ class Portfolio:
             "buy": True,
             "totalprice": price * volume,
         })
-        old_volume = self.transactions.loc[sn, "volume"]
-        old_price = self.transactions.loc[sn, "averageprice"]
-        self.transactions.loc[sn, "volume"] += volume
-        self.transactions.loc[sn, "averageprice"] = (
-                                                            old_price * old_volume
-                                                            + gross_cost
-                                                            + commission
-                                                    ) / (old_volume + volume)
-        self.transactions.loc[sn, "date"] = date
+        old_volume = self.transactions.at[sn, "volume"]
+        old_price = self.transactions.at[sn, "averageprice"]
+        self.transactions.at[sn, "volume"] = old_volume + volume
+        self.transactions.at[sn, "averageprice"] = (
+            old_price * old_volume + gross_cost + commission
+        ) / (old_volume + volume)
+        self.transactions.at[sn, "date"] = date
         name = stock.name
         actualdate = date
         if show:
@@ -265,13 +263,15 @@ class Portfolio:
         transaction_cost = commission + stamp_duty
         self.commissioncost += transaction_cost
         self.cash += (price * volume - transaction_cost)
-        old_volume = self.transactions.loc[sn, "volume"]
-        old_price = self.transactions.loc[sn, "averageprice"]
+        old_volume = self.transactions.at[sn, "volume"]
+        old_price = self.transactions.at[sn, "averageprice"]
         realized = (price - old_price) * volume - transaction_cost
-        self.transactions.loc[sn, "realizedprofit"] += realized
-        self.transactions.loc[sn, "volume"] -= volume
+        self.transactions.at[sn, "realizedprofit"] = (
+            self.transactions.at[sn, "realizedprofit"] + realized
+        )
+        self.transactions.at[sn, "volume"] = old_volume - volume
         if volume == old_volume:
-            self.transactions.loc[sn, "averageprice"] = 0
+            self.transactions.at[sn, "averageprice"] = 0
             stock.attributes.pop("target_price", None)
         self.operation_records.append({
             "name": stock.name,
@@ -319,10 +319,10 @@ class Portfolio:
         self.strategy.append(strategy)
 
     def getboughtdate(self, stock):
-        return self.transactions.loc[stock, "date"]
+        return self.transactions.at[stock, "date"]
 
     def getboughtprice(self, stock):
-        return self.transactions.loc[stock, "averageprice"]
+        return self.transactions.at[stock, "averageprice"]
 
     def finalize_operations(self):
         self.operations = pd.DataFrame(
@@ -343,19 +343,18 @@ class Portfolio:
         position_value = 0.0
         unrealized_profit = 0.0
         for stock in self.stocks:
-            volume = int(self.transactions.loc[stock, "volume"])
+            volume = int(self.transactions.at[stock, "volume"])
             if volume <= 0:
-                self.transactions.loc[stock, "unrealizedprofit"] = 0.0
+                self.transactions.at[stock, "unrealizedprofit"] = 0.0
                 continue
-            prices = stock.data.loc[:date,"Close"]
-            if prices.empty:
+            close = stock.latest_price("Close", date)
+            if pd.isna(close):
                 continue
-            close = float(prices.iloc[-1])
             averageprice = float(
-                self.transactions.loc[stock, "averageprice"]
+                self.transactions.at[stock, "averageprice"]
             )
             unrealized = (close - averageprice) * volume
-            self.transactions.loc[stock, "unrealizedprofit"] = unrealized
+            self.transactions.at[stock, "unrealizedprofit"] = unrealized
             position_value += close * volume
             unrealized_profit += unrealized
         realized_profit = float(
