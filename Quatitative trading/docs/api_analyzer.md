@@ -89,6 +89,7 @@ Let:
 | `total_return` | `(E_N - C_0) / C_0`; decimal, `0.20 = 20%` |
 | `annualized_return` | `(E_N / C_0) ** (365 / elapsed_days) - 1`; falls back to `total_return` if elapsed days or values are invalid |
 | `cagr` | Alias of `annualized_return` |
+| `monthly_return` / `average_monthly_return` | Arithmetic mean of month-end-to-month-end portfolio returns after the first observed month-end; `0` when fewer than two month-ends exist |
 | `max_profit` | Maximum of the equity curve's `profit` column (maximum equity minus initial cash reached) |
 | `trading_days` | Number of valid equity observations |
 | `elapsed_days` | Calendar days from first to last equity observation |

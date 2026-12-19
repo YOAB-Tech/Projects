@@ -11,6 +11,8 @@ import pandas as pd
 
 from fool.core import Stock
 from fool.strategy import Strategy
+from fool.utils import Helper
+from kline_patterns import precompute_jumpthrough
 
 
 class macdstrategy(Strategy.Strategy):
@@ -29,7 +31,7 @@ class macdstrategy(Strategy.Strategy):
             return
         date = pd.Timestamp(date)
         st: Stock.Stock = product[0]
-        if st.data is None or date not in st.data.index:
+        if st.data is None or not st.hasdate(date):
             return
         realindex = st.getiindex(date)
         if realindex < 2:
@@ -48,20 +50,19 @@ class macdstrategy(Strategy.Strategy):
         before_dea = st.dea(before_index)
         before_vma5 = st.vma(before_index, 5)
         before_vma20 = st.vma(before_index, 20)
-        required_values = [
-            previous_goldencross,
-            previous_dif,
-            previous_dea,
-            previous_vma5,
-            previous_vma20,
-            previous_open,
-            previous_close,
-            before_dif,
-            before_dea,
-            before_vma5,
-            before_vma20,
-        ]
-        if not all(pd.notna(value) for value in required_values):
+        if not (
+            pd.notna(previous_goldencross)
+            and pd.notna(previous_dif)
+            and pd.notna(previous_dea)
+            and pd.notna(previous_vma5)
+            and pd.notna(previous_vma20)
+            and pd.notna(previous_open)
+            and pd.notna(previous_close)
+            and pd.notna(before_dif)
+            and pd.notna(before_dea)
+            and pd.notna(before_vma5)
+            and pd.notna(before_vma20)
+        ):
             return
 
         macd_threshold = self.functionparameter["macd"]
@@ -75,20 +76,21 @@ class macdstrategy(Strategy.Strategy):
             and before_vma5 <= before_vma20
             and st.openprice(current_index) >= previous_close * 0.99
         )
-        sellingsignal = bool(st.deadcross(previous_index)) and (
-            previous_dea < -before_threshold
-            or previous_dea > before_threshold
-        )
         held_volume = st.getheldvolume()
 
-        if held_volume > 0 and sellingsignal:
-            self.close(
-                st,
-                date,
-                st.openprice(current_index),
-                parameter=self.sizerparameter["sell_parameter"],
+        if held_volume > 0:
+            sellingsignal = bool(st.deadcross(previous_index)) and (
+                previous_dea < -before_threshold
+                or previous_dea > before_threshold
             )
-            return
+            if sellingsignal:
+                self.close(
+                    st,
+                    date,
+                    st.openprice(current_index),
+                    parameter=self.sizerparameter["sell_parameter"],
+                )
+                return
 
         if signal:
             self.order(
@@ -115,7 +117,7 @@ class ma_strategy(Strategy.Strategy):
             return
         date = pd.Timestamp(date)
         st: Stock.Stock = product[0]
-        if st.data is None or date not in st.data.index:
+        if st.data is None or not st.hasdate(date):
             return
         realindex = st.getiindex(date)
         if realindex < 2:
@@ -140,7 +142,7 @@ class ma_strategy(Strategy.Strategy):
             )
             return
 
-        if held_volume == 0 and signal:
+        if signal:
             self.order(
                 st,
                 date=date,
@@ -165,7 +167,7 @@ class pursue_trending(Strategy.Strategy):
             return
         date = pd.Timestamp(date)
         st: Stock.Stock = product[0]
-        if st.data is None or date not in st.data.index:
+        if st.data is None or not st.hasdate(date):
             return
         intindex = st.getiindex(date)
         if intindex < 2:
@@ -206,9 +208,9 @@ class limit_prevent_loss_strategy(Strategy.Strategy):
             return
         date = pd.Timestamp(date)
         st: Stock.Stock = product[0]
-        if st.data is None or date not in st.data.index:
+        if st.data is None or not st.hasdate(date):
             return
-        realindex = st.data.index.get_loc(date)
+        realindex = st.getiindex(date)
         volume = st.getheldvolume()
         if volume <= 0:
             return
@@ -243,7 +245,7 @@ class limit_sell_profit_strategy(Strategy.Strategy):
             return
         date = pd.Timestamp(date)
         st: Stock.Stock = product[0]
-        if st.data is None or date not in st.data.index:
+        if st.data is None or not st.hasdate(date):
             return
         realindex = st.getiindex(date)
         heldvolume = st.getheldvolume()
@@ -299,7 +301,7 @@ class devourstrategy(Strategy.Strategy):
             return
         date = pd.Timestamp(date)
         st: Stock.Stock = product[0]
-        if st.data is None or date not in st.data.index:
+        if st.data is None or not st.hasdate(date):
             return
         iindex = self.getiindex(st, date)
         if iindex is None or iindex < 2:
@@ -335,6 +337,78 @@ class devourstrategy(Strategy.Strategy):
                 parameter=self.sizerparameter["buy_parameter"],
             )
 
+class halfdevourstrategy(Strategy.Strategy):
+    """Two-candle continuation pattern with a partial profit exit.
+
+    Bullish entry signal (uses two completed bars only):
+      * bar[-2] is bullish: close[-2] > open[-2]
+      * bar[-1] is bullish and closes above bar[-2]: close[-1] > close[-2]
+      * bar[-1] opens inside and above bar[-2]'s open:
+        open[-2] < open[-1] < close[-1]
+
+    Bearish selling signal is the exact mirror. Entry executes at the current
+    open after the completed signal. On a bearish signal, ``sell_parameter``
+    determines the fraction of the position to sell. If that fraction rounds
+    to zero 100-share lots, an eligible position is closed in full instead.
+    """
+
+    phase = "entry"
+    priority = 8
+    name = "halfdevour"
+    juncture = "open"
+    param = ("single", "signal")
+    sizerparameter = {"sell_parameter": 0.5, "buy_parameter": 0.1}
+    functionparameter = {}
+
+    def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
+        if not product:
+            return
+        date = pd.Timestamp(date)
+        st: Stock.Stock = product[0]
+        if st.data is None or not st.hasdate(date):
+            return
+        iindex = self.getiindex(st, date)
+        if iindex is None or iindex < 2:
+            return
+        previousopen = st.openprice(iindex - 1)
+        previousclose = st.closeprice(iindex - 1)
+        beforepreviousclose = st.closeprice(iindex - 2)
+        beforepreviousopen = st.openprice(iindex - 2)
+        signal = (
+                previousclose > beforepreviousclose > beforepreviousopen
+                and beforepreviousopen < previousopen < previousclose
+        )
+        sellingsignal = (
+                previousclose < beforepreviousclose < beforepreviousopen
+                and beforepreviousopen > previousopen > previousclose
+        )
+        held_volume = st.getheldvolume()
+
+        if held_volume > 0 and sellingsignal:
+            sell_parameter = float(self.sizerparameter["sell_parameter"])
+            sell_volume = Helper.volumetransformation(
+                held_volume,
+                abs(sell_parameter),
+            )
+            if sell_volume <= 0:
+                # Positions below 200 shares make .25/.5/.75 round to zero
+                # lots. Close all eligible shares rather than ignoring exit.
+                sell_parameter = 1.0
+            self.close(
+                st,
+                date,
+                st.openprice(iindex),
+                parameter=sell_parameter,
+            )
+            return
+
+        if signal:
+            self.order(
+                st,
+                date,
+                st.openprice(iindex),
+                parameter=self.sizerparameter["buy_parameter"],
+            )
 
 class adjust(Strategy.Strategy):
     """Loser-to-winner rebalancer run as a global strategy."""
@@ -352,7 +426,7 @@ class adjust(Strategy.Strategy):
         loss_st = []
 
         for st in product:
-            if st.data is None or date not in st.data.index:
+            if st.data is None or not st.hasdate(date):
                 continue
             dateindex = st.getiindex(date)
             if dateindex < 1:
@@ -457,7 +531,7 @@ class buy_lowstrategy(Strategy.Strategy):
             return
         date = pd.Timestamp(date)
         st: Stock.Stock = product[0]
-        if st.data is None or date not in st.data.index:
+        if st.data is None or not st.hasdate(date):
             return
         realindex = max(st.getiindex(date) - 1, 0)
         monthlyfluctuation = st.monthly_pct_change(realindex)
@@ -470,3 +544,158 @@ class buy_lowstrategy(Strategy.Strategy):
                 st.openprice(realindex + 1),
                 parameter=self.sizerparameter["buy"],
             )
+
+class jumpthrough(Strategy.Strategy):
+    """Trade openings that jump through prior confirmed swing levels.
+
+    Levels are confirmed pivot highs/lows from at most ``effective_span``
+    completed bars before the current date. The current bar supplies only its
+    opening price, so the signal has no lookahead.
+
+    Breakout entry (when flat or adding to an existing position):
+        previous close < pivot_high * (1 + jumpthrough_gauge) <= current open
+
+    Breakdown exit (when holding):
+        previous close > pivot_low * (1 - jumpthrough_gauge) >= current open
+
+    ``sell`` is the fraction of the held position to exit on breakdown. If
+    that fraction rounds to zero lots, all eligible shares are sold instead.
+    """
+
+    phase = "entry"
+    juncture = "open"
+    name = "jumpthrough"
+    param = ("single", "signal")
+    priority = 9
+    sizerparameter = {"buy": 0.2, "sell": 0.8}
+    functionparameter = {
+        "jumpthrough_gauge": 0.03,
+        "effective_span": 100,
+        "pivot_width": 7,
+    }
+
+    def __init__(self, name):
+        super().__init__(name)
+        self._signal_cache = {}
+
+    def applystrategy(self, parameter, product, date):
+        if not product:
+            return
+        date = pd.Timestamp(date)
+        st: Stock.Stock = product[0]
+        if st.data is None or not st.hasdate(date):
+            return
+        current_index = st.getiindex(date)
+        effective_span =self.functionparameter["effective_span"]
+
+        gauge = float(self.functionparameter["jumpthrough_gauge"])
+        pivot_width = int(
+            self.functionparameter.get("pivot_width", 7))
+        cache_key = (st.name, effective_span, gauge, pivot_width)
+        signals = self._signal_cache.get(cache_key)
+        if signals is None:
+            signals = precompute_jumpthrough(
+                st.column_values("Open"),
+                st.column_values("High"),
+                st.column_values("Low"),
+                st.column_values("Close"),
+                effective_span=effective_span,
+                jumpthrough_gauge=gauge,
+                pivot_width=pivot_width,
+            )
+            self._signal_cache[cache_key] = signals
+        signal = signals.signal_at(current_index)
+        if not signal:
+            return
+
+        openprice = float(signal.open_price)
+        held_volume = st.getheldvolume()
+        if held_volume > 0 and signal.is_breakdown:
+            sell_parameter = float(self.sizerparameter["sell"])
+            sell_volume = Helper.volumetransformation(
+                held_volume,
+                abs(sell_parameter),
+            )
+            if sell_volume <= 0:
+                sell_parameter = 1.0
+            self.close(
+                st,
+                date,
+                openprice,
+                parameter=sell_parameter,
+            )
+            return
+
+        if signal.is_breakout:
+            self.order(
+                st,
+                date,
+                openprice,
+                parameter=self.sizerparameter["buy"],
+            )
+
+class Gap(Strategy.Strategy):
+    """Trade percentage gaps between the previous close and today's open.
+
+    Gap-up entry (when flat or adding to an existing position):
+        current_open >= previous_close * (1 + gauge)
+    Gap-down partial exit (when holding):
+        current_open <= previous_close * (1 - gauge)
+
+    Only the completed previous close and today's opening price are used.
+    If the partial-sell fraction rounds to zero lots, all eligible shares are
+    sold instead.
+    """
+
+    phase = "entry"
+    juncture = "open"
+    name = "Gap"
+    priority = 10
+    param = ("single", "signal")
+    sizerparameter = {"buy": 0.2, "sell": 0.8}
+    functionparameter = {
+        "gauge":0.03
+    }
+    def applystrategy(self, parameter, product, date):
+        if not product:
+            return
+        date = pd.Timestamp(date)
+        st: Stock.Stock = product[0]
+        if st.data is None or not st.hasdate(date):
+            return
+        current_index = st.getiindex(date)
+        previousclose = st.closeprice(current_index-1)
+        open = st.openprice(current_index)
+        gauge = float(self.functionparameter["gauge"])
+        signal = (
+            open >= previousclose * (1 + gauge)
+        )
+        sellingsignal = (
+            open <= previousclose * (1 - gauge)
+        )
+        held_volume = st.getheldvolume()
+        if signal:
+            self.order(
+                st,
+                date,
+                open,
+                parameter=self.sizerparameter["buy"],
+            )
+        elif held_volume > 0 and sellingsignal:
+            sell_parameter = float(self.sizerparameter["sell"])
+            sell_volume = Helper.volumetransformation(
+                held_volume,
+                abs(sell_parameter),
+            )
+            if sell_volume <= 0:
+                sell_parameter = 1.0
+            self.close(
+                st,
+                date,
+                open,
+                parameter=sell_parameter,
+            )
+
+##todo: do the break through gap class
+
+

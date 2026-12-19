@@ -65,6 +65,7 @@ Important top-level objects:
 | `SEARCH_RANGES` | Expanded, customizable parameter grids for all eight strategies |
 | `TOP_SUBSET_COUNT` | Number of best combinations kept after stage 1 (`2`) |
 | `RANDOM_CONFIGURATIONS_PER_SUBSET` | Holistic random trials per combination (`3`) |
+| `STAGE1_USE_DEFAULT_CONFIGURATIONS` | When `True` (or random trials=`0`), rank each factor subset once using strategy class defaults; both exits remain mandatory |
 | `RANDOM_SEED` | Makes stage-1 trials deterministic |
 | `calculate_score(metrics)`, `SCORE_FUNCTION`, `SCORE_DESCRIPTION` | User-editable score/ranking standard applied to every candidate |
 | `SAVED_EQUITY_COUNT` | How many top equity curves are written to CSV (`10`) |

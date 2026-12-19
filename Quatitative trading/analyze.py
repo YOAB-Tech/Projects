@@ -317,6 +317,20 @@ def evaluate_engine(
             )
         return float(total_return)
 
+    def average_monthly_return():
+        """Mean month-end-to-month-end portfolio return."""
+        if "monthly_return" not in cache:
+            monthly_values = values.resample("ME").last().dropna()
+            monthly_returns = monthly_values.pct_change(
+                fill_method=None
+            ).dropna()
+            cache["monthly_return"] = (
+                float(monthly_returns.mean())
+                if len(monthly_returns)
+                else 0.0
+            )
+        return cache["monthly_return"]
+
     def average_daily_return():
         returns = daily_returns()
         return float(returns.mean()) if len(returns) else 0.0
@@ -400,6 +414,8 @@ def evaluate_engine(
     loaders = {
         "annualized_return": annualized_return,
         "cagr": annualized_return,
+        "monthly_return": average_monthly_return,
+        "average_monthly_return": average_monthly_return,
         "max_drawdown_amount": lambda: drawdown_details()["amount"],
         "max_drawdown_peak_date": lambda: str(
             pd.Timestamp(drawdown_details()["peak_date"]).date()

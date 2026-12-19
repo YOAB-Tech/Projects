@@ -26,25 +26,33 @@ class Sizer:
         self.portfolio = portfolio
         self.orders = []
         self.strategy = sorted(self.portfolio.strategy, key=lambda strategy: strategy.priority)
+        self._single_products = [
+            (stock,) for stock in self.portfolio.stocks
+        ]
 
     def _buying_volume(self, stock:Stock.Stock, price, weight, date:pd.Timestamp):
         if self.portfolio is None:
             raise ValueError("No portfolio")
         position_value = 0
         for st in self.portfolio.stocks:
-            volume = int(self.portfolio.transactions.at[st, "volume"])
+            volume = int(st.getheldvolume())
             if volume <= 0:
                 continue
             open_price = st.latest_price("Open", date)
             if pd.isna(open_price):
                 continue
             position_value += volume * open_price
-        total_value = self.portfolio.cash + position_value
-        buying_volume = Helper.volumetransformation(total_value // price, weight)
-        buying_cost = float(1+self.portfolio.commission) * buying_volume * price
+        portfolio_value = self.portfolio.cash + position_value
+        commission = max(float(self.portfolio.commission), 0.0)
+        cost_per_share = float(price) * (1 + commission)
+        buying_volume = Helper.volumetransformation(
+            portfolio_value // cost_per_share,
+            ratio=weight,
+        )
+        buying_cost = cost_per_share * buying_volume
         while buying_cost > self.portfolio.cash:
             buying_volume -= self.setbackvolume
-            buying_cost = float(1+self.portfolio.commission) * buying_volume * price
+            buying_cost = cost_per_share * buying_volume
         return buying_volume
 
     def _queue(
@@ -113,12 +121,11 @@ class Sizer:
             stock, order_date, size, tag, price, juncture, phasetag, strategy_priority, on_fill = orders
             if tag == "signal":
                 if size < 0:
-                    held = int(self.portfolio.transactions.at[stock, "volume"])
-                    sellable_volume = self.portfolio.get_sellable_volume(
-                        stock,
-                        date,
+                    held = int(stock.getheldvolume())
+                    volume = min(
+                        Helper.volumetransformation(held, abs(size)),
+                        self.portfolio.get_sellable_volume(stock, date),
                     )
-                    volume = Helper.volumetransformation(held, abs(size))
                     if volume <= 0:
                         continue
                     sold = self.portfolio.sell(
@@ -126,8 +133,6 @@ class Sizer:
                         date=date,
                         stock=stock,
                         volume=volume,
-                        sellable_volume=sellable_volume,
-                        setbackvolume=self.setbackvolume,
                     )
                     if sold:
                         if on_fill is not None:
@@ -141,11 +146,10 @@ class Sizer:
                 if size > 0:
                     self.portfolio.buy(stock, date=date, volume=abs(int(size)), price=price)
                 else:
-                    sellable_volume = self.portfolio.get_sellable_volume(
-                        stock,
-                        date,
+                    volume = min(
+                        abs(int(size)),
+                        self.portfolio.get_sellable_volume(stock, date),
                     )
-                    volume = abs(int(size))
                     if volume <= 0:
                         continue
                     sold = self.portfolio.sell(
@@ -153,8 +157,6 @@ class Sizer:
                         date=date,
                         volume=volume,
                         price=price,
-                        sellable_volume=sellable_volume,
-                        setbackvolume=self.setbackvolume,
                     )
                     if sold:
                         if on_fill is not None:
@@ -169,12 +171,11 @@ class Sizer:
                         volume = self._buying_volume(stock, fill_price, size,date)
                         self.portfolio.buy(stock, date=date, volume=volume, price=fill_price)
                     else:
-                        held = int(self.portfolio.transactions.at[stock, "volume"])
-                        sellable_volume = self.portfolio.get_sellable_volume(
-                            stock,
-                            date,
+                        held = int(stock.getheldvolume())
+                        volume = min(
+                            Helper.volumetransformation(held, abs(size)),
+                            self.portfolio.get_sellable_volume(stock, date),
                         )
-                        volume = Helper.volumetransformation(held, abs(size))
                         if volume <= 0:
                             continue
                         sold = self.portfolio.sell(
@@ -182,8 +183,6 @@ class Sizer:
                                 date=date,
                                 volume=volume,
                                 price=fill_price,
-                                sellable_volume=sellable_volume,
-                                setbackvolume=self.setbackvolume,
                         )
                         if sold:
                             if on_fill is not None:
@@ -199,12 +198,11 @@ class Sizer:
                         volume = self._buying_volume(stock,fill_price, size,date)
                         self.portfolio.buy(stock, date=date, volume=volume, price=fill_price)
                     else:
-                        held = int(self.portfolio.transactions.at[stock, "volume"])
-                        sellable_volume = self.portfolio.get_sellable_volume(
-                            stock,
-                            date,
+                        held = int(stock.getheldvolume())
+                        volume = min(
+                            Helper.volumetransformation(held, abs(size)),
+                            self.portfolio.get_sellable_volume(stock, date),
                         )
-                        volume = Helper.volumetransformation(held, abs(size))
                         if volume <= 0:
                             continue
                         sold = self.portfolio.sell(
@@ -212,8 +210,6 @@ class Sizer:
                                 date=date,
                                 volume=volume,
                                 price=fill_price,
-                                sellable_volume=sellable_volume,
-                                setbackvolume=self.setbackvolume,
                         )
                         if sold:
                             if on_fill is not None:
@@ -225,15 +221,18 @@ class Sizer:
             return
         if self.portfolio is None:
             raise ValueError("No portfolio")
-        def evaluate(strategy):
-            if strategy.param[0] == "single":
-                for st in self.portfolio.stocks:
-                    strategy.applystrategy(strategy.functionparameter, [st], date)
-            else:
-                strategy.applystrategy(strategy.functionparameter, self.portfolio.stocks, date)
-
+        stocks = self.portfolio.stocks
+        single_products = self._single_products
         for strategy in self.strategy:
-            evaluate(strategy)
+            if strategy.param[0] == "single":
+                apply = strategy.applystrategy
+                parameter = strategy.functionparameter
+                for product in single_products:
+                    apply(parameter, product, date)
+            else:
+                strategy.applystrategy(
+                    strategy.functionparameter, stocks, date
+                )
         #now we have a bunch of messy orders
         #we need to sort it in the priority here: juncture: open> middle > close, phase: exit, managed, entry, rebalance, strategy priority
         #on the top of these, juncture > phase > strategy priority

@@ -114,7 +114,12 @@ class Engine:
         else:
             self.portfolio.addstrategy(strategy)
 
-    def initialize(self, refresh=False, calculate_indicators=True):
+    def initialize(
+            self,
+            refresh=False,
+            calculate_indicators=True,
+            copy_data_buffer=True,
+    ):
         has_dates = (
             self.start_date is not None
             and self.end_date is not None
@@ -130,7 +135,7 @@ class Engine:
             self.indicators = Indicators.Indicators(engine=self)
             self.indicators.calculateallindex()
         self.databuffer = {
-            stock: stock.data.copy()
+            stock: stock.data.copy() if copy_data_buffer else stock.data
             for stock in self.portfolio.stocks
         }
         self.all_dates = self.portfolio.all_dates
@@ -144,7 +149,8 @@ class Engine:
             raise ValueError("Not initialized")
         for date in self.all_dates:
             self.sizer.runstrategy(date)
-            self.portfolio.record_equity(date)
+            self.portfolio.record_equity(date, defer_frame=True)
+        self.portfolio.flush_equity_curve()
         self.portfolio.finalize_operations()
         if self.analyzer is not None:
             self.analyzer.initialize(self)

@@ -30,6 +30,11 @@ class Stock:
         self.data = data
         self._column_cache: dict[str, pd.Series] = {}
         self._array_cache: dict[str, np.ndarray] = {}
+        self._date_position_cache: dict[pd.Timestamp, int] | None = None
+        # Consecutive strategy calls reuse the same engine date for a stock.
+        # Keep that lookup so every strategy does not convert and hash it again.
+        self._last_lookup_date: pd.Timestamp | None = None
+        self._last_lookup_position = -1
         self.symbol = index
         self.name = name  ## use as repr
         self.conn = (sqlite3.connect(databasename) if database_activation else None)
@@ -74,8 +79,7 @@ class Stock:
                     .fillna(False)
                     .astype(bool)
                 )
-        self._column_cache.clear()
-        self._array_cache.clear()
+        self._clear_data_caches()
 
     def _column(self, name: str) -> pd.Series:
         """Cache a column Series for fast scalar reads without changing data."""
@@ -93,13 +97,33 @@ class Stock:
             self._array_cache[name] = values
         return values
 
+    def _clear_data_caches(self) -> None:
+        self._column_cache.clear()
+        self._array_cache.clear()
+        self._date_position_cache = None
+        self._last_lookup_date = None
+        self._last_lookup_position = -1
+
     def latest_price(self, column: str, date: pd.Timestamp) -> float:
         """Return the latest value at or before ``date`` using a cached Series."""
+        if (
+            date is self._last_lookup_date
+            or (
+                isinstance(date, pd.Timestamp)
+                and self._last_lookup_date is not None
+                and date == self._last_lookup_date
+            )
+        ) and self._last_lookup_position >= 0:
+            return float(self._array(column)[self._last_lookup_position])
         series = self._column(column)
         position = series.index.searchsorted(pd.Timestamp(date), side="right") - 1
         if position < 0:
             return float("nan")
         return float(series.iat[position])
+
+    def column_values(self, column: str) -> np.ndarray:
+        """Return cached read-only numeric values for an indicator column."""
+        return self._array(column)
     # refresh timespan
     def anewtimespan(self, newtimespan: str | None) -> None:
         self.timespan = newtimespan
@@ -121,8 +145,7 @@ class Stock:
         if data is None or data.empty:
             raise RuntimeError(f'Stock {self.symbol} not available')
         self.data = data.sort_index()
-        self._column_cache.clear()
-        self._array_cache.clear()
+        self._clear_data_caches()
 
     def download_range(self, start_date, end_date):
         data = yf.download(
@@ -142,16 +165,76 @@ class Stock:
             )
 
         self.data = data.sort_index()
-        self._column_cache.clear()
-        self._array_cache.clear()
+        self._clear_data_caches()
 
     def getiindex(self, date: pd.Timestamp) -> int:
-        if self.data is None or self.data.empty:
+        if self.data is None:
             raise RuntimeError(f'Stock {self.symbol} not available')
-        location = self.data.index.get_loc(pd.Timestamp(date))
+        timestamp = date if isinstance(date, pd.Timestamp) else pd.Timestamp(date)
+        if (
+            timestamp is self._last_lookup_date
+            or (
+                self._last_lookup_date is not None
+                and timestamp == self._last_lookup_date
+            )
+        ):
+            if self._last_lookup_position < 0:
+                raise KeyError(timestamp)
+            return self._last_lookup_position
+        if self.data.empty:
+            raise RuntimeError(f'Stock {self.symbol} not available')
+        positions = self._date_positions()
+        if positions is not None:
+            position = positions.get(timestamp, -1)
+            self._last_lookup_date = timestamp
+            self._last_lookup_position = position
+            if position < 0:
+                raise KeyError(timestamp)
+            return int(position)
+        location = self.data.index.get_loc(timestamp)
         if not isinstance(location, Integral):
             raise ValueError(f"Date {date} does not identify a unique row for {self.symbol}")
-        return int(location)
+        position = int(location)
+        self._last_lookup_date = timestamp
+        self._last_lookup_position = position
+        return position
+
+    def _date_positions(self):
+        """Cache unique trading-date row positions; fall back if non-unique."""
+        if self.data is None or self.data.empty:
+            return None
+        if self._date_position_cache is None:
+            if self.data.index.is_unique:
+                self._date_position_cache = {
+                    timestamp: position
+                    for position, timestamp in enumerate(self.data.index)
+                }
+            else:
+                return None
+        return self._date_position_cache
+
+    def hasdate(self, date: pd.Timestamp) -> bool:
+        """Fast membership check equivalent to ``date in self.data.index``."""
+        if self.data is None:
+            return False
+        timestamp = date if isinstance(date, pd.Timestamp) else pd.Timestamp(date)
+        if (
+            timestamp is self._last_lookup_date
+            or (
+                self._last_lookup_date is not None
+                and timestamp == self._last_lookup_date
+            )
+        ):
+            return self._last_lookup_position >= 0
+        if self.data.empty:
+            return False
+        positions = self._date_positions()
+        if positions is not None:
+            position = positions.get(timestamp, -1)
+            self._last_lookup_date = timestamp
+            self._last_lookup_position = position
+            return position >= 0
+        return timestamp in self.data.index
 
 
     def loadfromdatabase(self,
@@ -177,8 +260,7 @@ class Stock:
         if data.empty:
             return False
         self.data = data.sort_index()
-        self._column_cache.clear()
-        self._array_cache.clear()
+        self._clear_data_caches()
         self.loaded = True
         return True
 
@@ -230,15 +312,13 @@ class Stock:
                     changed = True
         if changed:
             self.data = data.sort_index()
-            self._column_cache.clear()
-            self._array_cache.clear()
+            self._clear_data_caches()
         return changed
 
     ## add stock data manually
     def adddata(self, data: pd.DataFrame) -> None:
         self.data = data
-        self._column_cache.clear()
-        self._array_cache.clear()
+        self._clear_data_caches()
 
     ##initialize stock data
 
@@ -303,8 +383,7 @@ class Stock:
         else:
             self.data = pd.concat([self.data, indexdata], axis=1)
             self.indexname.append(name)
-        self._column_cache.clear()
-        self._array_cache.clear()
+        self._clear_data_caches()
 
     def addstrategy(self, strategy) -> None:
         self.strategy.append(strategy)
@@ -329,6 +408,9 @@ class Stock:
 
     def _scalar(self, column: str, date: int):
         """Fast scalar lookup through a cached column Series."""
+        values = self._array_cache.get(column)
+        if values is not None and type(date) is int and 0 <= date < len(values):
+            return values[date]
         data = self.data
         if data is None or len(data) == 0:
             raise RuntimeError(f"No data loaded for {self.symbol}")
@@ -536,7 +618,7 @@ class Stock:
         return self._scalar("Monthly_pct_change", date)
 
     def getheldvolume(self) -> int:
-        return int(self.held_volume)
+        return self.held_volume
 
     def getboughtprice(self) -> float:
         if self.Engine is None:

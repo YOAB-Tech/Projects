@@ -401,6 +401,8 @@ def print_replay_summary(leaderboard: pd.DataFrame, results_dir=None):
             "final_profit",
             "sharpe",
             "operations",
+            "monthly_return",
+            "annualized_return",
         )
         if column in leaderboard.columns
     ]
@@ -414,10 +416,12 @@ def print_replay_summary(leaderboard: pd.DataFrame, results_dir=None):
 # ---------------------------------------------------------------------------
 # Chart generation
 # ---------------------------------------------------------------------------
-def _pyplot():
+def _pyplot(show=False):
     import matplotlib
 
-    matplotlib.use("Agg")
+    if not show:
+        # Headless/file-only rendering.
+        matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     return plt
@@ -443,7 +447,7 @@ def plot_best_strategy(
     values = curve["portfolio_value"].astype(float).dropna()
     drawdown = (values / values.cummax() - 1.0).reindex(curve.index) * 100.0
 
-    plt = _pyplot()
+    plt = _pyplot(show=show)
     figure, (return_axis, drawdown_axis) = plt.subplots(
         2,
         1,
@@ -507,7 +511,7 @@ def plot_result_equity_curves(
     """Plot one metric from several saved equity curves."""
     if not curves:
         raise ValueError("No equity curves were loaded")
-    plt = _pyplot()
+    plt = _pyplot(show=show)
     figure, axis = plt.subplots(figsize=(14, 7))
     for label, curve in curves.items():
         if column not in curve.columns:

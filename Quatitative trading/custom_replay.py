@@ -8,6 +8,7 @@ or config.py.
 from __future__ import annotations
 
 import config
+import fool.utils.Helper as helper
 
 
 # None or "latest" = latest completed run in backtest_results/run_index.json.
@@ -15,7 +16,7 @@ import config
 SOURCE_RUN_ID = None
 
 # Number of top rows to load. Duplicate identical configurations are skipped.
-TOP_N = 10
+TOP_N = 13
 UNIQUE_CONFIGURATIONS = True
 
 # ---------------------------------------------------------------------------
@@ -50,7 +51,8 @@ CUSTOM_INDEXES = None
 #     "end_date": None,
 #     "refresh": False,
 # }
-ENGINE_OVERRIDES = {}
+startdate, enddate = helper.generateseasondate([1,4], [2026])
+ENGINE_OVERRIDES = {"refresh": False}
 
 BENCHMARK_INDEX_WEIGHTS = dict(config.BENCHMARK_INDEX_WEIGHTS)
 
@@ -62,9 +64,9 @@ SCORE_DESCRIPTION = None
 # ---------------------------------------------------------------------------
 # Output behavior
 # ---------------------------------------------------------------------------
-SAVE_RESULTS = True
+SAVE_RESULTS = False
 MAKE_PLOT = True
-SHOW_PLOT = False
+SHOW_PLOT = True
 
 # Saved under backtest_results/<REPLAYS_SUBDIR>/runs/<timestamp>/.
 REPLAYS_SUBDIR = "custom_replays"

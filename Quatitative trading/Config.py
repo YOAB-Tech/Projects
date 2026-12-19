@@ -5,9 +5,12 @@ from __future__ import annotations
 from pathlib import Path
 
 from strategies import (
+    Gap,
     adjust,
     buy_lowstrategy,
     devourstrategy,
+    halfdevourstrategy,
+    jumpthrough,
     limit_prevent_loss_strategy,
     limit_sell_profit_strategy,
     macdstrategy,
@@ -35,7 +38,7 @@ ENGINE_SETTINGS = {
     "stamp": 0.0,
     "slippage": 0.0,
     "mode": "t+1",
-    "refresh": False,
+    "refresh": True,
 }
 
 # The ordinary single backtest (instance.py) runs these entry/managed
@@ -52,7 +55,7 @@ BASIC_BACKTEST_STRATEGIES = (
 # second-wave industry leaders from cars, oil, solar, metals, magnets,
 # cameras, networks, cloud and banks).
 # ---------------------------------------------------------------------------
-STOCK_DICTIONARY = {
+STOCK_DICTIONARY = { ##todo: add stock categorizing feature
     # Existing watchlist
     "gyfl": "601138.SS",  # 工业富联
     "zgly": "601600.SS",  # 中国铝业
@@ -172,7 +175,7 @@ indexstock = INDEX_DICTIONARY
 # ---------------------------------------------------------------------------
 EXIT_STRATEGIES = (
     limit_prevent_loss_strategy,
-    limit_sell_profit_strategy,
+    limit_sell_profit_strategy, ##todo: add strategies categorizing feature
 )
 
 FACTOR_STRATEGIES = (
@@ -182,6 +185,9 @@ FACTOR_STRATEGIES = (
     adjust,
     buy_lowstrategy,
     ma_strategy,
+    halfdevourstrategy,
+    jumpthrough,
+    Gap,
 )
 
 ALL_STRATEGIES = (*FACTOR_STRATEGIES, *EXIT_STRATEGIES)
@@ -194,8 +200,7 @@ SEARCH_RANGES = {
             "buy_parameter": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6],
         },
         "functionparameter": {
-            "macd": [0.03, 0.05, 0.08, 0.1, 0.15, 0.2],
-            "macdbefore": [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8],
+
         },
     },
     devourstrategy: {
@@ -236,6 +241,33 @@ SEARCH_RANGES = {
         },
         "functionparameter": {},
     },
+    halfdevourstrategy: {
+        "sizerparameter": {
+            "buy_parameter": [0.1, 0.15, 0.2, 0.25],
+            "sell_parameter": [0.5, 0.75, 1.0],
+        },
+        "functionparameter": {},
+    },
+    Gap: {
+        "sizerparameter": {
+            "buy": [0.1, 0.2, 0.3],
+            "sell": [0.5, 0.8, 1.0],
+        },
+        "functionparameter": {
+            "gauge": [0.03, 0.05, 0.07],
+        },
+    },
+    jumpthrough: {
+        "sizerparameter": {
+            "buy": [0.1,0.2, 0.3],
+            "sell": [0.5, 0.8, 1.0],
+        },
+        "functionparameter": {
+            "jumpthrough_gauge": [0.03, 0.05, 0.07],
+            "effective_span": [60,120],
+            "pivot_width": [7,10,15],
+        },
+    },
     limit_prevent_loss_strategy: {
         "sizerparameter": {},
         "functionparameter": {
@@ -244,10 +276,10 @@ SEARCH_RANGES = {
     },
     limit_sell_profit_strategy: {
         "sizerparameter": {
-            "selllimit": [0.25, 0.33, 0.5, 0.67, 1.0],
+            "selllimit": [0.5, 0.67, 1.0],
         },
         "functionparameter": {
-            "run_profit": [1.15, 1.2, 1.25, 1.3, 1.4, 1.5, 1.6, 1.8, 2.0],
+            "run_profit": [1.15, 1.2, 1.25, 1.3, 1.4, 1.5, 1.6],
         },
     },
 }
@@ -256,7 +288,11 @@ SEARCH_RANGES = {
 # Search and result settings
 # ---------------------------------------------------------------------------
 TOP_SUBSET_COUNT = 2
-RANDOM_CONFIGURATIONS_PER_SUBSET = 3
+RANDOM_CONFIGURATIONS_PER_SUBSET = 0
+# When True, Stage 1 tests every factor subset once with strategy class
+# defaults (both mandatory exits are still attached). Stage 2 is unchanged.
+# Setting RANDOM_CONFIGURATIONS_PER_SUBSET=0 also enables this default mode.
+STAGE1_USE_DEFAULT_CONFIGURATIONS = True
 RANDOM_SEED = 2011021420110923
 SAVED_EQUITY_COUNT = 10
 
@@ -284,12 +320,11 @@ def calculate_score(metrics: dict) -> float:
     """Rank candidates by a normalized multi-factor performance score.
 
     Formula:
-        max_profit / initial_cash
-        + final_profit / initial_cash
-        - abs(max_drawdown)
+        final_profit / initial_cash
+        - 3 * abs(max_drawdown)
         + win_day_rate
         + sharpe
-        + 3 * excess_return
+        + 5 * excess_return
 
     Profit, drawdown, win-rate and excess-return terms are decimal fractions
     (0.10 = 10%); Sharpe is already a ratio. Higher is better. Normalizing
@@ -301,13 +336,13 @@ def calculate_score(metrics: dict) -> float:
     finalprofitrate = float(metrics["final_profit"])/float(metrics["initial_cash"])
     maxdrawdown = abs(float(metrics["max_drawdown"]))
     windayrate = float(metrics["win_day_rate"])
-    return finalprofitrate- maxdrawdown*2 +windayrate+sharpe+excess_return*5
+    return finalprofitrate- maxdrawdown*3 +windayrate+sharpe+excess_return*5
 
 
 SCORE_FUNCTION = calculate_score
 SCORE_DESCRIPTION = (
     "final_profit/initial_cash"
-    " - abs(max_drawdown)*2 + win_day_rate + sharpe + 5*excess_return"
+    " - abs(max_drawdown)*3 + win_day_rate + sharpe + 5*excess_return"
 )
 
 # Each search creates an immutable timestamped directory below this root:

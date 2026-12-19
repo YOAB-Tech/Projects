@@ -35,10 +35,12 @@ class Portfolio:
         self.indexstock = None
         self.startdate : pd.Timestamp =  pd.Timestamp.today()
         self.totalprofit = 0.0
+        self.total_realized_profit = 0.0
         self.commissioncost = 0.0
         self.strategy = []
         self.all_dates = None
         self.operation_records = []
+        self._equity_records = []
 
     ## add stocks into portfolio
     def addStock(self, stock):
@@ -247,15 +249,9 @@ class Portfolio:
         sn = stock
         if sellable_volume is None:
             sellable_volume = self.get_sellable_volume(stock, date)
-        setbackvolume = int(setbackvolume)
-        if setbackvolume <= 0:
-            raise ValueError("setbackvolume must be positive")
-
-        while volume > sellable_volume:
-            volume -= setbackvolume
-        if volume <= 0:
+        if volume > sellable_volume:
             if show:
-                print("no sellable volume remains after setback")
+                print("volume exceeds T+1 sellable volume")
             return False
 
         commission = self.commission * price * volume
@@ -266,12 +262,14 @@ class Portfolio:
         old_volume = self.transactions.at[sn, "volume"]
         old_price = self.transactions.at[sn, "averageprice"]
         realized = (price - old_price) * volume - transaction_cost
+        self.total_realized_profit += realized
         self.transactions.at[sn, "realizedprofit"] = (
             self.transactions.at[sn, "realizedprofit"] + realized
         )
         self.transactions.at[sn, "volume"] = old_volume - volume
         if volume == old_volume:
             self.transactions.at[sn, "averageprice"] = 0
+            self.transactions.at[sn, "unrealizedprofit"] = 0.0
             stock.attributes.pop("target_price", None)
         self.operation_records.append({
             "name": stock.name,
@@ -311,8 +309,10 @@ class Portfolio:
         self.equity_curve = pd.DataFrame(columns=["cash", "position_value", "portfolio_value", "profit", "returnrate"])
         self.cash = self.initialcash
         self.totalprofit = 0
+        self.total_realized_profit = 0.0
         self.commissioncost = 0
         self.operation_records = []
+        self._equity_records = []
         self.operations = self.operations.iloc[0:0].copy()
 
     def addstrategy(self, strategy):
@@ -338,14 +338,13 @@ class Portfolio:
         )
         return self.operations
 
-    def record_equity(self, date):
+    def record_equity(self, date, defer_frame: bool = False):
         date = pd.Timestamp(date)
         position_value = 0.0
         unrealized_profit = 0.0
         for stock in self.stocks:
-            volume = int(self.transactions.at[stock, "volume"])
+            volume = stock.held_volume
             if volume <= 0:
-                self.transactions.at[stock, "unrealizedprofit"] = 0.0
                 continue
             close = stock.latest_price("Close", date)
             if pd.isna(close):
@@ -357,17 +356,38 @@ class Portfolio:
             self.transactions.at[stock, "unrealizedprofit"] = unrealized
             position_value += close * volume
             unrealized_profit += unrealized
-        realized_profit = float(
-            self.transactions["realizedprofit"].sum()
-        )
+        realized_profit = self.total_realized_profit
         self.totalprofit = realized_profit + unrealized_profit
         portfolio_value = self.cash + position_value
-        self.equity_curve.loc[date] = [
+        row = [
             self.cash,
             position_value,
             portfolio_value,
             portfolio_value - self.initialcash,
             (portfolio_value - self.initialcash) / self.initialcash if self.initialcash else 0.0,
         ]
+        if defer_frame:
+            self._equity_records.append((date, *row))
+        else:
+            self.equity_curve.loc[date] = row
         return
+
+    def flush_equity_curve(self):
+        """Materialize deferred daily rows once, outside the simulation loop."""
+        if not self._equity_records:
+            return self.equity_curve
+        records = self._equity_records
+        self.equity_curve = pd.DataFrame(
+            [record[1:] for record in records],
+            index=pd.DatetimeIndex([record[0] for record in records]),
+            columns=[
+                "cash",
+                "position_value",
+                "portfolio_value",
+                "profit",
+                "returnrate",
+            ],
+        )
+        self._equity_records = []
+        return self.equity_curve
 

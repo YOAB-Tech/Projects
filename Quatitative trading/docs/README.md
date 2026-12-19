@@ -13,6 +13,7 @@ Quatitative trading/
 ├── strategies.py             # Current managed/factor/exit strategies (no random strategy)
 ├── execute.py                # Two-stage search, gauging, saving, run registry, replay
 ├── analyze.py                # Canonical gauge calculations, reports and index comparison
+├── kline_patterns.py         # Reusable candlestick/pivot pattern detectors
 ├── plots.py                  # All printing, progress display and chart plotting
 ├── main.py                   # Full search + visualization entry point
 ├── instance.py               # One default cached backtest
@@ -78,6 +79,9 @@ Edit `config.py`; no CLI flags are needed for normal customization.
 - `TOP_SUBSET_COUNT`: combinations promoted to stage 2 (default `2`).
 - `RANDOM_CONFIGURATIONS_PER_SUBSET`: holistic random trials per combination
   (default `3`).
+- `STAGE1_USE_DEFAULT_CONFIGURATIONS`: when `True`, Stage 1 tests each factor
+  subset once with strategy class defaults. Setting
+  `RANDOM_CONFIGURATIONS_PER_SUBSET=0` enables the same mode.
 - `RANDOM_SEED`, `SAVED_EQUITY_COUNT`, `RESULTS_ROOT`.
 - `calculate_score(metrics)` / `SCORE_FUNCTION`: editable ranking formula.
   The default is return divided by absolute drawdown with a 1% drawdown floor;

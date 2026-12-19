@@ -221,6 +221,7 @@ def _run_candidate(
         engine.initialize(
             refresh=False,
             calculate_indicators=False,
+            copy_data_buffer=False,
         )
         engine.run(printcontents=False)
         return {
@@ -521,6 +522,9 @@ def _run_config_snapshot(run_settings=settings) -> dict:
         },
         "top_subset_count": run_settings.TOP_SUBSET_COUNT,
         "random_configurations_per_subset": run_settings.RANDOM_CONFIGURATIONS_PER_SUBSET,
+        "stage1_use_default_configurations": bool(
+            getattr(run_settings, "STAGE1_USE_DEFAULT_CONFIGURATIONS", False)
+        ),
         "random_seed": run_settings.RANDOM_SEED,
         "saved_equity_count": run_settings.SAVED_EQUITY_COUNT,
         "selection_metric": _score_description(run_settings),
@@ -637,10 +641,18 @@ def run_strategy_search(
         total_stage1_combinations = (1 << len(searchable_strategies)) - (
             0 if fixed_exit_strategies else 1
         )
+        use_default_stage1 = bool(
+            getattr(run_settings, "STAGE1_USE_DEFAULT_CONFIGURATIONS", False)
+        ) or int(run_settings.RANDOM_CONFIGURATIONS_PER_SUBSET) == 0
+        if int(run_settings.RANDOM_CONFIGURATIONS_PER_SUBSET) < 0:
+            raise ValueError("RANDOM_CONFIGURATIONS_PER_SUBSET must be >= 0")
+        stage1_trials_per_combination = (
+            1 if use_default_stage1 else int(run_settings.RANDOM_CONFIGURATIONS_PER_SUBSET)
+        )
         if progress is not None:
             progress.stage1_start(
                 total_stage1_combinations,
-                run_settings.RANDOM_CONFIGURATIONS_PER_SUBSET,
+                stage1_trials_per_combination,
             )
 
         def register(record, engine, engine_keep=True):
@@ -670,12 +682,17 @@ def run_strategy_search(
                 stage1_combination_number += 1
                 label = _strategy_label(strategy_classes)
                 trial_records = []
-                random_configs = _random_configurations(
-                    strategy_classes,
-                    run_settings.RANDOM_CONFIGURATIONS_PER_SUBSET,
-                    run_settings.RANDOM_SEED,
-                    run_settings,
-                )
+                if use_default_stage1:
+                    random_configs = [
+                        _default_configuration(strategy_classes)
+                    ]
+                else:
+                    random_configs = _random_configurations(
+                        strategy_classes,
+                        run_settings.RANDOM_CONFIGURATIONS_PER_SUBSET,
+                        run_settings.RANDOM_SEED,
+                        run_settings,
+                    )
                 for trial, configuration in enumerate(random_configs):
                     candidate_run = run_number
                     run_number += 1
@@ -722,7 +739,7 @@ def run_strategy_search(
                             "strategies": tuple(
                                 cls.__name__ for cls in strategy_classes
                             ),
-                            "trials_requested": run_settings.RANDOM_CONFIGURATIONS_PER_SUBSET,
+                            "trials_requested": len(random_configs),
                             "trials_valid": len(valid),
                             "mean_score": float(
                                 np.mean([record["score"] for record in valid])
