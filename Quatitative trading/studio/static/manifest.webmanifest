@@ -1,0 +1,17 @@
+{
+  "name": "Quant Terminal Research Workspace",
+  "short_name": "Quant Terminal",
+  "description": "Local quantitative research and backtest workspace.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080605",
+  "theme_color": "#0d0a09",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

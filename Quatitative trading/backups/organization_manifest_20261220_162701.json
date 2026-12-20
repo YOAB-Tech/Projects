@@ -1,0 +1,182 @@
+[
+  {
+    "name": "__pycache__",
+    "type": "directory",
+    "bytes": null,
+    "modified": "2026-12-20T16:25:35.1866205+08:00"
+  },
+  {
+    "name": ".idea",
+    "type": "directory",
+    "bytes": null,
+    "modified": "2026-12-20T16:23:35.1495486+08:00"
+  },
+  {
+    "name": ".research",
+    "type": "directory",
+    "bytes": null,
+    "modified": "2026-12-17T21:03:07.5646804+08:00"
+  },
+  {
+    "name": ".ruff_cache",
+    "type": "directory",
+    "bytes": null,
+    "modified": "2026-12-05T23:23:53.4247772+08:00"
+  },
+  {
+    "name": ".venv",
+    "type": "directory",
+    "bytes": null,
+    "modified": "2026-12-05T23:12:59.4553637+08:00"
+  },
+  {
+    "name": ".vscode",
+    "type": "directory",
+    "bytes": null,
+    "modified": "2026-11-26T20:30:37.6943519+08:00"
+  },
+  {
+    "name": "backtest_results",
+    "type": "directory",
+    "bytes": null,
+    "modified": "2026-12-20T15:48:29.1135977+08:00"
+  },
+  {
+    "name": "backups",
+    "type": "directory",
+    "bytes": null,
+    "modified": "2026-12-20T16:27:02.1446908+08:00"
+  },
+  {
+    "name": "docs",
+    "type": "directory",
+    "bytes": null,
+    "modified": "2026-12-20T16:25:27.2328296+08:00"
+  },
+  {
+    "name": "fool",
+    "type": "directory",
+    "bytes": null,
+    "modified": "2026-12-06T00:00:53.5078525+08:00"
+  },
+  {
+    "name": "studio",
+    "type": "directory",
+    "bytes": null,
+    "modified": "2026-12-20T16:19:07.8828782+08:00"
+  },
+  {
+    "name": "tests",
+    "type": "directory",
+    "bytes": null,
+    "modified": "2026-12-20T16:25:05.3995874+08:00"
+  },
+  {
+    "name": ".gitignore",
+    "type": "file",
+    "bytes": 59,
+    "modified": "2026-12-09T19:12:23.4508306+08:00"
+  },
+  {
+    "name": "analyze.py",
+    "type": "file",
+    "bytes": 28666,
+    "modified": "2026-12-19T09:16:09.6279488+08:00"
+  },
+  {
+    "name": "config.py",
+    "type": "file",
+    "bytes": 12299,
+    "modified": "2026-12-20T12:54:30.9940000+08:00"
+  },
+  {
+    "name": "custom_replay.py",
+    "type": "file",
+    "bytes": 2850,
+    "modified": "2026-12-20T15:54:50.7650000+08:00"
+  },
+  {
+    "name": "execute.py",
+    "type": "file",
+    "bytes": 41976,
+    "modified": "2026-12-19T09:03:08.2838759+08:00"
+  },
+  {
+    "name": "instance.py",
+    "type": "file",
+    "bytes": 2254,
+    "modified": "2026-12-17T21:27:00.6100410+08:00"
+  },
+  {
+    "name": "kline_patterns.py",
+    "type": "file",
+    "bytes": 16460,
+    "modified": "2026-12-20T12:39:26.2858793+08:00"
+  },
+  {
+    "name": "launch_studio.py",
+    "type": "file",
+    "bytes": 3181,
+    "modified": "2026-12-20T16:19:13.4140797+08:00"
+  },
+  {
+    "name": "main.py",
+    "type": "file",
+    "bytes": 2837,
+    "modified": "2026-12-17T21:27:23.9441210+08:00"
+  },
+  {
+    "name": "plots.py",
+    "type": "file",
+    "bytes": 20275,
+    "modified": "2026-12-19T09:27:52.5434608+08:00"
+  },
+  {
+    "name": "pyproject.toml",
+    "type": "file",
+    "bytes": 295,
+    "modified": "2026-12-09T19:12:22.9340993+08:00"
+  },
+  {
+    "name": "replay.py",
+    "type": "file",
+    "bytes": 20162,
+    "modified": "2026-12-17T22:45:54.5297919+08:00"
+  },
+  {
+    "name": "resume_stage2.py",
+    "type": "file",
+    "bytes": 16167,
+    "modified": "2026-12-20T15:15:15.1682049+08:00"
+  },
+  {
+    "name": "stocks.db",
+    "type": "file",
+    "bytes": 6942720,
+    "modified": "2026-12-19T17:41:47.3794899+08:00"
+  },
+  {
+    "name": "strategies.py",
+    "type": "file",
+    "bytes": 25678,
+    "modified": "2026-12-20T12:39:32.1685621+08:00"
+  },
+  {
+    "name": "test.py",
+    "type": "file",
+    "bytes": 5324,
+    "modified": "2026-12-19T09:27:52.5444619+08:00"
+  },
+  {
+    "name": "Typora_Hook_Log.txt",
+    "type": "file",
+    "bytes": 290289,
+    "modified": "2026-12-17T20:51:26.4005904+08:00"
+  },
+  {
+    "name": "uv.lock",
+    "type": "file",
+    "bytes": 127083,
+    "modified": "2026-12-09T19:14:53.9133614+08:00"
+  }
+]

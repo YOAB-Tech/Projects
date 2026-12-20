@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en" data-theme="modern" data-gain-colors="international">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0d0a09">
+  <title>Quant Terminal — Research Workspace</title>
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-name">QUANT<span>TERMINAL</span></span>
+        <span class="brand-product">RESEARCH OS</span>
+      </div>
+
+      <div class="command-area">
+        <button class="command-trigger" id="commandTrigger" type="button">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
+          <span>Search symbols, runs, strategies or commands</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <span class="workspace-caption" id="workspaceCaption">Overview</span>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="connection" id="connectionState"><i></i><span>Connecting</span></span>
+        <span class="market-clock" id="marketClock">--:--:--</span>
+        <button class="top-action" type="button" data-open-help title="Open the studio guide">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M8 7.5a2.2 2.2 0 1 1 3.2 2c-.8.4-1.2.9-1.2 1.8M10 14h.01"/></svg>
+          <span>Guide</span>
+        </button>
+        <button class="activity-button" id="activityButton" type="button" aria-expanded="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15V9m5 6V4m5 11v-8m4 8V6"/></svg>
+          <span>Jobs</span><b id="activeJobCount" hidden>0</b>
+        </button>
+      </div>
+    </header>
+
+    <div class="body-shell">
+      <nav class="command-rail" aria-label="Workspaces">
+        <div class="rail-main">
+          <button class="rail-item is-active" data-workspace="home" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9h13v-9M9.5 19v-5h5v5"/></svg><span>Overview</span>
+          </button>
+          <button class="rail-item" data-workspace="market" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v3m0 10v3M7 7a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2 2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm10-3v5m0 8v3m0-11a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2Z"/></svg><span>Market</span>
+          </button>
+          <button class="rail-item" data-workspace="backtests" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8M9 4v6l-5 9h16l-5-9V4M7.5 15h9"/></svg><span>Backtests</span>
+          </button>
+          <button class="rail-item" data-workspace="research" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5v14h16M7 15l3-4 3 2 4-7M7 7h10"/><circle cx="17" cy="6" r="1.5"/></svg><span>Research</span>
+          </button>
+          <button class="rail-item" data-workspace="compare" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18V7m5 11-5 3-5-3m10 0 5-3m5 3v-11m0 11-5 3-5-3m10-6V5m0 7-5-3-5 3"/></svg><span>Compare</span>
+          </button>
+          <button class="rail-item" data-workspace="strategies" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5-4 7 4 7m8-14 4 7-4 7M14 4l-4 16"/></svg><span>Strategies</span>
+          </button>
+          <button class="rail-item" data-workspace="datasets" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><span>Datasets</span>
+          </button>
+        </div>
+        <div class="rail-bottom">
+          <button class="rail-item rail-small" data-open-help type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.7 2.7 0 1 1 4 2.3c-1 .5-1.5 1.1-1.5 2.2M12 17h.01"/></svg><span>Guide</span>
+          </button>
+          <button class="rail-item rail-small" data-open-settings type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 13.5v-3l-2-.7-.6-1.4.9-1.9-2.1-2.1-1.9.9-1.4-.6-.7-2H9l-.7 2-1.4.6-1.9-.9-2.1 2.1.9 1.9-.6 1.4-2 .7v3l2 .7.6 1.4-.9 1.9 2.1 2.1 1.9-.9 1.4.6.7 2h3l.7-2 1.4-.6 1.9.9 2.1-2.1-.9-1.9.6-1.4 2-.7Z"/></svg><span>Settings</span>
+          </button>
+        </div>
+      </nav>
+
+      <aside class="run-sidebar" id="runSidebar" aria-label="Saved backtests">
+        <div class="sidebar-heading">
+          <div><span class="eyebrow">BACKTEST LIBRARY</span><h2>Saved runs</h2></div>
+          <button class="icon-button" id="refreshRuns" type="button" title="Refresh saved runs" aria-label="Refresh saved runs">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 7A6.5 6.5 0 1 0 16 12m-.5-5V3m0 4h-4"/></svg>
+          </button>
+        </div>
+        <div class="source-tabs" id="sourceTabs" role="tablist">
+          <button class="is-active" data-source="all" type="button">All</button>
+          <button data-source="search" type="button">Search</button>
+          <button data-source="replay" type="button">Replay</button>
+          <button data-source="studio" type="button">Quick</button>
+          <button data-source="favorites" type="button">Favorites</button>
+        </div>
+        <select id="runSort" class="run-sort" aria-label="Sort saved runs"><option value="newest">Newest first</option><option value="score">Highest score</option><option value="return">Highest return</option><option value="drawdown">Smallest drawdown</option><option value="strategy">Strategy A–Z</option></select>
+        <label class="search-box">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
+          <input id="runSearch" type="search" autocomplete="off" placeholder="Run ID or strategy"><kbd>/</kbd>
+        </label>
+        <div class="run-list" id="runList"><div class="panel-skeleton">Loading result archive…</div></div>
+        <div class="sidebar-footer"><span><b id="runCount">0</b> recorded runs</span><span class="local-badge">LOCAL DATA</span></div>
+        <div class="sidebar-resizer" id="sidebarResizer" title="Drag to resize sidebar" role="separator" aria-orientation="vertical"></div>
+      </aside>
+
+      <main class="workspace" id="workspace">
+        <section class="workspace-page home-page" id="homePage">
+          <header class="page-hero home-hero">
+            <div>
+              <span class="eyebrow">LOCAL QUANTITATIVE WORKSPACE</span>
+              <h1>Research. Test. Compare.<br><em>Make the edge visible.</em></h1>
+              <p>Your cached A-share universe, saved strategy runs and backtest engine in one modular terminal. Nothing leaves this computer.</p>
+              <div class="hero-actions">
+                <button class="button primary large" data-workspace="market" type="button">Open market lab</button>
+                <button class="button secondary large" data-nav="quick" type="button">New quick backtest</button>
+              </div>
+            </div>
+            <div class="hero-status">
+              <span class="status-kicker">WORKSPACE PULSE</span>
+              <div class="pulse-grid">
+                <div><small>Saved runs</small><strong id="homeRunCount">—</strong></div>
+                <div><small>Universe</small><strong id="homeUniverseCount">—</strong></div>
+                <div><small>Market as of</small><strong id="homeMarketDate">—</strong></div>
+                <div><small>Active jobs</small><strong id="homeActiveJobs">0</strong></div>
+              </div>
+            </div>
+          </header>
+
+          <div class="onboarding-strip" id="onboardingStrip">
+            <div class="onboarding-intro"><span class="eyebrow">QUICK START</span><strong>Four workspaces, one research loop</strong></div>
+            <div class="onboarding-step"><b>01</b><span><strong>Study the market</strong>Review breadth, industries and saved OHLCV charts.</span></div>
+            <div class="onboarding-step"><b>02</b><span><strong>Run a backtest</strong>Choose products, strategies, costs and score.</span></div>
+            <div class="onboarding-step"><b>03</b><span><strong>Compare evidence</strong>Overlay saved best curves at a common base.</span></div>
+            <div class="onboarding-step"><b>04</b><span><strong>Tune deliberately</strong>Inspect parameter grids before a full search.</span></div>
+          </div>
+
+          <div class="module-grid">
+            <button class="module-card module-market" data-workspace="market" type="button">
+              <span class="module-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M7 15l3-4 3 2 5-7"/></svg></span>
+              <span><small>MARKET</small><strong>Market lab</strong><em>Charts, watchlist, breadth and industry strength.</em></span><i>→</i>
+            </button>
+            <button class="module-card module-backtest" data-workspace="backtests" type="button">
+              <span class="module-icon"><svg viewBox="0 0 24 24"><path d="M8 4h8M9 4v6l-5 9h16l-5-9V4M7.5 15h9"/></svg></span>
+              <span><small>BACKTEST</small><strong>Strategy lab</strong><em>Inspect runs, launch tests, replay top configurations.</em></span><i>→</i>
+            </button>
+            <button class="module-card module-compare" data-workspace="compare" type="button">
+              <span class="module-icon"><svg viewBox="0 0 24 24"><path d="M5 18V7m5 11-5 3-5-3m10 0 5-3m5 3v-11m0 11-5 3-5-3m10-6V5m0 7-5-3-5 3"/></svg></span>
+              <span><small>RESEARCH</small><strong>Run comparison</strong><em>Normalize curves and compare the complete metric set.</em></span><i>→</i>
+            </button>
+            <button class="module-card module-research" data-workspace="research" type="button">
+              <span class="module-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5v14h16M7 15l3-4 3 2 4-7M7 7h10"/><circle cx="17" cy="6" r="1.5"/></svg></span>
+              <span><small>ADVANCED EVIDENCE</small><strong>Research Lab</strong><em>Robustness, regimes, notes, lineage and reproducibility.</em></span><i>→</i>
+            </button>
+            <button class="module-card module-dataset" data-workspace="datasets" type="button">
+              <span class="module-icon"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></span>
+              <span><small>DATA</small><strong>Dataset explorer</strong><em>Coverage, rows, columns and cache quality checks.</em></span><i>→</i>
+            </button>
+          </div>
+
+          <div class="home-grid">
+            <section class="panel home-panel">
+              <div class="panel-heading"><div><span class="eyebrow">CONTINUE RESEARCH</span><h2>Recent runs</h2></div><button class="text-button" data-workspace="backtests" type="button">Open library →</button></div>
+              <div id="homeRecentRuns" class="recent-list"><div class="panel-skeleton">Loading saved runs…</div></div>
+            </section>
+            <section class="panel home-panel">
+              <div class="panel-heading"><div><span class="eyebrow">CACHED MARKET SNAPSHOT</span><h2>Market pulse</h2></div><button class="text-button" data-workspace="market" type="button">Open market →</button></div>
+              <div id="homeMarketPulse" class="market-pulse"><div class="panel-skeleton">Reading data/stocks.db…</div></div>
+            </section>
+          </div>
+
+          <div class="home-grid home-grid-lower">
+            <section class="panel launch-panel">
+              <div class="panel-heading"><div><span class="eyebrow">LAUNCH PAD</span><h2>Start a research action</h2></div></div>
+              <div class="launch-actions">
+                <button data-nav="quick" type="button"><span>01</span><strong>Quick backtest</strong><small>One strategy stack, one explicit setup</small></button>
+                <button data-nav="replay" type="button"><span>02</span><strong>Top-N replay</strong><small>Re-test saved winners under new assumptions</small></button>
+                <button data-nav="search" type="button"><span>03</span><strong>Full strategy search</strong><small>Rank subsets, then tune parameter grids</small></button>
+              </div>
+            </section>
+            <section class="panel status-panel">
+              <div class="panel-heading"><div><span class="eyebrow">SYSTEM STATUS</span><h2>Local research stack</h2></div></div>
+              <div class="system-status">
+                <div><i class="ok"></i><span><strong>Market cache</strong><small id="homeCacheStatus">Checking data/stocks.db…</small></span></div>
+                <div><i class="ok"></i><span><strong>Backtest engine</strong><small>fool/core available</small></span></div>
+                <div><i class="ok"></i><span><strong>Worker queue</strong><small id="homeWorkerStatus">No studio job running</small></span></div>
+                <button class="text-button" data-open-help type="button">Read operating guide →</button>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="workspace-page market-page" id="marketPage" hidden>
+          <header class="page-header">
+            <div><span class="eyebrow">MARKET RESEARCH</span><h1>Market lab</h1><p>Explore the local A-share cache through charts, breadth and industry strength. This is saved market data, not a live quote feed.</p></div>
+            <div class="page-header-meta"><span class="data-chip"><i></i> Cached snapshot</span><strong id="marketSnapshot">Loading…</strong></div>
+          </header>
+          <div class="benchmark-strip" id="benchmarkStrip"></div>
+          <div class="market-workspace-grid">
+            <section class="panel market-chart-panel">
+              <div class="market-chart-toolbar">
+                <div class="market-symbol-summary">
+                  <div class="symbol-avatar" id="marketSymbolAvatar">--</div>
+                  <div><span id="marketSymbolTheme">—</span><h2 id="marketSymbolName">Select a symbol</h2></div>
+                  <strong id="marketSymbolPrice">—</strong><span id="marketSymbolChange" class="quote-chip">—</span>
+                </div>
+                <div class="range-buttons" id="marketRangeButtons">
+                  <button data-market-range="1m" type="button">1M</button><button data-market-range="3m" type="button">3M</button>
+                  <button class="is-active" data-market-range="6m" type="button">6M</button><button data-market-range="1y" type="button">1Y</button>
+                  <button data-market-range="2y" type="button">2Y</button><button data-market-range="all" type="button">ALL</button>
+                </div>
+              </div>
+              <div class="market-chart-legend"><span><i class="legend-candle"></i>OHLC candles</span><span><i class="legend-sma20"></i>SMA 20</span><span><i class="legend-sma50"></i>SMA 50</span><span class="chart-range" id="marketChartRange"></span></div>
+              <div class="market-chart-stage">
+                <div class="market-chart-readout" id="marketChartReadout">Move across the chart to inspect OHLCV</div>
+                <div id="marketChart" class="market-chart"></div>
+              </div>
+              <div class="market-chart-footer"><span><b>DATA</b> data/stocks.db</span><span><b>ADJUSTMENT</b> cached close series</span><span><b>OVERLAYS</b> SMA 20 / SMA 50</span></div>
+            </section>
+            <aside class="panel watchlist-panel">
+              <div class="panel-heading watchlist-head"><div><span class="eyebrow">WATCHLIST</span><h2>Universe strength</h2></div><span id="marketStockCount">0 stocks</span></div>
+              <div class="watchlist-tools">
+                <label class="mini-search"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><input id="marketStockSearch" type="search" placeholder="Name, code or industry"></label>
+                <select id="marketSort" aria-label="Sort watchlist"><option value="return_20d">20D return</option><option value="change_1d">1D change</option><option value="return_60d">60D return</option><option value="volume_ratio_20d">Volume ratio</option><option value="name">Name</option></select>
+              </div>
+              <div class="watchlist-columns"><span>Instrument</span><span>Price</span><span>1D</span><span>Trend</span></div>
+              <div id="marketWatchlist" class="market-watchlist"><div class="panel-skeleton">Loading market universe…</div></div>
+            </aside>
+          </div>
+          <div class="market-bottom-grid">
+            <section class="panel sector-panel">
+              <div class="panel-heading"><div><span class="eyebrow">INDUSTRY MAP</span><h2>20-day sector heatmap</h2></div><span class="panel-hint">Colour intensity follows average 20-day return</span></div>
+              <div id="sectorHeatmap" class="sector-heatmap"></div>
+            </section>
+            <section class="panel strength-panel">
+              <div class="panel-heading"><div><span class="eyebrow">RELATIVE STRENGTH</span><h2>Industry leaders</h2></div><span class="panel-hint">Equal-weight industry averages</span></div>
+              <div class="table-scroll"><table class="data-table strength-table" id="sectorStrengthTable"><thead><tr><th>Industry</th><th class="num">1D</th><th class="num">20D</th><th class="num">60D</th><th class="num">Breadth</th><th>Leader</th></tr></thead><tbody></tbody></table></div>
+            </section>
+          </div>
+          <div class="workspace-note"><strong>How to read it:</strong> sector averages are equal-weight summaries of the configured stocks. “Breadth” is the share of members with a positive 20-day return. A leader is the strongest member in that industry, not a recommendation.</div>
+        </section>
+
+        <section class="workspace-page compare-page" id="comparePage" hidden>
+          <header class="page-header">
+            <div><span class="eyebrow">RESEARCH COMPARISON</span><h1>Compare saved runs</h1><p>Overlay two to six saved best equity curves, normalized to 100 at each curve’s first observation, and compare their complete metric rows.</p></div>
+            <div class="compare-actions"><button class="button secondary large" id="exportComparisonCsv" type="button">Export comparison CSV</button><button class="button primary large" id="compareRunButton" type="button">Compare selected runs</button></div>
+          </header>
+          <div class="compare-workspace-grid">
+            <aside class="panel compare-picker">
+              <div class="panel-heading"><div><span class="eyebrow">SELECT 2–6</span><h2>Saved runs</h2></div><span id="compareSelectionCount">0 selected</span></div>
+              <label class="search-box"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><input id="compareSearch" type="search" placeholder="Run ID or strategy"></label>
+              <div id="comparePicker" class="compare-picker-list"></div>
+            </aside>
+            <div class="compare-main">
+              <section class="panel compare-chart-panel">
+                <div class="panel-heading"><div><span class="eyebrow">GROWTH OF 100</span><h2>Normalized equity curves</h2></div><div id="compareLegend" class="compare-legend"></div></div>
+                <div id="compareChart" class="compare-chart"><div class="chart-placeholder"><span>COMPARE</span><strong>Select at least two saved runs</strong><p>The chart normalizes every curve to 100 at its own first saved date, making different account sizes directly comparable.</p></div></div>
+              </section>
+              <section class="panel"><div class="panel-heading"><div><span class="eyebrow">RISK OVERLAY</span><h2>Drawdown comparison</h2></div><span class="panel-hint">Peak-to-trough decline</span></div><div id="compareDrawdownChart" class="compare-drawdown-chart"></div></section>
+              <section class="panel"><div class="panel-heading"><div><span class="eyebrow">EVIDENCE TABLE</span><h2>Metric comparison</h2></div></div><div class="table-scroll"><table class="data-table compare-table" id="compareMetrics"><thead></thead><tbody></tbody></table></div></section>
+              <section class="panel"><div class="panel-heading"><div><span class="eyebrow">CONFIGURATION DIFF</span><h2>Saved strategy configurations</h2></div><span class="panel-hint">Side-by-side JSON evidence</span></div><div id="compareConfigs" class="compare-configs"><div class="panel-skeleton">Run a comparison to inspect configuration differences.</div></div></section>
+            </div>
+          </div>
+          <div class="workspace-note"><strong>Normalization note:</strong> a value of 112 means the portfolio grew 12% from the first day present in that saved equity file. Starting dates can differ, so inspect the x-axis and absolute metrics together.</div>
+        </section>
+
+        <section class="workspace-page strategies-page" id="strategiesPage" hidden>
+          <header class="page-header">
+            <div><span class="eyebrow">STRATEGY REFERENCE</span><h1>Strategy library</h1><p>Understand how each signal participates in a search, which phases and priorities it uses, and which parameters are exposed to config.py.</p></div>
+            <div class="strategy-summary" id="strategySummary"></div>
+          </header>
+          <div class="strategy-library-tools">
+            <label class="search-box library-search"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><input id="strategyLibrarySearch" type="search" placeholder="Strategy name or description"></label>
+            <div class="segmented" id="strategyTypeFilter"><button class="is-active" data-strategy-type="all" type="button">All</button><button data-strategy-type="entry" type="button">Entry factors</button><button data-strategy-type="exit" type="button">Mandatory exits</button></div>
+          </div>
+          <div id="strategyCards" class="strategy-card-grid"></div>
+          <div class="workspace-note"><strong>Search behaviour:</strong> entry factors form selectable subsets; stop-loss and profit-taking exits are automatically attached to every combination. Exhaustive tuning uses the complete Cartesian product of each strategy’s parameter values.</div>
+        </section>
+
+        <section class="workspace-page datasets-page" id="datasetsPage" hidden>
+          <header class="page-header">
+            <div><span class="eyebrow">LOCAL DATA INFRASTRUCTURE</span><h1>Dataset explorer</h1><p>Inspect the existing SQLite market cache directly. This workspace reads coverage, rows and quality checks without modifying the database.</p></div>
+            <div class="page-header-meta"><span class="data-chip"><i></i> Read-only audit</span><strong id="datasetSummary">Loading…</strong></div>
+          </header>
+          <div class="dataset-kpis" id="datasetKpis"></div>
+          <div class="dataset-toolbar">
+            <label class="search-box library-search"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><input id="datasetSearch" type="search" placeholder="Symbol, name, ticker or industry"></label>
+            <div class="segmented" id="datasetQualityFilter"><button class="is-active" data-dataset-filter="all" type="button">All</button><button data-dataset-filter="stock" type="button">Stocks</button><button data-dataset-filter="benchmark" type="button">Benchmarks</button><button data-dataset-filter="review" type="button">Review</button></div>
+          </div>
+          <section class="panel dataset-table-panel">
+            <div class="table-scroll table-tall">
+              <table class="data-table dataset-table" id="datasetTable"><thead><tr><th>Symbol</th><th>Name</th><th>Industry</th><th>Type</th><th>Timeframe</th><th>Range</th><th class="num">Rows</th><th class="num">Coverage</th><th class="num">Missing</th><th class="num">Duplicates</th><th class="num">Invalid</th><th>Quality</th></tr></thead><tbody></tbody></table>
+            </div>
+          </section>
+          <div class="workspace-note"><strong>Quality definitions:</strong> coverage compares each stock’s rows with the union of observed stock trading dates. Missing OHLCV, duplicate dates and impossible prices are reported separately. Benchmarks are excluded from the stock-session baseline.</div>
+        </section>
+
+        <section class="workspace-page research-page" id="researchPage" hidden>
+          <header class="page-header research-header">
+            <div>
+              <span class="eyebrow">ADVANCED EVIDENCE LAB</span>
+              <h1>Research Lab</h1>
+              <p>Robustness diagnostics, subperiod evidence, trade excursions, risk regimes, experiment lineage, research notes and reproducibility metadata derived from immutable saved results.</p>
+            </div>
+            <div class="research-run-controls">
+              <select id="researchRunSelect" aria-label="Research run"></select>
+              <label><span>Custom start</span><input id="researchStartDate" type="date"></label>
+              <label><span>Custom end</span><input id="researchEndDate" type="date"></label>
+              <button class="button primary" id="researchAnalyze" type="button">Analyze run</button>
+            </div>
+          </header>
+          <div class="research-context" id="researchContext"><span class="panel-skeleton">Select a completed run to begin.</span></div>
+          <nav class="research-tabs" id="researchTabs" aria-label="Research modules">
+            <button class="is-active" data-research-tab="robustness" type="button">Robustness</button>
+            <button data-research-tab="subperiods" type="button">Subperiods</button>
+            <button data-research-tab="trades" type="button">Trade analytics</button>
+            <button data-research-tab="risk" type="button">Risk &amp; regimes</button>
+            <button data-research-tab="experiments" type="button">Experiments</button>
+            <button data-research-tab="notebook" type="button">Notebook</button>
+            <button data-research-tab="reproducibility" type="button">Reproducibility</button>
+          </nav>
+          <div class="research-pane is-active" id="research-pane-robustness"></div>
+          <div class="research-pane" id="research-pane-subperiods"></div>
+          <div class="research-pane" id="research-pane-trades"></div>
+          <div class="research-pane" id="research-pane-risk"></div>
+          <div class="research-pane" id="research-pane-experiments"></div>
+          <div class="research-pane" id="research-pane-notebook"></div>
+          <div class="research-pane" id="research-pane-reproducibility"></div>
+        </section>
+
+        <section class="workspace-page backtests-page" id="backtestsPage" hidden>
+          <div class="lab-switcher">
+            <div class="lab-context"><span class="eyebrow">BACKTEST WORKSPACE</span><strong>Inspect, replay and launch tests</strong></div>
+            <div class="lab-tabs" role="tablist">
+              <button class="nav-item lab-tab is-active" data-nav="inspector" type="button">Run inspector</button>
+              <button class="nav-item lab-tab" data-nav="quick" type="button">Quick backtest</button>
+              <button class="nav-item lab-tab" data-nav="replay" type="button">Top-N replay</button>
+              <button class="nav-item lab-tab" data-nav="search" type="button">Strategy search</button>
+            </div>
+            <button class="button secondary" data-open-help type="button">Backtest guide</button>
+          </div>
+
+          <section class="empty-state" id="emptyState">
+            <div class="empty-symbol"><svg viewBox="0 0 120 72"><path d="M2 56 20 47l12 5 16-23 14 8 15-27 14 16 12-9 14 11"/><path d="M2 67h116"/></svg></div>
+            <span class="eyebrow">NO RUN SELECTED</span><h1>Choose a saved backtest from the library</h1><p>Inspect its equity curve, drawdown, executions, ranking and saved configuration. Or use the tabs above to start a new research action.</p>
+          </section>
+
+          <section class="inspector" id="inspector" hidden>
+            <header class="run-header">
+              <div class="run-identity">
+                <div class="run-breadcrumb"><span id="runSourceLabel">SEARCH RUN</span><span>/</span><span id="runStatusLabel">COMPLETED</span></div>
+                <div class="run-title-line"><h1 id="runTitle">Strategy run</h1><span class="run-id" id="runId"></span></div>
+                <p id="runSubtitle"></p>
+              </div>
+              <div class="run-header-actions"><button class="button secondary" id="exportRunJson" type="button">Export report</button><button class="button secondary" id="exportTradesCsv" type="button">Trades CSV</button><button class="button secondary" id="replayThisRun" type="button">Replay top N</button><button class="button primary" id="newQuickFromRun" type="button">New quick test</button></div>
+            </header>
+            <div class="kpi-strip" id="kpiStrip"></div>
+            <div class="inspector-grid">
+              <div class="analysis-column">
+                <div class="panel chart-panel">
+                  <div class="chart-panel-head">
+                    <div class="panel-title-row"><div><span class="eyebrow">PERFORMANCE</span><h2>Portfolio curve</h2></div><div class="candidate-control" id="candidateControl" hidden><label for="candidateSelect">Candidate</label><select id="candidateSelect"></select></div></div>
+                    <div class="chart-legend"><span><i class="legend-portfolio"></i>Portfolio value</span><span><i class="legend-drawdown"></i>Drawdown</span><span class="chart-range" id="chartRange"></span></div>
+                  </div>
+                  <div class="chart-stage"><div class="chart-readout" id="equityReadout"><span>Portfolio</span><b>—</b></div><div id="equityChart" class="main-chart"></div><div class="drawdown-label">DRAWDOWN</div><div id="drawdownChart" class="drawdown-chart"></div></div>
+                </div>
+                <div class="panel data-panel">
+                  <div class="data-tabs" role="tablist" id="dataTabs">
+                    <button class="is-active" data-tab="trades" type="button">Trades <span id="derivedTradeCount">0</span></button>
+                    <button data-tab="fills" type="button">Fills <span id="tradeCount">0</span></button>
+                    <button data-tab="analytics" type="button">Analytics</button>
+                    <button data-tab="optimization" type="button">Optimization</button>
+                    <button data-tab="leaderboard" type="button">Leaderboard <span id="leaderboardCount">0</span></button>
+                    <button data-tab="configuration" type="button">Configuration</button>
+                    <button data-tab="files" type="button">Files</button>
+                  </div>
+                  <div class="tab-pane is-active" id="pane-trades">
+                    <div class="table-toolbar">
+                      <label class="mini-search"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><input id="derivedTradeSearch" type="search" placeholder="Symbol or date"></label>
+                      <div class="segmented" id="derivedTradeFilter"><button class="is-active" data-derived-trade="all" type="button">All</button><button data-derived-trade="win" type="button">Winners</button><button data-derived-trade="loss" type="button">Losers</button></div>
+                    </div>
+                    <div class="trade-inspector-grid">
+                      <div class="table-scroll">
+                        <table class="data-table" id="derivedTradesTable"><thead><tr><th>#</th><th>Symbol</th><th>Entry</th><th>Exit</th><th>Entry strategy</th><th>Exit strategy</th><th class="num">Qty</th><th class="num">Entry</th><th class="num">Exit</th><th class="num">Net P&amp;L</th><th class="num">Return</th><th class="num">Days</th></tr></thead><tbody></tbody></table>
+                        <div class="table-empty" id="derivedTradesEmpty" hidden>No closed trades can be derived from this result.</div>
+                      </div>
+                      <aside class="trade-detail" id="tradeDetail"><span class="eyebrow">TRADE INSPECTOR</span><h3>Select a trade</h3><p>Derived from saved average-cost executions. Exit reason and intraday position state are not stored by the current engine.</p></aside>
+                    </div>
+                  </div>
+                  <div class="tab-pane" id="pane-fills">
+                    <div class="table-toolbar"><label class="mini-search"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><input id="tradeSearch" type="search" placeholder="Filter symbol"></label><div class="segmented" id="tradeSideFilter"><button class="is-active" data-side="all" type="button">All</button><button data-side="buy" type="button">Buys</button><button data-side="sell" type="button">Sells</button></div></div>
+                    <div class="table-scroll"><table class="data-table" id="tradesTable"><thead><tr><th>Date</th><th>Side</th><th>Symbol</th><th>Strategy</th><th class="num">Price</th><th class="num">Quantity</th><th class="num">Notional</th></tr></thead><tbody></tbody></table><div class="table-empty" id="tradesEmpty" hidden>No saved executions for this selection.</div></div>
+                  </div>
+                  <div class="tab-pane" id="pane-analytics">
+                    <div class="analytics-grid">
+                      <section class="subpanel analytics-wide derived-metric-strip" id="derivedMetricStrip"></section>
+                      <section class="subpanel analytics-wide"><div class="pane-caption"><span>Portfolio vs saved benchmarks · growth of 100</span><span class="derived-badge">DERIVED</span></div><div id="benchmarkChart" class="mini-chart"></div></section>
+                      <section class="subpanel"><div class="pane-caption"><span>Rolling returns</span><span>20D / 60D</span></div><div id="rollingChart" class="mini-chart"></div></section>
+                      <section class="subpanel"><div class="pane-caption"><span>Exposure</span><span>Position value / equity</span></div><div id="exposureChart" class="mini-chart"></div></section>
+                      <section class="subpanel"><div class="pane-caption"><span>Monthly return heatmap</span><span>Derived</span></div><div id="monthlyHeatmap" class="monthly-heatmap"></div></section>
+                      <section class="subpanel"><div class="pane-caption"><span>Yearly returns</span><span>Calendar year</span></div><div id="yearlyReturns" class="year-bars"></div></section>
+                      <section class="subpanel"><div class="pane-caption"><span>Daily return distribution</span><span>Count</span></div><div id="dailyDistribution" class="distribution-bars"></div></section>
+                      <section class="subpanel"><div class="pane-caption"><span>Closed trade P&amp;L distribution</span><span>Net, average cost</span></div><div id="tradeDistribution" class="distribution-bars"></div></section>
+                      <section class="subpanel analytics-wide">
+                        <div class="pane-caption"><span>Historical performance replay</span><span>Daily saved snapshots only</span></div>
+                        <div class="replay-controls">
+                          <button class="small-button" id="replayJumpStart" type="button">|◀</button><button class="small-button" id="replayStepBack" type="button">◀</button>
+                          <button class="button primary" id="replayPlay" type="button">Play</button><button class="small-button" id="replayStepForward" type="button">▶</button><button class="small-button" id="replayJumpEnd" type="button">▶|</button>
+                          <select id="replaySpeed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="20">20×</option></select>
+                          <input id="replaySlider" type="range" min="0" max="0" value="0">
+                        </div>
+                        <div class="replay-state" id="replayState">Load a saved run to inspect its daily portfolio state.</div>
+                        <div class="replay-fills" id="replayFills"></div>
+                        <p class="derived-note">The cache stores daily equity and executions, but not historical signal snapshots or intraday bars. Playback reveals only the saved state up to the selected date; it does not claim bar-by-bar re-execution.</p>
+                      </section>
+                    </div>
+                  </div>
+                  <div class="tab-pane" id="pane-optimization">
+                    <div class="optimization-grid">
+                      <section class="subpanel"><div class="pane-caption"><span>Stage 1 subset ranking</span><span id="subsetCount">0 rows</span></div><div class="table-scroll"><table class="data-table" id="subsetRankingTable"><thead></thead><tbody></tbody></table></div></section>
+                      <section class="subpanel"><div class="pane-caption"><span>Stage 2 exhaustive tuning</span><span id="exhaustiveCount">0 rows</span></div><div class="table-scroll"><table class="data-table" id="exhaustiveTable"><thead></thead><tbody></tbody></table></div></section>
+                    </div>
+                    <div class="workspace-note compact-note"><strong>Existing optimizer only:</strong> these tables expose the saved Stage-1/Stage-2 search records. No replacement optimizer or synthetic sensitivity heatmap is generated.</div>
+                  </div>
+                  <div class="tab-pane" id="pane-leaderboard"><div class="table-scroll table-tall"><table class="data-table" id="leaderboardTable"><thead></thead><tbody></tbody></table><div class="table-empty" id="leaderboardEmpty" hidden>No saved leaderboard rows.</div></div></div>
+                  <div class="tab-pane" id="pane-configuration"><div class="config-grid"><div><div class="pane-caption"><span>Best configuration</span><button class="text-button" data-copy="bestConfig" type="button">Copy JSON</button></div><pre class="code-view" id="bestConfigView"></pre></div><div><div class="pane-caption"><span>Run snapshot</span><button class="text-button" data-copy="runConfig" type="button">Copy JSON</button></div><pre class="code-view" id="runConfigView"></pre></div></div></div>
+                  <div class="tab-pane" id="pane-files"><div class="file-manifest" id="fileManifest"></div></div>
+                </div>
+              </div>
+              <aside class="dossier">
+                <div class="dossier-head"><span class="eyebrow">RUN DOSSIER</span><span class="status-chip" id="dossierStatus"></span></div>
+                <dl class="dossier-list" id="dossierFacts"></dl>
+                <div class="dossier-section"><span class="section-label">SELECTED STRATEGY</span><div class="strategy-stack" id="strategyStack"></div></div>
+                <div class="dossier-section"><span class="section-label">EXECUTION SETUP</span><dl class="compact-facts" id="engineFacts"></dl></div>
+                <div class="dossier-section run-metadata-editor">
+                  <span class="section-label">RESEARCH NOTES</span>
+                  <input id="runTagsInput" type="text" placeholder="tags, comma separated">
+                  <textarea id="runNotesInput" rows="3" placeholder="Notes are stored separately; the original result remains untouched."></textarea>
+                  <div class="metadata-actions"><button class="small-button" id="saveRunMetadata" type="button">Save notes</button><button class="small-button" id="archiveRun" type="button">Archive</button></div>
+                </div>
+                <div class="dossier-section dossier-note"><span class="note-rule"></span><p>Saved results are read-only. Replays and quick tests write new timestamped directories.</p></div>
+              </aside>
+            </div>
+          </section>
+
+          <section class="desk" id="formView" hidden>
+            <header class="desk-header"><div><span class="eyebrow" id="deskEyebrow">BACKTEST DESK</span><h1 id="deskTitle"></h1><p id="deskSubtitle"></p></div><button class="button secondary" id="deskCancel" type="button">Back to inspector</button></header>
+            <div id="deskBody"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <aside class="activity-drawer" id="activityDrawer" aria-label="Background activity" aria-hidden="true">
+    <header class="activity-head"><div><span class="eyebrow">BACKGROUND DESK</span><h2>Activity</h2></div><button class="icon-button" id="closeActivity" type="button" aria-label="Close activity"><svg viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header>
+    <div class="activity-list" id="activityList"></div>
+    <div class="log-console" id="logConsole"><div class="log-console-head"><span id="logJobLabel">Select a job</span><span class="log-status" id="logStatus"></span><button class="text-button" id="retryJob" type="button" hidden>Retry</button></div><div class="log-stage" id="logStage">No active stage</div><pre id="logOutput"></pre></div>
+  </aside>
+
+  <div class="modal-layer" id="settingsModal" hidden>
+    <section class="modal-card settings-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <header class="modal-head"><div><span class="eyebrow">PERSONALIZATION</span><h2 id="settingsTitle">Studio settings</h2></div><button class="icon-button" type="button" data-close-modal="settingsModal" aria-label="Close settings"><svg viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header>
+      <form id="settingsForm" class="settings-form">
+        <section class="setting-section preset-setting">
+          <div class="setting-copy"><strong>Workspace presets</strong><span>Start from a balanced layout, then adjust any value. Manual adjustments become a Custom layout.</span></div>
+          <div><div class="settings-presets"><button type="button" class="small-button" data-settings-preset="compact">Compact</button><button type="button" class="small-button" data-settings-preset="comfortable">Comfortable</button><button type="button" class="small-button" data-settings-preset="large">Large Text</button><span class="preset-current">Custom</span></div><div class="saved-layout-tools"><input id="layoutName" type="text" maxlength="60" placeholder="Named layout"><button class="small-button" id="saveLayout" type="button">Save layout</button><select id="savedLayouts" aria-label="Saved layouts"><option value="">Restore saved layout…</option></select><button class="small-button" id="deleteLayout" type="button">Delete</button></div></div>
+        </section>
+        <section class="setting-section"><div class="setting-copy"><strong>Colour theme</strong><span>Choose the terminal palette. Ember uses the warm black and orange feel of the reference.</span></div><div class="theme-choices">
+          <label><input type="radio" name="theme" value="modern"><span class="theme-swatch swatch-modern"><i></i><b>Modern</b><small>Graphite / teal</small></span></label>
+          <label><input type="radio" name="theme" value="ember"><span class="theme-swatch swatch-ember"><i></i><b>Ember</b><small>Warm / amber</small></span></label>
+          <label><input type="radio" name="theme" value="midnight"><span class="theme-swatch swatch-midnight"><i></i><b>Midnight</b><small>Black / cyan</small></span></label>
+          <label><input type="radio" name="theme" value="graphite"><span class="theme-swatch swatch-graphite"><i></i><b>Graphite</b><small>Neutral / pearl</small></span></label>
+        </div></section>
+        <section class="setting-section setting-grid-2">
+          <label class="setting-field"><strong>Global reading scale</strong><select name="text_scale"><option value="1">Standard</option><option value="1.24">Large</option><option value="1.36">Modern · 136%</option><option value="1.4">Extra large</option></select></label>
+          <label class="setting-field"><strong>Layout density</strong><select name="density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
+          <label class="setting-field"><strong>Chart font size</strong><input name="chart_font_size" type="number" min="9" max="20" step="1"><small>Chart axes and tooltips.</small></label>
+          <label class="setting-field"><strong>Table font size</strong><input name="table_font_size" type="number" min="9" max="20" step="1"><small>Tables and execution rows.</small></label>
+          <label class="setting-field"><strong>Key number size</strong><input name="number_size" type="number" min="13" max="28" step="1"><small>KPI and quote values.</small></label>
+          <label class="setting-field"><strong>Chart line width</strong><input name="chart_line_width" type="number" min="1" max="5" step="0.5"></label>
+          <label class="setting-field"><strong>Panel spacing</strong><input name="panel_spacing" type="range" min="6" max="24" step="1"></label>
+          <label class="setting-field"><strong>Sidebar width</strong><input name="sidebar_width" type="range" min="220" max="380" step="2"></label>
+        </section>
+        <details class="settings-advanced">
+          <summary>Chart defaults, colors, formatting and application details</summary>
+        <section class="setting-section setting-grid-3">
+          <label class="setting-field"><strong>Accent colour</strong><input name="accent_color" type="color"></label>
+          <label class="setting-field"><strong>Profit colour</strong><input name="profit_color" type="color"></label>
+          <label class="setting-field"><strong>Loss colour</strong><input name="loss_color" type="color"></label>
+          <label class="setting-field"><strong>Chart background</strong><input name="chart_background" type="color"></label>
+          <label class="setting-field"><strong>Gain / loss convention</strong><select name="gain_loss_colors"><option value="international">International · green up</option><option value="china">China A-share · red up</option></select></label>
+          <label class="setting-field"><strong>Date format</strong><select name="date_format"><option value="iso">2026-12-20</option><option value="locale">20/12/2026</option><option value="us">12/20/2026</option></select></label>
+          <label class="setting-field"><strong>Number format</strong><select name="number_format"><option value="full">Full · 1,234,567.89</option><option value="compact">Compact · 1.23m</option></select></label>
+          <label class="setting-field"><strong>Timezone</strong><select name="timezone"><option value="local">System local</option><option value="UTC">UTC</option><option value="Asia/Shanghai">Asia / Shanghai</option></select></label>
+          <label class="setting-field"><strong>Default market timeframe</strong><select name="default_timeframe"><option value="1m">1 month</option><option value="3m">3 months</option><option value="6m">6 months</option><option value="1y">1 year</option><option value="2y">2 years</option><option value="all">All history</option></select></label>
+          <label class="setting-field"><strong>Chart price precision</strong><input name="chart_precision" type="number" min="0" max="6" step="1"></label>
+          <label class="setting-field"><strong>Start workspace</strong><select name="start_workspace"><option value="home">Overview</option><option value="market">Market lab</option><option value="backtests">Backtests</option><option value="research">Research Lab</option><option value="compare">Compare</option><option value="strategies">Strategies</option><option value="datasets">Datasets</option></select></label>
+        </section>
+        <section class="setting-section toggles">
+          <label class="check-field"><input type="checkbox" name="chart_grid"><span><strong>Chart grid</strong><small>Show subtle horizontal and vertical chart guides.</small></span></label>
+          <label class="check-field"><input type="checkbox" name="show_volume"><span><strong>Volume by default</strong><small>Show volume bars on new candlestick charts.</small></span></label>
+          <label class="check-field"><input type="checkbox" name="show_trade_markers"><span><strong>Trade markers</strong><small>Show entry and exit markers in replay charts.</small></span></label>
+          <label class="check-field"><input type="checkbox" name="show_hints"><span><strong>Workspace instructions</strong><small>Show contextual reading and usage hints.</small></span></label>
+          <label class="check-field"><input type="checkbox" name="reduce_motion"><span><strong>Reduce motion</strong><small>Disable drawer and interface transitions.</small></span></label>
+        </section>
+        <section class="setting-section">
+          <div class="setting-copy"><strong>Application environment</strong><span>Runtime locations are resolved by the local Python adapter and shown read-only.</span></div>
+          <div id="runtimeEnvironment" class="runtime-environment"></div>
+        </section>
+        </details>
+        <footer class="modal-actions"><button class="button secondary" id="resetSettings" type="button">Reset defaults</button><span></span><button class="button secondary" type="button" data-close-modal="settingsModal">Cancel</button><button class="button primary" type="submit">Save settings</button></footer>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-layer" id="helpModal" hidden>
+    <section class="modal-card help-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <header class="modal-head"><div><span class="eyebrow">OPERATING MANUAL</span><h2 id="helpTitle">How the studio works</h2></div><button class="icon-button" type="button" data-close-modal="helpModal" aria-label="Close guide"><svg viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header>
+      <div class="help-content">
+        <section class="help-intro"><strong>This is a research workspace over your existing engine, not a live broker.</strong><p>All saved runs are read-only. New executions are written to new timestamped folders and leave historical evidence intact.</p></section>
+        <div class="help-grid">
+          <article><span>01</span><h3>Market lab</h3><p>Review cached candlesticks, technical overlays, industry breadth and leaders. Data comes from <code>data/stocks.db</code>; the snapshot date is shown on every page.</p></article>
+          <article><span>02</span><h3>Backtest library</h3><p>Pick a saved search, replay or quick run. The inspector shows its equity curve, trades, candidate leaderboard, configuration and files.</p></article>
+          <article><span>03</span><h3>Quick backtest</h3><p>Select products and entry factors, choose costs and dates, then run one deterministic setup. Mandatory exits are attached automatically.</p></article>
+          <article><span>04</span><h3>Top-N replay</h3><p>Load saved high-scoring configurations and retest them on different products, dates, capital or cost assumptions.</p></article>
+          <article><span>05</span><h3>Full search</h3><p>Stage 1 ranks factor subsets with random holistic trials. Stage 2 tunes the complete parameter grid for each strategy in the best subsets.</p></article>
+          <article><span>06</span><h3>Compare & library</h3><p>Normalize up to six saved curves to 100, compare their metrics, and inspect strategy defaults and search ranges before configuring a test.</p></article>
+        </div>
+        <div class="help-shortcuts"><span><kbd>Ctrl</kbd><kbd>K</kbd> Global search</span><span><kbd>Ctrl</kbd><kbd>N</kbd> New backtest</span><span><kbd>Ctrl</kbd><kbd>1</kbd> Overview</span><span><kbd>Ctrl</kbd><kbd>2</kbd> Backtests</span><span><kbd>Ctrl</kbd><kbd>3</kbd> Research Lab</span><span><kbd>Ctrl</kbd><kbd>S</kbd> Save note/settings</span><span><kbd>/</kbd> Search runs</span><span><kbd>Esc</kbd> Close panels</span><span><kbd>Ctrl</kbd><kbd>,</kbd> Settings</span></div>
+        <div class="help-caution"><strong>Research limitations</strong><p>The market view is a saved cache, backtests use the engine’s documented execution assumptions, and parameter scores are historical evidence rather than a guarantee of future performance.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-layer" id="commandModal" hidden>
+    <section class="modal-card command-card" role="dialog" aria-modal="true" aria-label="Command palette">
+      <label class="command-input-wrap"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="commandInput" type="search" autocomplete="off" placeholder="Search workspaces, runs, stocks and actions"><kbd>ESC</kbd></label>
+      <div id="commandResults" class="command-results"></div><footer><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Open</span><span>Local commands only</span></footer>
+    </section>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script src="/static/vendor/lightweight-charts.standalone.production.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

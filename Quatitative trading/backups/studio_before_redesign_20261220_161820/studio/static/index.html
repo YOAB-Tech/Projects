@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Quant Terminal — Strategy Lab</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+        </span>
+        <span class="brand-name">QUANT<span>TERMINAL</span></span>
+        <span class="brand-product">STRATEGY LAB</span>
+      </div>
+
+      <nav class="topnav" aria-label="Workspace">
+        <button class="nav-item is-active" data-nav="inspector">Run inspector</button>
+        <button class="nav-item" data-nav="quick">Quick backtest</button>
+        <button class="nav-item" data-nav="replay">Top-N replay</button>
+        <button class="nav-item" data-nav="search">Strategy search</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="connection" id="connectionState"><i></i><span>Connecting</span></span>
+        <span class="market-clock" id="marketClock">--:--:--</span>
+        <button class="activity-button" id="activityButton" type="button" aria-expanded="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15V9m5 6V4m5 11v-8m4 8V6"/></svg>
+          <span>Activity</span>
+          <b id="activeJobCount" hidden>0</b>
+        </button>
+      </div>
+    </header>
+
+    <div class="body-shell">
+      <aside class="run-sidebar" aria-label="Saved backtests">
+        <div class="sidebar-heading">
+          <div>
+            <span class="eyebrow">RESULT ARCHIVE</span>
+            <h2>Backtest runs</h2>
+          </div>
+          <button class="icon-button" id="refreshRuns" type="button" title="Refresh saved runs" aria-label="Refresh saved runs">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 7A6.5 6.5 0 1 0 16 12m-.5-5V3m0 4h-4"/></svg>
+          </button>
+        </div>
+        <div class="source-tabs" id="sourceTabs" role="tablist">
+          <button class="is-active" data-source="all" type="button">All</button>
+          <button data-source="search" type="button">Search</button>
+          <button data-source="replay" type="button">Replay</button>
+          <button data-source="studio" type="button">Quick</button>
+        </div>
+        <label class="search-box">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
+          <input id="runSearch" type="search" autocomplete="off" placeholder="Run ID, strategy or status">
+          <kbd>/</kbd>
+        </label>
+        <div class="run-list" id="runList">
+          <div class="panel-skeleton">Loading result archive…</div>
+        </div>
+        <div class="sidebar-footer">
+          <span><b id="runCount">0</b> recorded runs</span>
+          <span class="local-badge">LOCAL DATA</span>
+        </div>
+      </aside>
+
+      <main class="workspace" id="workspace">
+        <section class="empty-state" id="emptyState" hidden>
+          <div class="empty-symbol" aria-hidden="true">
+            <svg viewBox="0 0 120 72"><path d="M2 56 20 47l12 5 16-23 14 8 15-27 14 16 12-9 14 11"/><path d="M2 67h116"/></svg>
+          </div>
+          <span class="eyebrow">NO RUN SELECTED</span>
+          <h1>Choose a backtest from the archive</h1>
+          <p>Inspect its equity curve, drawdown, executions, ranking and saved configuration.</p>
+        </section>
+
+        <section class="inspector" id="inspector" hidden>
+          <header class="run-header">
+            <div class="run-identity">
+              <div class="run-breadcrumb">
+                <span id="runSourceLabel">SEARCH RUN</span>
+                <span>/</span>
+                <span id="runStatusLabel">COMPLETED</span>
+              </div>
+              <div class="run-title-line">
+                <h1 id="runTitle">Strategy run</h1>
+                <span class="run-id" id="runId"></span>
+              </div>
+              <p id="runSubtitle"></p>
+            </div>
+            <div class="run-header-actions">
+              <button class="button secondary" id="replayThisRun" type="button">Replay top N</button>
+              <button class="button primary" id="newQuickFromRun" type="button">New quick test</button>
+            </div>
+          </header>
+
+          <div class="kpi-strip" id="kpiStrip"></div>
+
+          <div class="inspector-grid">
+            <div class="analysis-column">
+              <div class="panel chart-panel">
+                <div class="chart-panel-head">
+                  <div class="panel-title-row">
+                    <div>
+                      <span class="eyebrow">PERFORMANCE</span>
+                      <h2>Portfolio curve</h2>
+                    </div>
+                    <div class="candidate-control" id="candidateControl" hidden>
+                      <label for="candidateSelect">Candidate</label>
+                      <select id="candidateSelect"></select>
+                    </div>
+                  </div>
+                  <div class="chart-legend">
+                    <span><i class="legend-portfolio"></i>Portfolio value</span>
+                    <span><i class="legend-drawdown"></i>Drawdown</span>
+                    <span class="chart-range" id="chartRange"></span>
+                  </div>
+                </div>
+                <div class="chart-stage">
+                  <div class="chart-readout" id="equityReadout">
+                    <span>Portfolio</span><b>—</b>
+                  </div>
+                  <div id="equityChart" class="main-chart"></div>
+                  <div class="drawdown-label">DRAWDOWN</div>
+                  <div id="drawdownChart" class="drawdown-chart"></div>
+                </div>
+              </div>
+
+              <div class="panel data-panel">
+                <div class="data-tabs" role="tablist" id="dataTabs">
+                  <button class="is-active" data-tab="trades" type="button">Executions <span id="tradeCount">0</span></button>
+                  <button data-tab="leaderboard" type="button">Leaderboard <span id="leaderboardCount">0</span></button>
+                  <button data-tab="configuration" type="button">Configuration</button>
+                  <button data-tab="files" type="button">Files</button>
+                </div>
+                <div class="tab-pane is-active" id="pane-trades">
+                  <div class="table-toolbar">
+                    <label class="mini-search">
+                      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
+                      <input id="tradeSearch" type="search" placeholder="Filter symbol">
+                    </label>
+                    <div class="segmented" id="tradeSideFilter">
+                      <button class="is-active" data-side="all" type="button">All</button>
+                      <button data-side="buy" type="button">Buys</button>
+                      <button data-side="sell" type="button">Sells</button>
+                    </div>
+                  </div>
+                  <div class="table-scroll">
+                    <table class="data-table" id="tradesTable">
+                      <thead><tr><th>Date</th><th>Side</th><th>Symbol</th><th class="num">Price</th><th class="num">Quantity</th><th class="num">Notional</th></tr></thead>
+                      <tbody></tbody>
+                    </table>
+                    <div class="table-empty" id="tradesEmpty" hidden>No saved executions for this selection.</div>
+                  </div>
+                </div>
+                <div class="tab-pane" id="pane-leaderboard">
+                  <div class="table-scroll table-tall">
+                    <table class="data-table" id="leaderboardTable">
+                      <thead></thead><tbody></tbody>
+                    </table>
+                    <div class="table-empty" id="leaderboardEmpty" hidden>No saved leaderboard rows.</div>
+                  </div>
+                </div>
+                <div class="tab-pane" id="pane-configuration">
+                  <div class="config-grid">
+                    <div>
+                      <div class="pane-caption"><span>Best configuration</span><button class="text-button" data-copy="bestConfig">Copy JSON</button></div>
+                      <pre class="code-view" id="bestConfigView"></pre>
+                    </div>
+                    <div>
+                      <div class="pane-caption"><span>Run snapshot</span><button class="text-button" data-copy="runConfig">Copy JSON</button></div>
+                      <pre class="code-view" id="runConfigView"></pre>
+                    </div>
+                  </div>
+                </div>
+                <div class="tab-pane" id="pane-files">
+                  <div class="file-manifest" id="fileManifest"></div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="dossier">
+              <div class="dossier-head">
+                <span class="eyebrow">RUN DOSSIER</span>
+                <span class="status-chip" id="dossierStatus"></span>
+              </div>
+              <dl class="dossier-list" id="dossierFacts"></dl>
+              <div class="dossier-section">
+                <span class="section-label">SELECTED STRATEGY</span>
+                <div class="strategy-stack" id="strategyStack"></div>
+              </div>
+              <div class="dossier-section">
+                <span class="section-label">EXECUTION SETUP</span>
+                <dl class="compact-facts" id="engineFacts"></dl>
+              </div>
+              <div class="dossier-section dossier-note">
+                <span class="note-rule"></span>
+                <p>Saved results are read-only. Replays and quick tests write new timestamped directories.</p>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="desk" id="formView" hidden>
+          <header class="desk-header">
+            <div>
+              <span class="eyebrow" id="deskEyebrow">BACKTEST DESK</span>
+              <h1 id="deskTitle"></h1>
+              <p id="deskSubtitle"></p>
+            </div>
+            <button class="button secondary" id="deskCancel" type="button">Back to inspector</button>
+          </header>
+          <div id="deskBody"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <aside class="activity-drawer" id="activityDrawer" aria-label="Background activity" aria-hidden="true">
+    <header class="activity-head">
+      <div>
+        <span class="eyebrow">BACKGROUND DESK</span>
+        <h2>Activity</h2>
+      </div>
+      <button class="icon-button" id="closeActivity" type="button" aria-label="Close activity">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>
+      </button>
+    </header>
+    <div class="activity-list" id="activityList"></div>
+    <div class="log-console" id="logConsole">
+      <div class="log-console-head">
+        <span id="logJobLabel">Select a job</span>
+        <span class="log-status" id="logStatus"></span>
+      </div>
+      <div class="log-stage" id="logStage">No active stage</div>
+      <pre id="logOutput"></pre>
+    </div>
+  </aside>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script src="/static/vendor/lightweight-charts.standalone.production.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
