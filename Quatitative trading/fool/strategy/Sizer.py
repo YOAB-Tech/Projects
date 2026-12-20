@@ -21,10 +21,14 @@ class Sizer:
             "rebalance":3,
         }
         self.setbackvolume = 100
+        self._signal_sequence = 0
+        self._order_sequence = 0
 
     def initialize(self, portfolio: Portfolio.Portfolio):
         self.portfolio = portfolio
         self.orders = []
+        self._signal_sequence = 0
+        self._order_sequence = 0
         self.strategy = sorted(self.portfolio.strategy, key=lambda strategy: strategy.priority)
         self._single_products = [
             (stock,) for stock in self.portfolio.stocks
@@ -66,6 +70,7 @@ class Sizer:
         phasetag: str,
         strategy_priority: int,
         on_fill=None,
+        attribution=None,
     ):
         if price <= 0:
             raise ValueError("Order price must be positive")
@@ -82,6 +87,11 @@ class Sizer:
             raise ValueError("Unknown order tag {}".format(tag))
         if size == 0:
             return False
+        self._signal_sequence += 1
+        self._order_sequence += 1
+        attribution = dict(attribution or {})
+        attribution["signal_id"] = f"sig_{self._signal_sequence:08d}"
+        attribution["order_id"] = f"ord_{self._order_sequence:08d}"
         self.orders.append((
             stock,
             pd.Timestamp(date),
@@ -92,23 +102,24 @@ class Sizer:
             self.phasepriority[phasetag],
             strategy_priority,
             on_fill,
+            attribution,
         ))
         return True
 
-    def addweight(self, stock, weight, date, price, juncture, strategytag, strategy_priority, on_fill=None):
-        return self._queue(stock, date, weight, "signal", price, juncture, strategytag, strategy_priority, on_fill)
+    def addweight(self, stock, weight, date, price, juncture, strategytag, strategy_priority, on_fill=None, attribution=None):
+        return self._queue(stock, date, weight, "signal", price, juncture, strategytag, strategy_priority, on_fill, attribution=attribution)
 
-    def adddirect(self, stock, volume, date, price,juncture, strategytag, strategy_priority, on_fill=None):
-        return self._queue(stock, date, int(volume), "direct", price, juncture, strategytag, strategy_priority, on_fill)
+    def adddirect(self, stock, volume, date, price,juncture, strategytag, strategy_priority, on_fill=None, attribution=None):
+        return self._queue(stock, date, int(volume), "direct", price, juncture, strategytag, strategy_priority, on_fill, attribution=attribution)
 
-    def addproportion_loss(self, stock, parameter, date, price,juncture, strategytag, strategy_priority, on_fill=None):
+    def addproportion_loss(self, stock, parameter, date, price,juncture, strategytag, strategy_priority, on_fill=None, attribution=None):
         return self._queue(
-            stock, date, parameter, "proportion_loss", price, juncture, strategytag, strategy_priority, on_fill
+            stock, date, parameter, "proportion_loss", price, juncture, strategytag, strategy_priority, on_fill, attribution=attribution
         )
 
-    def addproportion_profit(self, stock, parameter, date, price,juncture, strategytag, strategy_priority, on_fill=None):
+    def addproportion_profit(self, stock, parameter, date, price,juncture, strategytag, strategy_priority, on_fill=None, attribution=None):
         return self._queue(
-            stock, date, parameter, "proportion_profit", price, juncture, strategytag, strategy_priority, on_fill
+            stock, date, parameter, "proportion_profit", price, juncture, strategytag, strategy_priority, on_fill, attribution=attribution
         )
 
     def operate(self, date: pd.Timestamp): ##todo: refine operate logic
@@ -118,7 +129,7 @@ class Sizer:
             raise ValueError("No portfolio")
         ##we need
         for orders in pending:
-            stock, order_date, size, tag, price, juncture, phasetag, strategy_priority, on_fill = orders
+            stock, order_date, size, tag, price, juncture, phasetag, strategy_priority, on_fill, attribution = orders
             if tag == "signal":
                 if size < 0:
                     held = int(stock.getheldvolume())
@@ -133,6 +144,7 @@ class Sizer:
                         date=date,
                         stock=stock,
                         volume=volume,
+                        attribution=attribution,
                     )
                     if sold:
                         if on_fill is not None:
@@ -141,10 +153,10 @@ class Sizer:
                     if size > 1:
                         raise ValueError("Order weight must be between -1 and 1")
                     buying_volume = self._buying_volume(stock = stock,price = price, weight= size, date = date)
-                    self.portfolio.buy(price = price, date = date, stock = stock, volume = buying_volume)
+                    self.portfolio.buy(price = price, date = date, stock = stock, volume = buying_volume, attribution=attribution)
             elif tag == "direct":
                 if size > 0:
-                    self.portfolio.buy(stock, date=date, volume=abs(int(size)), price=price)
+                    self.portfolio.buy(stock, date=date, volume=abs(int(size)), price=price, attribution=attribution)
                 else:
                     volume = min(
                         abs(int(size)),
@@ -157,6 +169,7 @@ class Sizer:
                         date=date,
                         volume=volume,
                         price=price,
+                        attribution=attribution,
                     )
                     if sold:
                         if on_fill is not None:
@@ -169,7 +182,7 @@ class Sizer:
                     fill_price = min(price, openprice)
                     if size > 0:
                         volume = self._buying_volume(stock, fill_price, size,date)
-                        self.portfolio.buy(stock, date=date, volume=volume, price=fill_price)
+                        self.portfolio.buy(stock, date=date, volume=volume, price=fill_price, attribution=attribution)
                     else:
                         held = int(stock.getheldvolume())
                         volume = min(
@@ -183,6 +196,7 @@ class Sizer:
                                 date=date,
                                 volume=volume,
                                 price=fill_price,
+                                attribution=attribution,
                         )
                         if sold:
                             if on_fill is not None:
@@ -196,7 +210,7 @@ class Sizer:
                     fill_price = max(price, openprice)
                     if size > 0:
                         volume = self._buying_volume(stock,fill_price, size,date)
-                        self.portfolio.buy(stock, date=date, volume=volume, price=fill_price)
+                        self.portfolio.buy(stock, date=date, volume=volume, price=fill_price, attribution=attribution)
                     else:
                         held = int(stock.getheldvolume())
                         volume = min(
@@ -210,6 +224,7 @@ class Sizer:
                                 date=date,
                                 volume=volume,
                                 price=fill_price,
+                                attribution=attribution,
                         )
                         if sold:
                             if on_fill is not None:
@@ -247,6 +262,8 @@ class Sizer:
 
     def reset(self):
         self.orders = []
+        self._signal_sequence = 0
+        self._order_sequence = 0
         if self.strategy is not None:
             for strategy in self.strategy:
                 strategy.reset()

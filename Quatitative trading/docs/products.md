@@ -2,7 +2,7 @@
 
 Snapshot date: **2026-12-17** (Asia/Shanghai).  
 Fundamental source: Eastmoney public quote and performance-report endpoints.  
-Price cache: `stocks.db`, both legacy and added rows ending **2026-12-11**
+Price cache: `data/stocks.db`, both legacy and added rows ending **2026-12-11**
 (the last date already present in the original cache).
 
 The universe contains **78 A-share stocks** and **2 benchmark indexes**. The
@@ -188,11 +188,11 @@ kept even where their current valuation would not pass the new screen.
 - Existing 12 stocks and two indexes: original cache retained unchanged,
   2023-12-13 through 2026-12-11.
 - Added 66 stocks: Eastmoney daily forward-adjusted (`fqt=1`) OHLCV stored in
-  `stocks.db` with columns `Date, Close, High, Low, Open, Volume`. Most have
+  `data/stocks.db` with columns `Date, Close, High, Low, Open, Volume`. Most have
   734 rows starting 2023-12-01; `yjkj` and `htkj` have 724 rows, `cfhj` 732,
   `hyjt` 730, and a few others differ slightly only where the stock did not
   trade. All added series end 2026-12-11. Volume was converted from Eastmoney
   lots to shares (multiplied by 100) to match the legacy cache's units.
 - Raw research snapshots used to verify this table are kept under
-  `.research/` locally and are not runtime dependencies.
+  `research/raw/` locally and are not runtime dependencies.
 

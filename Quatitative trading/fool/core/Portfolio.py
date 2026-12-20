@@ -40,11 +40,36 @@ class Portfolio:
         self.strategy = []
         self.all_dates = None
         self.operation_records = []
+        self._operation_records_by_stock = {}
+        self._remaining_lots_cache = {}
         self._equity_records = []
 
     ## add stocks into portfolio
     def addStock(self, stock):
         self.stocks.append(stock)
+
+    def _record_operation(self, operation):
+        """Append once to the global log and a per-stock lookup index."""
+        self.operation_records.append(operation)
+        self._operation_records_by_stock.setdefault(
+            operation["name"], []
+        ).append(operation)
+        if self._remaining_lots_cache:
+            self._remaining_lots_cache.clear()
+
+    def _operation_record(self, operation, attribution=None):
+        provenance = dict(attribution or {})
+        return {
+            **operation,
+            "strategy_id": provenance.get("strategy_id"),
+            "strategy_name": provenance.get("strategy_name"),
+            "strategy_version": provenance.get("strategy_version"),
+            "signal_id": provenance.get("signal_id"),
+            "order_id": provenance.get("order_id"),
+            "execution_id": f"exec_{len(self.operation_records) + 1:08d}",
+            "order_phase": provenance.get("order_phase"),
+            "reason": provenance.get("reason"),
+        }
 
     def setcommision(self, commission):
         self.commission = commission
@@ -67,10 +92,19 @@ class Portfolio:
             if through_date is not None
             else None
         )
+        stock_operations = self._operation_records_by_stock.get(
+            stock.name, ()
+        )
+        cache_key = (stock.name, cutoff, len(stock_operations))
+        cached = self._remaining_lots_cache.get(cache_key)
+        if cached is not None:
+            return [
+                {"date": lot_date, "volume": lot_volume}
+                for lot_date, lot_volume in cached
+            ]
+
         lots = []
-        for operation in self.operation_records:
-            if operation["name"] != stock.name:
-                continue
+        for operation in stock_operations:
             operation_day = pd.Timestamp(operation["date"]).normalize()
             if cutoff is not None and operation_day > cutoff:
                 continue
@@ -93,7 +127,16 @@ class Portfolio:
                 if lot_volume > 0:
                     updated_lots.append({**lot, "volume": lot_volume})
             lots = updated_lots
-        return lots
+        cached = tuple(
+            (lot["date"], lot["volume"]) for lot in lots
+        )
+        if len(self._remaining_lots_cache) >= 2048:
+            self._remaining_lots_cache.clear()
+        self._remaining_lots_cache[cache_key] = cached
+        return [
+            {"date": lot_date, "volume": lot_volume}
+            for lot_date, lot_volume in cached
+        ]
 
     def get_sellable_volume(self, stock, date: pd.Timestamp) -> int:
         held_volume = int(self.transactions.at[stock, "volume"])
@@ -145,6 +188,8 @@ class Portfolio:
                 "timespan or both start_date and end_date are required"
             )
         self.operation_records = []
+        self._operation_records_by_stock = {}
+        self._remaining_lots_cache = {}
         # pyrefly: ignore [bad-assignment]
         self.operations = self.operations.iloc[0:0].copy()
         for stock in self.stocks:
@@ -193,7 +238,7 @@ class Portfolio:
     def getportfolio_value(self, date: pd.Timestamp):
         return self.equity_curve.loc[date, "portfolio_value"]
     ##todo: check portfolio logic
-    def buy(self, stock, volume: int, price: float, date: pd.Timestamp, show=False) -> bool:
+    def buy(self, stock, volume: int, price: float, date: pd.Timestamp, show=False, attribution=None) -> bool:
         volume = int(volume)
         quoted_price = float(price)
         if volume <= 0 or quoted_price <= 0:
@@ -208,14 +253,14 @@ class Portfolio:
         self.cash -= (price * volume + commission)
         sn = stock
         ## modifying transactions
-        self.operation_records.append({
+        self._record_operation(self._operation_record({
             "name": stock.name,
             "date": date,
             "price": price,
             "volume": volume,
             "buy": True,
             "totalprice": price * volume,
-        })
+        }, attribution=attribution))
         old_volume = self.transactions.at[sn, "volume"]
         old_price = self.transactions.at[sn, "averageprice"]
         self.transactions.at[sn, "volume"] = old_volume + volume
@@ -240,6 +285,7 @@ class Portfolio:
         show=False,
         sellable_volume: int | None = None,
         setbackvolume: int = 100,
+        attribution=None,
     ) -> bool:
         volume = int(volume)
         quoted_price = float(price)
@@ -271,14 +317,14 @@ class Portfolio:
             self.transactions.at[sn, "averageprice"] = 0
             self.transactions.at[sn, "unrealizedprofit"] = 0.0
             stock.attributes.pop("target_price", None)
-        self.operation_records.append({
+        self._record_operation(self._operation_record({
             "name": stock.name,
             "date": date,
             "price": price,
             "volume": volume,
             "buy": False,
             "totalprice": -price * volume,
-        })
+        }, attribution=attribution))
         name = stock.name
         actualdate = date
         if show:
@@ -312,6 +358,8 @@ class Portfolio:
         self.total_realized_profit = 0.0
         self.commissioncost = 0
         self.operation_records = []
+        self._operation_records_by_stock = {}
+        self._remaining_lots_cache = {}
         self._equity_records = []
         self.operations = self.operations.iloc[0:0].copy()
 
@@ -334,6 +382,14 @@ class Portfolio:
                 "volume",
                 "buy",
                 "totalprice",
+                "strategy_id",
+                "strategy_name",
+                "strategy_version",
+                "signal_id",
+                "order_id",
+                "execution_id",
+                "order_phase",
+                "reason",
             ],
         )
         return self.operations

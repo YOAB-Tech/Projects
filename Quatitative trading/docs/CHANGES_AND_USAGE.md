@@ -2,6 +2,13 @@
 
 Date: **2026-12-17**
 
+> **Location update (2026-12-20):** the application modules described below
+> now live in `quant_trading/`, the database is `data/stocks.db`, and the
+> studio launcher is `studio/launcher.py`. Commands use
+> `python -m quant_trading <command>`. The historical change narrative retains
+> original filenames for context; see `FILE_ORGANIZATION.md` for the current
+> map.
+
 ## 1. Backup Made Before Any Edit
 
 The complete working source, tests, docs and database were archived first:
@@ -397,13 +404,13 @@ From the project root:
 
 ```powershell
 # Deterministic single backtest (no parameter search)
-.\.venv\Scripts\python.exe instance.py
+.\.venv\Scripts\python.exe -m quant_trading basic
 
 # Full two-stage search, statistics and best return/drawdown plot
-.\.venv\Scripts\python.exe main.py
+.\.venv\Scripts\python.exe -m quant_trading search
 
 # Skip plot creation while searching
-.\.venv\Scripts\python.exe main.py --no-plot
+.\.venv\Scripts\python.exe -m quant_trading search --no-plot
 
 # All unit and reduced-search integration tests
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v

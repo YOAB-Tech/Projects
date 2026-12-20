@@ -9,56 +9,79 @@ slippage and T+1 settlement.
 
 ```text
 Quatitative trading/
-├── config.py                 # User-editable universe, engine settings, grids, save paths
-├── strategies.py             # Current managed/factor/exit strategies (no random strategy)
-├── execute.py                # Two-stage search, gauging, saving, run registry, replay
-├── analyze.py                # Canonical gauge calculations, reports and index comparison
-├── kline_patterns.py         # Reusable candlestick/pivot pattern detectors
-├── plots.py                  # All printing, progress display and chart plotting
-├── main.py                   # Full search + visualization entry point
-├── instance.py               # One default cached backtest
-├── test.py                   # Customized top-N saved-settings replay CLI
-├── custom_replay.py          # Editable replay source/products/engine/scoring
-├── replay.py                 # Saved-config loading, replay execution and saving
-├── docs/                     # All project Markdown documentation
-│   ├── README.md             # This guide
-│   ├── products.md           # 78 stocks + 2 indexes, screening rules and fundamentals
-│   ├── api_analyzer.md       # Gauge formulas/schema and score customization
-│   ├── REPLAY_GUIDE.md       # How to run/customize test.py
-│   ├── RUN_OUTPUT_GUIDE.md   # Meaning of every file in a run folder
-│   ├── SPEED_REVIEW.md       # Profile findings and acceleration roadmap
-│   ├── CHANGES_AND_USAGE.md  # Detailed change log and function reference
-│   ├── REFACTOR_NOTES.md     # Earlier engine refactor history
-│   ├── Strategy.md           # Strategy notes
-│   ├── Todo.md               # Original task notes
-│   └── prompt.md             # Original assignment
-├── fool/                     # Original core package with conservative hot-path tuning
-│   ├── core/                 # Engine, Portfolio, Stock
-│   ├── strategy/             # Strategy base, Sizer
-│   ├── analysis/             # Indicators, IndicatorFunctions, Analyzer
-│   └── utils/                # Helper
-├── tests/                    # Core regression + new search integration tests
-├── stocks.db                 # SQLite price/indicator source cache
+├── pyproject.toml / uv.lock   # Python environment definition
+├── quant_trading/             # Trading application package
+│   ├── __main__.py            # `python -m quant_trading` dispatcher
+│   ├── config.py              # Universe, engine, grids, score and save paths
+│   ├── strategies.py          # Managed/factor strategies and mandatory exits
+│   ├── execute.py             # Two-stage search, evaluation and persistence
+│   ├── analyze.py             # Canonical metrics, reports and index comparison
+│   ├── kline_patterns.py      # Candlestick, pivot and gap pattern detectors
+│   ├── plots.py               # Progress printing and matplotlib plots
+│   ├── main.py                # Full strategy-search command
+│   ├── instance.py            # One default cached backtest
+│   ├── test.py                # Saved top-N replay command
+│   ├── custom_replay.py       # Editable replay settings
+│   ├── replay.py              # Replay loader, executor and saver
+│   └── resume_stage2.py       # Stage-2 resume workflow
+├── data/
+│   └── stocks.db              # Runtime SQLite OHLCV cache
+├── fool/                      # Core backtest package
+│   ├── core/                  # Engine, Portfolio, Stock
+│   ├── strategy/              # Strategy base and Sizer
+│   ├── analysis/              # Indicator calculations and legacy Analyzer
+│   └── utils/                 # Shared helpers
+├── studio/                    # Additive local web application
+│   ├── launcher.py            # Local research-terminal launcher
+│   ├── server.py              # Loopback HTTP/API server
+│   ├── catalog.py             # Read-only saved-run adapter
+│   ├── market.py              # Cached market snapshot and candlestick data
+│   ├── compare.py             # Normalized run comparison
+│   ├── preferences.py         # Validated personalization persistence
+│   ├── jobs.py / worker.py    # Detached backtest workers and logs
+│   └── static/                # HTML, CSS, JavaScript and vendored charts
+├── tests/                     # Core, strategy, search, replay and studio tests
+├── docs/                      # All Markdown documentation
+├── research/
+│   ├── raw/                   # Historical quotes, performance and K-line snapshots
+│   └── visualizations/        # Research-only visualization scripts and images
+├── logs/                      # Editor and research hook logs
 ├── backtest_results/
-│   ├── runs/<timestamp>/     # One immutable directory per search
-│   └── run_index.json        # Registry of all run directories and statuses
-└── backups/                  # Pre-change archives (including 2026-12-17 snapshot)
+│   ├── runs/                  # Immutable full-search result directories
+│   ├── custom_replays/        # Top-N replay results (created on first saved replay)
+│   ├── studio_runs/           # Quick-backtest results (created on first quick run)
+│   ├── studio_jobs/           # Background job records/logs (created on first job)
+│   └── run_index.json         # Search-run registry
+└── backups/                   # Timestamped pre-change source and data archives
 ```
+
+The project root contains no application Python files. Run workflows through
+the `quant_trading` package. See [`FILE_ORGANIZATION.md`](FILE_ORGANIZATION.md)
+for placement rules and backup details.
+
+For the frontend program inventory, adapter map, actual supported parameters,
+result schemas and current data limitations, see
+[`FRONTEND_INTEGRATION.md`](FRONTEND_INTEGRATION.md).
+The V3 workstation audit, execution lifecycle and strategy-attribution design
+are documented in [`WORKSTATION_V3_AUDIT.md`](WORKSTATION_V3_AUDIT.md).
 
 ## Quick Start
 
 ```powershell
 # One deterministic backtest with config defaults
-.\.venv\Scripts\python.exe instance.py
+.\.venv\Scripts\python.exe -m quant_trading basic
 
 # Full strategy search; saves unique run directory, prints statistics, saves plot
-.\.venv\Scripts\python.exe main.py
+.\.venv\Scripts\python.exe -m quant_trading search
 
 # Preview top 10 saved settings under customized setup (no backtests)
-.\.venv\Scripts\python.exe test.py --dry-run
+.\.venv\Scripts\python.exe -m quant_trading replay --dry-run
 
-# Replay top 10 using edits from custom_replay.py
-.\.venv\Scripts\python.exe test.py
+# Replay top 10 using edits from quant_trading/custom_replay.py
+.\.venv\Scripts\python.exe -m quant_trading replay
+
+# Local research terminal
+.\.venv\Scripts\python.exe -m quant_trading studio --app
 
 # Tests
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
@@ -68,7 +91,8 @@ Quatitative trading/
 
 ## Configuration
 
-Edit `config.py`; no CLI flags are needed for normal customization.
+Edit `quant_trading/config.py`; no CLI flags are needed for normal
+customization.
 
 - `ENGINE_SETTINGS`: cash, commission, stamp duty, slippage, T+1/T+0,
   timespan and optional start/end dates.
@@ -95,7 +119,7 @@ Edit `config.py`; no CLI flags are needed for normal customization.
 
 ## Universe
 
-`stocks.db` contains 78 stocks: the original 12-stock watchlist plus 66
+`data/stocks.db` contains 78 stocks: the original 12-stock watchlist plus 66
 A-share additions. Wave 1 (29) covers infrastructure/grid/rail, electricity,
 consumer electronics, AI infrastructure, chemicals, semiconductors and
 business services. Wave 2 (37) adds strong passing names from cars and the

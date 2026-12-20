@@ -6,15 +6,15 @@ results.
 
 | File | Role |
 |---|---|
-| `test.py` | Interactive runner/CLI for customized top-N replay |
-| `custom_replay.py` | User-editable source run, engine overrides, products, scoring and output options |
+| `quant_trading/test.py` | Interactive runner/CLI for customized top-N replay |
+| `quant_trading/custom_replay.py` | User-editable source run, engine overrides, products, scoring and output options |
 | `replay.py` | Reusable loading, settings-building, replay and saving functions |
 | `plots.py` | Replay progress, dry-run plan, summary printing and comparison chart |
 
 ## 1. Default Usage
 
 ```powershell
-.\.venv\Scripts\python.exe test.py
+.\.venv\Scripts\python.exe -m quant_trading replay
 ```
 
 With the supplied defaults this:
@@ -26,7 +26,8 @@ With the supplied defaults this:
 5. Prints source-vs-custom statistics and writes results in a new folder under
    `backtest_results/custom_replays/runs/`.
 
-`test.py` is the replay entry point, not the unit-test suite. Unit tests remain:
+`python -m quant_trading replay` is the replay entry point, not the
+unit-test suite. Unit tests remain:
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
@@ -35,10 +36,10 @@ With the supplied defaults this:
 Preview without running backtests:
 
 ```powershell
-.\.venv\Scripts\python.exe test.py --dry-run --top 10
+.\.venv\Scripts\python.exe -m quant_trading replay --dry-run --top 10
 ```
 
-## 2. Customize `custom_replay.py`
+## 2. Customize `quant_trading/custom_replay.py`
 
 ### Source settings
 
@@ -63,7 +64,7 @@ Only a chosen subset:
 PRODUCT_KEYS = ["gyfl", "lxjm", "zghx", "sddq", "cjdl", "zsyh"]
 ```
 
-Every key needs a matching SQLite table in `stocks.db`. `CUSTOM_PRODUCTS` can
+Every key needs a matching SQLite table in `data/stocks.db`. `CUSTOM_PRODUCTS` can
 replace the mapping, subject to the same table-name requirement.
 
 ### Engine settings
@@ -98,20 +99,20 @@ changed engine/cost assumption can be compared honestly.
 
 ## 3. CLI Overrides
 
-CLI flags override `custom_replay.py` for that invocation only:
+CLI flags override `quant_trading/custom_replay.py` for that invocation only:
 
 ```powershell
 # Choose a specific saved run
-.\.venv\Scripts\python.exe test.py --run-id 20261217_215359_989700
+.\.venv\Scripts\python.exe -m quant_trading replay --run-id 20261217_215359_989700
 
 # Replay top 5 on a product subset without saving
-.\.venv\Scripts\python.exe test.py --top 5 --products gyfl,lxjm,zghx,cjdl,zsyh --no-save --no-plot
+.\.venv\Scripts\python.exe -m quant_trading replay --top 5 --products gyfl,lxjm,zghx,cjdl,zsyh --no-save --no-plot
 
 # Override costs/capital/dates
-.\.venv\Scripts\python.exe test.py --cash 200000 --commission 0.0003 --stamp 0.0005 --slippage 0.001
+.\.venv\Scripts\python.exe -m quant_trading replay --cash 200000 --commission 0.0003 --stamp 0.0005 --slippage 0.001
 
 # Use a custom date range and T+1
-.\.venv\Scripts\python.exe test.py --start-date 2025-01-01 --end-date 2026-12-11 --mode t+1
+.\.venv\Scripts\python.exe -m quant_trading replay --start-date 2025-01-01 --end-date 2026-12-11 --mode t+1
 ```
 
 `--refresh` asks existing data-loading code to refresh through yfinance; cached
