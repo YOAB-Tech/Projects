@@ -84,14 +84,18 @@ Important top-level objects:
 
 | Strategy | Tunable parameters | Cartesian grid size |
 |---|---|---:|
-| `macdstrategy` | buy weight (6) × `macd` (6) × `macdbefore` (7) | 252 |
-| `devourstrategy` | buy weight (8) | 8 |
-| `pursue_trending` | buy weight (5) × `pct_change` (6) × `volume_proportion` (6) | 180 |
-| `adjust` | `adjust_lossing` (6) × `run_profit` (5) × `loss_limit` (6) | 180 |
-| `buy_lowstrategy` | buy weight (6) × `buy_low` (8) | 48 |
-| `ma_strategy` | buy weight (6) | 6 |
-| `limit_prevent_loss_strategy` | stop-loss ratio (8) | 8 |
-| `limit_sell_profit_strategy` | sale fraction (5) × `run_profit` (9) | 45 |
+| `MACDStrategy` | buy weight (6) | 6 |
+| `OutsideBarReversalStrategy` | buy weight (8) | 8 |
+| `VolumeSurgeMomentumStrategy` | buy weight (5) × `pct_change` (6) × `volume_proportion` (6) | 180 |
+| `LoserToWinnerRebalanceStrategy` | `adjust_lossing` (6) × `run_profit` (5) × `loss_limit` (6) | 180 |
+| `MonthlyDipBuyStrategy` | buy weight (6) × `buy_low` (8) | 48 |
+| `MovingAverageCrossoverStrategy` | buy weight (6) | 6 |
+| `TwoBarContinuationStrategy` | buy weight (4) × sale fraction (3) | 12 |
+| `SwingLevelBreakoutStrategy` | buy weight (3) × sale fraction (3) × gauge (3) × span (2) × pivot width (3) | 162 |
+| `DownGapBreakoutStrategy` | buy weight (3) × gauge (3) × span (2) | 18 |
+| `OpeningGapStrategy` | buy weight (4) × sale fraction (3) × gauge (3) | 36 |
+| `StopLossStrategy` | stop-loss ratio (8) | 8 |
+| `TakeProfitStrategy` | sale fraction (3) × `run_profit` (7) | 21 |
 
 Edit `SEARCH_RANGES` directly to trade breadth for runtime. Strategies not
 listed in `ALL_STRATEGIES` are not searched; missing individual values keep
@@ -127,18 +131,26 @@ was backed up again before this wave as
 `backups/stocks_before_wave2_2026-12-17.db`; the original whole-project
 snapshot remains unchanged.
 
-## 4. Strategy Migration (`strategies.py`)
+## 4. Strategy Naming and Migration (`strategies.py`)
 
-These original strategies were moved unchanged in intent:
+Strategy IDs use semantic PascalCase names:
 
-- `macdstrategy` — managed open-phase MACD golden-cross entry / dead-cross exit
-- `ma_strategy` — managed open-phase MA5/MA20 crossover
-- `pursue_trending` — entry on previous daily gain plus volume surge
-- `devourstrategy` — engulfing-pattern entry/exit
-- `buy_lowstrategy` — contrarian monthly-drawdown entry
-- `adjust` — global rebalancer from losing positions to profitable ones
-- `limit_prevent_loss_strategy` — intraday stop loss
-- `limit_sell_profit_strategy` — laddered partial profit target
+- `MACDStrategy` — managed open-phase MACD golden-cross entry / dead-cross exit
+- `MovingAverageCrossoverStrategy` — managed open-phase MA5/MA20 crossover
+- `VolumeSurgeMomentumStrategy` — previous daily gain plus volume surge
+- `OutsideBarReversalStrategy` — outside-bar reversal entry/exit
+- `TwoBarContinuationStrategy` — two-bar continuation entry / partial exit
+- `MonthlyDipBuyStrategy` — contrarian monthly-drawdown entry
+- `LoserToWinnerRebalanceStrategy` — global loser-to-winner rebalancer
+- `SwingLevelBreakoutStrategy` — opening break through confirmed swing levels
+- `OpeningGapStrategy` — percentage opening-gap entry and exit
+- `DownGapBreakoutStrategy` — opening break upward through a prior down gap
+- `StopLossStrategy` — intraday stop loss
+- `TakeProfitStrategy` — laddered partial profit target
+
+All saved configurations and result files were migrated to the same canonical
+IDs. Legacy identifiers remain available as input-only compatibility aliases.
+See [`STRATEGY_NAMING.md`](STRATEGY_NAMING.md) for the naming convention.
 
 `randomstrategy` and the unfinished `camelstrategy` stub are omitted.
 
@@ -209,9 +221,9 @@ one-off data/indicator template preparation is about 6.2 s per search.
 
 ### Stage 1 — all strategy combinations, three holistic random trials
 
-- The six factor/managed strategies are optional. Every subset is tested
-  including the empty one: `2^6 = 64` combinations. The two exit strategies
-  (`limit_prevent_loss_strategy` and `limit_sell_profit_strategy`) are
+- The configured factor/managed strategies are optional. Every subset is tested
+  including the exits-only case. The two exit strategies
+  (`StopLossStrategy` and `TakeProfitStrategy`) are
   **mandatory** and appended to every combination, including exits-only.
 - For each combination, three full configurations are drawn. Every tunable
   parameter of every included strategy, including both exits, is sampled together from

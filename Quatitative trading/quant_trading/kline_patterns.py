@@ -14,7 +14,7 @@ import numpy as np
 
 
 @dataclass(frozen=True)
-class JumpThroughSignal:
+class SwingLevelSignal:
     """Result of checking current open against prior confirmed swing levels."""
 
     direction: int = 0          # +1 resistance breakout, -1 support breakdown
@@ -36,8 +36,8 @@ class JumpThroughSignal:
 
 
 @dataclass(frozen=True)
-class JumpThroughSeries:
-    """Precomputed jump-through signals for every row of one stock."""
+class SwingLevelSeries:
+    """Precomputed swing-level breakout signals for every row of one stock."""
 
     open_prices: np.ndarray
     direction: np.ndarray
@@ -45,13 +45,13 @@ class JumpThroughSeries:
     level_index: np.ndarray
     threshold: np.ndarray
 
-    def signal_at(self, current_index: int) -> JumpThroughSignal:
+    def signal_at(self, current_index: int) -> SwingLevelSignal:
         if current_index < 0 or current_index >= len(self.direction):
-            return JumpThroughSignal()
+            return SwingLevelSignal()
         direction = int(self.direction[current_index])
         if direction == 0:
-            return JumpThroughSignal()
-        return JumpThroughSignal(
+            return SwingLevelSignal()
+        return SwingLevelSignal(
             direction=direction,
             level=float(self.level[current_index]),
             level_index=int(self.level_index[current_index]),
@@ -199,17 +199,17 @@ def find_pivot_lows(
 
 
 
-def detect_jumpthrough(
+def detect_swing_level_signals(
     open_prices,
     highs,
     lows,
     closes,
     current_index: int,
     effective_span: int = 100,
-    jumpthrough_gauge: float = 0.03,
+    breakout_gauge: float = 0.03,
     pivot_width: int = 2,
-) -> JumpThroughSignal:
-    """Detect a current-open jump through a prior confirmed swing level.
+) -> SwingLevelSignal:
+    """Detect a current-open break through a prior confirmed swing level.
 
     Only bars strictly before ``current_index`` establish levels and the
     previous close. The current bar contributes only its opening price.
@@ -232,9 +232,9 @@ def detect_jumpthrough(
         raise ValueError("Open, high, low and close arrays must have equal length")
     index = int(current_index)
     if index <= 0 or index >= len(opens):
-        return JumpThroughSignal()
+        return SwingLevelSignal()
     span = max(int(effective_span), 1)
-    gauge = max(float(jumpthrough_gauge), 0.0)
+    gauge = max(float(breakout_gauge), 0.0)
     width = max(int(pivot_width), 1)
     history_start = max(0, index - span)
     history_end = index
@@ -246,7 +246,7 @@ def detect_jumpthrough(
         and math.isfinite(previous_close)
         and current_open > 0
     ):
-        return JumpThroughSignal()
+        return SwingLevelSignal()
 
     # Resistance breakout: the current open newly clears a confirmed high.
     breakout_candidates = []
@@ -261,7 +261,7 @@ def detect_jumpthrough(
         level, position, threshold = max(
             breakout_candidates, key=lambda item: (item[0], item[1])
         )
-        return JumpThroughSignal(
+        return SwingLevelSignal(
             direction=1,
             level=level,
             level_index=position,
@@ -282,28 +282,29 @@ def detect_jumpthrough(
         level, position, threshold = max(
             breakdown_candidates, key=lambda item: (item[0], item[1])
         )
-        return JumpThroughSignal(
+        return SwingLevelSignal(
             direction=-1,
             level=level,
             level_index=position,
             threshold=threshold,
             open_price=current_open,
         )
-    return JumpThroughSignal()
+    return SwingLevelSignal()
 
 
-def precompute_jumpthrough(
+def precompute_swing_level_signals(
     open_prices,
     highs,
     lows,
     closes,
     effective_span: int = 100,
-    jumpthrough_gauge: float = 0.03,
+    breakout_gauge: float = 0.03,
     pivot_width: int = 2,
-) -> JumpThroughSeries:
-    """Precompute jump-through signals for every row in one vectorized pass.
+) -> SwingLevelSeries:
+    """Precompute swing-level breakout signals for every row in one vectorized pass.
 
-    This produces the same decisions as calling ``detect_jumpthrough`` for
+    This produces the same decisions as calling
+    ``detect_swing_level_signals`` for
     each index, but repeated daily strategy calls become O(1) array lookups.
     Each confirmed pivot marks only the future opening days whose history
     window contains it and whose open newly crosses its threshold.
@@ -318,7 +319,7 @@ def precompute_jumpthrough(
         raise ValueError("Open, high, low and close arrays must have equal length")
     size = len(opens)
     span = max(int(effective_span), 1)
-    gauge = max(float(jumpthrough_gauge), 0.0)
+    gauge = max(float(breakout_gauge), 0.0)
     width = max(int(pivot_width), 1)
 
     directions = np.zeros(size, dtype=np.int8)
@@ -326,7 +327,7 @@ def precompute_jumpthrough(
     level_indexes = np.full(size, -1, dtype=np.int64)
     thresholds = np.full(size, np.nan, dtype=float)
     if size < 2:
-        return JumpThroughSeries(
+        return SwingLevelSeries(
             opens, directions, levels, level_indexes, thresholds
         )
 
@@ -369,7 +370,8 @@ def precompute_jumpthrough(
                     & (opens[section] <= threshold)
                 )
             # Ascending pivot positions: >= selects the later pivot on equal
-            # price and the higher level otherwise, matching detect_jumpthrough.
+            # price and the higher level otherwise, matching
+            # detect_swing_level_signals.
             better = crossed & (level >= best_levels[section])
             if not np.any(better):
                 continue
@@ -400,7 +402,7 @@ def precompute_jumpthrough(
     level_indexes[is_breakdown] = breakdown_index[is_breakdown]
     thresholds[is_breakdown] = breakdown_threshold[is_breakdown]
 
-    return JumpThroughSeries(
+    return SwingLevelSeries(
         opens, directions, levels, level_indexes, thresholds
     )
 
@@ -489,13 +491,13 @@ def gap_buying_signal_at(
 
 
 __all__ = [
-    "JumpThroughSignal",
-    "JumpThroughSeries",
+    "SwingLevelSignal",
+    "SwingLevelSeries",
     "body_ratio",
     "body_size",
     "candle_range",
     "close_location",
-    "detect_jumpthrough",
+    "detect_swing_level_signals",
     "find_pivot_highs",
     "find_pivot_lows",
     "gap_buying_signal_at",
@@ -503,6 +505,6 @@ __all__ = [
     "make_gap_info",
     "pivot_high_mask",
     "pivot_low_mask",
-    "precompute_jumpthrough",
+    "precompute_swing_level_signals",
     "upper_wick",
 ]

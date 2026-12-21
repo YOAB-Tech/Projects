@@ -22,6 +22,10 @@ import pandas as pd
 from . import analyze
 from . import config
 from . import execute
+from .strategies import (
+    canonical_strategy_subset_label,
+    normalize_strategy_configuration,
+)
 
 
 @dataclass
@@ -156,7 +160,9 @@ def load_top_configurations(
     seen = set()
     for _, row in frame.iterrows():
         try:
-            configuration = json.loads(row["configuration_json"])
+            configuration = normalize_strategy_configuration(
+                json.loads(row["configuration_json"])
+            )
         except (TypeError, json.JSONDecodeError):
             continue
         if not isinstance(configuration, dict) or not configuration:
@@ -170,7 +176,9 @@ def load_top_configurations(
                 source_rank=len(selected) + 1,
                 source_run=int(row["run"]),
                 source_phase=str(row.get("phase", "")),
-                strategy_label=str(row["strategy"]),
+                strategy_label=canonical_strategy_subset_label(
+                    str(row["strategy"])
+                ),
                 source_score=float(row["_score"]),
                 source_total_return=_as_float(row.get("total_return", np.nan)),
                 source_max_drawdown=_as_float(row.get("max_drawdown", np.nan)),
@@ -356,6 +364,12 @@ def replay_top_configurations(
     operations: dict[str, pd.DataFrame] = {}
 
     for index, item in enumerate(configurations, start=1):
+        item.configuration = normalize_strategy_configuration(
+            item.configuration
+        )
+        item.strategy_label = canonical_strategy_subset_label(
+            item.strategy_label
+        )
         if progress is not None:
             progress.replay_started(index, len(configurations), item)
         unknown = [

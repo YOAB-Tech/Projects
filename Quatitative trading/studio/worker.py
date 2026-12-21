@@ -22,6 +22,10 @@ from quant_trading import config
 from quant_trading import execute
 from quant_trading import plots
 from quant_trading import replay
+from quant_trading.strategies import (
+    canonical_strategy_name,
+    normalize_strategy_configuration,
+)
 
 from studio import catalog, jobs
 
@@ -198,6 +202,7 @@ def _selected_strategies(options: dict):
     requested = options.get("strategies")
     if not isinstance(requested, list) or not requested:
         raise ValueError("Select at least one entry strategy")
+    requested = [canonical_strategy_name(name) for name in requested]
     allowed = {cls.__name__: cls for cls in config.FACTOR_STRATEGIES}
     unknown = [str(name) for name in requested if str(name) not in allowed]
     if unknown:
@@ -250,6 +255,7 @@ def _merge_configuration(configuration: dict, overrides) -> None:
         return
     if not isinstance(overrides, dict):
         raise ValueError("strategy_parameters must be an object")
+    overrides = normalize_strategy_configuration(overrides)
     known = {cls.__name__: cls for cls in configuration}
     for name, section in overrides.items():
         if name not in known:

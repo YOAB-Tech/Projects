@@ -5,7 +5,8 @@ weight: positive -- weight*money = money can be used to buy
 
 ## signals:
 
-macd, ma, devour, buy_low .......
+MACDStrategy, MovingAverageCrossoverStrategy, OutsideBarReversalStrategy,
+MonthlyDipBuyStrategy, and the other registered strategies.
 
 buy_low: if the weeklychange of a stock is x times bigger than the average weekly change pct of it's related index, put a related weight to it.
 

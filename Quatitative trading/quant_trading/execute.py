@@ -44,6 +44,7 @@ from fool.core import Engine
 from fool.core import Stock
 from fool.utils import Helper
 from .plots import SearchProgressPrinter
+from .strategies import normalize_strategy_configuration
 
 
 # ---------------------------------------------------------------------------
@@ -1077,7 +1078,9 @@ def rebuild_equity_curves_from_leaderboard(
         destination = equity_dir / f"run_{run:05d}.csv"
         if destination.exists():
             continue
-        payload = json.loads(row["configuration_json"])
+        payload = normalize_strategy_configuration(
+            json.loads(row["configuration_json"])
+        )
         configuration = {
             class_by_name[name]: configuration
             for name, configuration in payload.items()

@@ -163,7 +163,7 @@ existing keys, for example:
 
 ```json
 {
-  "macdstrategy": {
+  "MACDStrategy": {
     "sizerparameter": {
       "buy_parameter": 0.3
     }

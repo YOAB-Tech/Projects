@@ -89,7 +89,7 @@ position accounting, indicator write-back, and reporting correctness.
 - Added explicit strategy phases while retaining the existing formulas.
 - Corrected the MA strategy's previous MA20 lookback.
 - Added sell precedence and prevented additional buying while already held for
-  MACD, MA, and devour.
+  MACDStrategy, MovingAverageCrossoverStrategy and OutsideBarReversalStrategy.
 - Added an insufficient-history guard to the trend strategy.
 - Corrected stop-loss execution to use the actual stop fill price and an exact
   full-position volume.

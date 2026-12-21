@@ -5,23 +5,24 @@ from __future__ import annotations
 from pathlib import Path
 
 from .strategies import (
-    BreakGap,
-    Gap,
-    adjust,
-    buy_lowstrategy,
-    devourstrategy,
-    halfdevourstrategy,
-    jumpthrough,
-    limit_prevent_loss_strategy,
-    limit_sell_profit_strategy,
-    macdstrategy,
-    ma_strategy,
-    pursue_trending,
+    DownGapBreakoutStrategy,
+    LoserToWinnerRebalanceStrategy,
+    MACDStrategy,
+    MonthlyDipBuyStrategy,
+    MovingAverageCrossoverStrategy,
+    OpeningGapStrategy,
+    OutsideBarReversalStrategy,
+    StopLossStrategy,
+    SwingLevelBreakoutStrategy,
+    TakeProfitStrategy,
+    TwoBarContinuationStrategy,
+    VolumeSurgeMomentumStrategy,
 )
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATABASE_PATH = PROJECT_ROOT / "data" / "stocks.db"
+FORWARD_DATABASE_PATH = PROJECT_ROOT / "data" / "forward_trading.db"
 
 # ---------------------------------------------------------------------------
 # Engine setup used by instance.py, execute.py and main.py
@@ -45,9 +46,9 @@ ENGINE_SETTINGS = {
 # The ordinary single backtest (instance.py) runs these entry/managed
 # strategies together with every exit strategy unless you edit this tuple.
 BASIC_BACKTEST_STRATEGIES = (
-    macdstrategy,
-    pursue_trending,
-    buy_lowstrategy,
+    MACDStrategy,
+    VolumeSurgeMomentumStrategy,
+    MonthlyDipBuyStrategy,
 )
 
 # ---------------------------------------------------------------------------
@@ -175,21 +176,21 @@ indexstock = INDEX_DICTIONARY
 # Strategy groups and parameter grids
 # ---------------------------------------------------------------------------
 EXIT_STRATEGIES = (
-    limit_prevent_loss_strategy,
-    limit_sell_profit_strategy, ##todo: add strategies categorizing feature
+    StopLossStrategy,
+    TakeProfitStrategy,
 )
 
 FACTOR_STRATEGIES = (
-    macdstrategy,
-    devourstrategy,
-    pursue_trending,
-    adjust,
-    buy_lowstrategy,
-    ma_strategy,
-    halfdevourstrategy,
-    jumpthrough,
-    BreakGap,
-    Gap,
+    MACDStrategy,
+    OutsideBarReversalStrategy,
+    VolumeSurgeMomentumStrategy,
+    LoserToWinnerRebalanceStrategy,
+    MonthlyDipBuyStrategy,
+    MovingAverageCrossoverStrategy,
+    TwoBarContinuationStrategy,
+    SwingLevelBreakoutStrategy,
+    DownGapBreakoutStrategy,
+    OpeningGapStrategy,
 )
 
 ALL_STRATEGIES = (*FACTOR_STRATEGIES, *EXIT_STRATEGIES)
@@ -197,7 +198,7 @@ ALL_STRATEGIES = (*FACTOR_STRATEGIES, *EXIT_STRATEGIES)
 # Every value is tried jointly with every other tunable value of the same
 # strategy (Cartesian product), never one-parameter-at-a-time coordinate passes.
 SEARCH_RANGES = {
-    macdstrategy: {
+    MACDStrategy: {
         "sizerparameter": {
             "buy_parameter": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6],
         },
@@ -205,13 +206,13 @@ SEARCH_RANGES = {
 
         },
     },
-    devourstrategy: {
+    OutsideBarReversalStrategy: {
         "sizerparameter": {
             "buy_parameter": [0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7],
         },
         "functionparameter": {},
     },
-    pursue_trending: {
+    VolumeSurgeMomentumStrategy: {
         "sizerparameter": {
             "buy_parameter": [0.1, 0.2, 0.3, 0.4, 0.5],
         },
@@ -220,7 +221,7 @@ SEARCH_RANGES = {
             "volume_proportion": [1.3, 1.5, 1.8, 2.0, 2.2, 2.5],
         },
     },
-    adjust: {
+    LoserToWinnerRebalanceStrategy: {
         "sizerparameter": {
             "adjust_lossing": [0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
         },
@@ -229,7 +230,7 @@ SEARCH_RANGES = {
             "loss_limit": [0.90, 0.92, 0.93, 0.95, 0.97, 0.98],
         },
     },
-    buy_lowstrategy: {
+    MonthlyDipBuyStrategy: {
         "sizerparameter": {
             "buy": [0.1, 0.15, 0.2, 0.25, 0.3, 0.4],
         },
@@ -237,20 +238,20 @@ SEARCH_RANGES = {
             "buy_low": [-0.25, -0.3, -0.35, -0.4, -0.45, -0.5, -0.55, -0.6],
         },
     },
-    ma_strategy: {
+    MovingAverageCrossoverStrategy: {
         "sizerparameter": {
             "buy_parameter": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6],
         },
         "functionparameter": {},
     },
-    halfdevourstrategy: {
+    TwoBarContinuationStrategy: {
         "sizerparameter": {
             "buy_parameter": [0.1, 0.15, 0.2, 0.25],
             "sell_parameter": [0.5, 0.75, 1.0],
         },
         "functionparameter": {},
     },
-    BreakGap: {
+    DownGapBreakoutStrategy: {
         "sizerparameter": {
             "buy": [0.1, 0.2, 0.3],
         },
@@ -259,7 +260,7 @@ SEARCH_RANGES = {
             "effective_span": [40, 100],
         },
     },
-    Gap: {
+    OpeningGapStrategy: {
         "sizerparameter": {
             "buy": [0.05, 0.1, 0.2, 0.3],
             "sell": [0.5, 0.8, 1.0],
@@ -268,24 +269,24 @@ SEARCH_RANGES = {
             "gauge": [0.03, 0.05, 0.07],
         },
     },
-    jumpthrough: {
+    SwingLevelBreakoutStrategy: {
         "sizerparameter": {
             "buy": [0.1,0.2, 0.3],
             "sell": [0.5, 0.8, 1.0],
         },
         "functionparameter": {
-            "jumpthrough_gauge": [0.03, 0.05, 0.07],
+            "breakout_gauge": [0.03, 0.05, 0.07],
             "effective_span": [60,120],
             "pivot_width": [7,10,15],
         },
     },
-    limit_prevent_loss_strategy: {
+    StopLossStrategy: {
         "sizerparameter": {},
         "functionparameter": {
             "selllimit": [0.82, 0.85, 0.88, 0.90, 0.92, 0.94, 0.95, 0.96],
         },
     },
-    limit_sell_profit_strategy: {
+    TakeProfitStrategy: {
         "sizerparameter": {
             "selllimit": [0.5, 0.67, 1.0],
         },
@@ -355,6 +356,16 @@ SCORE_DESCRIPTION = (
     "final_profit/initial_cash"
     " - abs(max_drawdown)*3 + win_day_rate + sharpe + 5*excess_return"
 )
+
+
+def __getattr__(name: str):
+    """Resolve legacy strategy names for older scripts importing config."""
+    from .strategies import LEGACY_STRATEGY_ALIASES
+
+    canonical = LEGACY_STRATEGY_ALIASES.get(name)
+    if canonical and canonical in globals():
+        return globals()[canonical]
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 # Each search creates an immutable timestamped directory below this root:
 #   backtest_results/runs/<run_id>/

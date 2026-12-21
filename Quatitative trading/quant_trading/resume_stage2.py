@@ -25,6 +25,7 @@ from . import analyze
 from . import config
 from . import execute
 from . import plots
+from .strategies import canonical_strategy_name
 
 
 def _resume_run_directory(run_id=None, results_root=None) -> Path:
@@ -66,15 +67,20 @@ def _settings_from_saved_run(saved: dict):
         )
 
     available = {cls.__name__: cls for cls in config.ALL_STRATEGIES}
-    all_classes = tuple(available[name] for name in saved["all_strategies"])
+    all_classes = tuple(
+        available[canonical_strategy_name(name)]
+        for name in saved["all_strategies"]
+    )
     factor_classes = tuple(
-        available[name] for name in saved["factor_strategies"]
+        available[canonical_strategy_name(name)]
+        for name in saved["factor_strategies"]
     )
     exit_classes = tuple(
-        available[name] for name in saved["exit_strategies"]
+        available[canonical_strategy_name(name)]
+        for name in saved["exit_strategies"]
     )
     ranges = {
-        available[name]: deepcopy(settings)
+        available[canonical_strategy_name(name)]: deepcopy(settings)
         for name, settings in saved["search_ranges"].items()
     }
     values = {
@@ -136,7 +142,10 @@ def resume_stage2(
         cls.__name__: cls for cls in run_settings.ALL_STRATEGIES
     }
     top_subsets = [
-        tuple(class_by_name[name] for name in label.split("+"))
+        tuple(
+            class_by_name[canonical_strategy_name(name)]
+            for name in label.split("+")
+        )
         for label in subset_summary.head(top_count)["subset"]
     ]
 

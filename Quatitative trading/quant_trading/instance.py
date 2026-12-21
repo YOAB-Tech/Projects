@@ -20,14 +20,14 @@ from .execute import _engine_setup_kwargs, _make_stock_universe
 from fool.core import Engine
 from fool.utils import Helper
 from .strategies import (
-    adjust,
-    buy_lowstrategy,
-    devourstrategy,
-    limit_prevent_loss_strategy,
-    limit_sell_profit_strategy,
-    macdstrategy,
-    ma_strategy,
-    pursue_trending,
+    LoserToWinnerRebalanceStrategy,
+    MACDStrategy,
+    MonthlyDipBuyStrategy,
+    MovingAverageCrossoverStrategy,
+    OutsideBarReversalStrategy,
+    StopLossStrategy,
+    TakeProfitStrategy,
+    VolumeSurgeMomentumStrategy,
 )
 
 # Backwards-compatible names for code importing from this module.
@@ -35,6 +35,16 @@ stockdic = config.STOCK_DICTIONARY
 indexstock = config.INDEX_DICTIONARY
 ACTIVE_STRATEGIES = config.BASIC_BACKTEST_STRATEGIES
 EXIT_STRATEGIES = config.EXIT_STRATEGIES
+
+
+def __getattr__(name: str):
+    """Resolve legacy strategy re-exports from this module."""
+    from .strategies import LEGACY_STRATEGY_ALIASES
+
+    canonical = LEGACY_STRATEGY_ALIASES.get(name)
+    if canonical and canonical in globals():
+        return globals()[canonical]
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def run_basic_backtest(run_settings=config):

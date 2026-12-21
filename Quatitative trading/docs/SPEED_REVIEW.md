@@ -44,7 +44,8 @@ boolean buy/sell signals once instead of checking indicators for all 37,596
 stock-days on every candidate. Stage 2 is especially cache-friendly because
 most strategies retain defaults while one strategy's grid is swept.
 
-Dynamic actions—holdings, target price, average cost, T+1 and `adjust`—still
+Dynamic actions—holdings, target price, average cost, T+1 and
+`LoserToWinnerRebalanceStrategy`—still
 need portfolio-state simulation.
 
 ### 3. Remove pandas from day-by-day loops

@@ -79,7 +79,7 @@ All adapters are read-only except:
 | Configuration | `quant_trading/config.py` | Universe, engine defaults, strategy groups, search grids and score | Imported by Python modules | User-edited settings | Runtime settings and project/data/results paths | Defaults and strategy metadata exposed by `/api/defaults` and `/api/strategies` |
 | Strategy configuration | `quant_trading/custom_replay.py` | Editable replay source, products, engine overrides, score, save/plot flags | Imported by replay | Python settings | Replay `SimpleNamespace` settings | Replay desk creates validated equivalents without editing this file |
 | Strategy logic | `quant_trading/strategies.py` | Entry, managed and mandatory-exit strategies | Imported by config and search | Strategy params, stock data, date | Queued orders through `Strategy.order/close` | Strategy library and configuration forms |
-| Pattern logic | `quant_trading/kline_patterns.py` | Candle, pivot, breakout and gap pattern detection | Imported by strategies | Daily OHLCV | Signals and pattern measurements | Used indirectly by JumpThrough, BreakGap and Gap |
+| Pattern logic | `quant_trading/kline_patterns.py` | Candle, pivot, breakout and gap pattern detection | Imported by strategies | Daily OHLCV | Signals and pattern measurements | Used by SwingLevelBreakoutStrategy, DownGapBreakoutStrategy and OpeningGapStrategy |
 | Core engine | `fool/core/Engine.py` | Coordinates setup, initialization, dates and simulation | Python API | Products, engine configuration, strategies | Portfolio and equity curve | Worker calls `execute._run_candidate` or replay helpers |
 | Portfolio | `fool/core/Portfolio.py` | Cash, positions, T+1 lots, costs, fills and accounting | Python API | Orders, fills, prices, dates | Equity curve, operations and transactions | Results visualized by analysis/trades |
 | Market data | `fool/core/Stock.py` | SQLite OHLCV cache loading, updates and cached scalar access | Python API | Symbol, database path, dates | OHLCV/indicator DataFrame | Dataset Explorer reads same SQLite cache |
@@ -125,18 +125,18 @@ search ranges:
 
 | Strategy | Sizer parameters | Function parameters |
 |---|---|---|
-| `macdstrategy` | `buy_parameter`, `sell_parameter` | `macd`, `macdbefore` |
-| `devourstrategy` | `buy_parameter`, `sell_parameter` | none |
-| `pursue_trending` | `buy_parameter` | `pct_change`, `volume_proportion` |
-| `adjust` | `adjust_lossing` | `run_profit`, `loss_limit` |
-| `buy_lowstrategy` | `buy` | `buy_low` |
-| `ma_strategy` | `buy_parameter`, `sell_parameter` | none |
-| `halfdevourstrategy` | `buy_parameter`, `sell_parameter` | none |
-| `jumpthrough` | `buy`, `sell` | `jumpthrough_gauge`, `effective_span`, `pivot_width` |
-| `BreakGap` | `buy`, `sell` | `gauge`, `effective_span` |
-| `Gap` | `buy`, `sell` | `gauge` |
-| `limit_prevent_loss_strategy` | `selllimit` | `selllimit`, `stop_price` |
-| `limit_sell_profit_strategy` | `selllimit` | `run_profit` |
+| `MACDStrategy` | `buy_parameter`, `sell_parameter` | `macd`, `macdbefore` |
+| `OutsideBarReversalStrategy` | `buy_parameter`, `sell_parameter` | none |
+| `VolumeSurgeMomentumStrategy` | `buy_parameter` | `pct_change`, `volume_proportion` |
+| `LoserToWinnerRebalanceStrategy` | `adjust_lossing` | `run_profit`, `loss_limit` |
+| `MonthlyDipBuyStrategy` | `buy` | `buy_low` |
+| `MovingAverageCrossoverStrategy` | `buy_parameter`, `sell_parameter` | none |
+| `TwoBarContinuationStrategy` | `buy_parameter`, `sell_parameter` | none |
+| `SwingLevelBreakoutStrategy` | `buy`, `sell` | `breakout_gauge`, `effective_span`, `pivot_width` |
+| `DownGapBreakoutStrategy` | `buy`, `sell` | `gauge`, `effective_span` |
+| `OpeningGapStrategy` | `buy`, `sell` | `gauge` |
+| `StopLossStrategy` | `selllimit` | `selllimit`, `stop_price` |
+| `TakeProfitStrategy` | `selllimit` | `run_profit` |
 
 Quick Backtest accepts only active strategy names and existing parameter keys.
 The worker rejects unknown keys.

@@ -19,6 +19,7 @@ import numpy as np
 import pandas as pd
 
 from quant_trading import __version__, config
+from quant_trading.strategies import normalize_strategy_configuration
 from studio import analytics, catalog, market
 
 
@@ -523,8 +524,12 @@ def _flat_configuration(value, prefix=""):
 
 
 def configuration_diff(left, right):
-    left_flat = _flat_configuration(left or {})
-    right_flat = _flat_configuration(right or {})
+    left_flat = _flat_configuration(
+        normalize_strategy_configuration(left or {})
+    )
+    right_flat = _flat_configuration(
+        normalize_strategy_configuration(right or {})
+    )
     rows = []
     for key in sorted(set(left_flat) | set(right_flat)):
         status = (
@@ -562,7 +567,9 @@ def _parameter_sensitivity(detail):
     for _, row in frame.head(500).iterrows():
         try:
             score = float(row["score"])
-            configuration = json.loads(row["configuration_json"])
+            configuration = normalize_strategy_configuration(
+                json.loads(row["configuration_json"])
+            )
         except (TypeError, ValueError, json.JSONDecodeError):
             continue
         if not math.isfinite(score):

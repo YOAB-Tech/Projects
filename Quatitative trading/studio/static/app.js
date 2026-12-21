@@ -1426,7 +1426,7 @@
         <div class="advanced-block">
           <div class="field">
             <span>Optional strategy parameter overrides (JSON)</span>
-            <textarea data-advanced-json spellcheck="false" placeholder='{"macdstrategy":{"sizerparameter":{"buy_parameter":0.3}}}'></textarea>
+            <textarea data-advanced-json spellcheck="false" placeholder='{"MACDStrategy":{"sizerparameter":{"buy_parameter":0.3}}}'></textarea>
             <small>Only active strategies and existing parameter keys are accepted. Empty uses each strategy class default.</small>
           </div>
         </div>` : ""}

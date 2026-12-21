@@ -1,0 +1,11 @@
+{
+  "resumed_at": "2026-12-20T15:48:29+08:00",
+  "top_subsets": [
+    "MACDStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+SwingLevelBreakoutStrategy+StopLossStrategy+TakeProfitStrategy",
+    "MACDStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+StopLossStrategy+TakeProfitStrategy",
+    "MACDStrategy+VolumeSurgeMomentumStrategy+MonthlyDipBuyStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+StopLossStrategy+TakeProfitStrategy"
+  ],
+  "recovered_stage1_trials": true,
+  "stage2_candidates": 1494,
+  "runtime_seconds": 1160.1302476000274
+}

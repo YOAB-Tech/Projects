@@ -1,0 +1,121 @@
+{
+  "run_id": "20261220_125432_058106",
+  "selection_metric": "final_profit/initial_cash - abs(max_drawdown)*3 + win_day_rate + sharpe + 5*excess_return",
+  "record": {
+    "run": 4131,
+    "phase": "exhaustive_subset_2_combined",
+    "strategy": "MACDStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+StopLossStrategy+TakeProfitStrategy",
+    "configuration_json": "{\"LoserToWinnerRebalanceStrategy\": {\"functionparameter\": {\"loss_limit\": 0.98, \"run_profit\": 1.5}, \"sizerparameter\": {\"adjust_lossing\": 0.7}}, \"MonthlyDipBuyStrategy\": {\"functionparameter\": {\"buy_low\": -0.4}, \"sizerparameter\": {\"buy\": 0.4}}, \"StopLossStrategy\": {\"functionparameter\": {\"selllimit\": 0.85, \"stop_price\": 0.0}, \"sizerparameter\": {\"selllimit\": 1}}, \"TakeProfitStrategy\": {\"functionparameter\": {\"run_profit\": 1.6}, \"sizerparameter\": {\"selllimit\": 0.67}}, \"MACDStrategy\": {\"functionparameter\": {\"macd\": 0.1, \"macdbefore\": 0.7}, \"sizerparameter\": {\"buy_parameter\": 0.2, \"sell_parameter\": 1}}, \"VolumeSurgeMomentumStrategy\": {\"functionparameter\": {\"pct_change\": 0.07, \"volume_proportion\": 1.3}, \"sizerparameter\": {\"buy_parameter\": 0.5}}}",
+    "initial_cash": 100000.0,
+    "final_value": 405892.2005618485,
+    "final_profit": 305892.2005618485,
+    "total_return": 3.058922005618485,
+    "max_profit": 347824.78168676916,
+    "max_drawdown": -0.20597431233360053,
+    "operations": 614,
+    "buys": 224,
+    "sells": 390,
+    "excess_return": 3.014838778148013,
+    "sharpe": 2.065485705895452,
+    "win_day_rate": 0.5486542443064182,
+    "score": 20.12933290955962,
+    "runtime_seconds": 0.5742344999453053,
+    "error": "",
+    "subset": "MACDStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+StopLossStrategy+TakeProfitStrategy",
+    "trial": -1,
+    "parameter_variant": "combined_per_strategy_winners",
+    "annualized_return": 1.0185573000903352,
+    "cagr": 1.0185573000903352,
+    "monthly_return": 0.0655232934515244,
+    "average_monthly_return": 0.0655232934515244,
+    "max_drawdown_amount": -27296.005109199934,
+    "max_drawdown_peak_date": "2025-02-17",
+    "max_drawdown_trough_date": "2025-04-17",
+    "max_drawdown_duration_days": 59,
+    "longest_underwater_bars": 116,
+    "average_daily_return": 0.0031719609445163425,
+    "daily_volatility": 0.02437843981291026,
+    "annualized_volatility": 0.38699573458029923,
+    "sortino": 3.590429642482851,
+    "calmar": 4.945069550423634,
+    "return_to_drawdown": 14.850987829318191,
+    "positive_days": 265,
+    "negative_days": 218,
+    "flat_days": 0,
+    "best_day_return": 0.0981279620478488,
+    "worst_day_return": -0.0694995591058376,
+    "profit_factor": 1.4152331640975502,
+    "average_exposure": 0.9023328739484251,
+    "turnover": 160.1510880854206,
+    "transaction_cost": 3203.021761708411,
+    "trading_days": 484,
+    "elapsed_days": 728.0,
+    "benchmark_return": 0.04408322747047211,
+    "information_ratio": 2.4730874504445435,
+    "tracking_error": 0.30642576672920085
+  },
+  "configuration": {
+    "LoserToWinnerRebalanceStrategy": {
+      "functionparameter": {
+        "loss_limit": 0.98,
+        "run_profit": 1.5
+      },
+      "sizerparameter": {
+        "adjust_lossing": 0.7
+      }
+    },
+    "MonthlyDipBuyStrategy": {
+      "functionparameter": {
+        "buy_low": -0.4
+      },
+      "sizerparameter": {
+        "buy": 0.4
+      }
+    },
+    "StopLossStrategy": {
+      "functionparameter": {
+        "selllimit": 0.85,
+        "stop_price": 0.0
+      },
+      "sizerparameter": {
+        "selllimit": 1
+      }
+    },
+    "TakeProfitStrategy": {
+      "functionparameter": {
+        "run_profit": 1.6
+      },
+      "sizerparameter": {
+        "selllimit": 0.67
+      }
+    },
+    "MACDStrategy": {
+      "functionparameter": {
+        "macd": 0.1,
+        "macdbefore": 0.7
+      },
+      "sizerparameter": {
+        "buy_parameter": 0.2,
+        "sell_parameter": 1
+      }
+    },
+    "VolumeSurgeMomentumStrategy": {
+      "functionparameter": {
+        "pct_change": 0.07,
+        "volume_proportion": 1.3
+      },
+      "sizerparameter": {
+        "buy_parameter": 0.5
+      }
+    }
+  },
+  "search": {
+    "stage1_candidates": 9,
+    "stage2_candidates": 1494,
+    "top_subsets": [
+      "MACDStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+SwingLevelBreakoutStrategy+StopLossStrategy+TakeProfitStrategy",
+      "MACDStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+StopLossStrategy+TakeProfitStrategy",
+      "MACDStrategy+VolumeSurgeMomentumStrategy+MonthlyDipBuyStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+StopLossStrategy+TakeProfitStrategy"
+    ]
+  }
+}

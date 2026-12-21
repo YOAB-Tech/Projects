@@ -1,0 +1,206 @@
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync 重定向 D:\Typora\resources\app\atom.compiled.dist.jsc --> D:\Typora\resources\app.bak\atom.compiled.dist.jsc
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.openSync D:\Typora\resources\app.bak\atom.compiled.dist.jsc
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\hjson\lib\hjson.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\util\assign.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\fs\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\node_modules\universalify\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\graceful-fs\graceful-fs.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\graceful-fs\polyfills.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\graceful-fs\legacy-streams.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\graceful-fs\clone.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\copy\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\copy\copy.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\copy\ncp.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\util\utimes.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\mkdirs\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\mkdirs\mkdirs.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\mkdirs\win32.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\mkdirs\mkdirs-sync.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\path-exists\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\copy-sync\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\copy-sync\copy-sync.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\copy-sync\copy-file-sync.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\util\buffer.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\remove\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\remove\rimraf.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\json\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\json\jsonfile.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\node_modules\jsonfile\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\json\output-json-sync.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\json\output-json.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\move\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\move-sync\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\empty\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\ensure\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\ensure\file.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\ensure\link.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\ensure\symlink.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\ensure\symlink-paths.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\ensure\symlink-type.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-extra\lib\output\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\electron-fetch\lib\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\electron-fetch\node_modules\encoding\lib\encoding.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\iconv-lite\lib\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\iconv-lite\node_modules\safer-buffer\safer.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\iconv-lite\lib\bom-handling.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\iconv-lite\lib\streams.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync C:\Users\YOABC\AppData\Roaming\Typora/conf/conf.user.json
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-plus\lib\fs-plus.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-plus\node_modules\underscore-plus\lib\underscore-plus.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-plus\node_modules\underscore\underscore-node.cjs
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-plus\node_modules\underscore\underscore-node-f.cjs
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-plus\node_modules\async\lib\async.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-plus\node_modules\mkdirp\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-plus\node_modules\rimraf\rimraf.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-plus\node_modules\glob\glob.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-plus\node_modules\fs.realpath\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-plus\node_modules\fs.realpath\old.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-plus\node_modules\minimatch\minimatch.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-plus\node_modules\brace-expansion\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-plus\node_modules\concat-map\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-plus\node_modules\balanced-match\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-plus\node_modules\inherits\inherits.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-plus\node_modules\path-is-absolute\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-plus\node_modules\glob\sync.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-plus\node_modules\glob\common.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-plus\node_modules\inflight\inflight.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-plus\node_modules\wrappy\wrappy.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\fs-plus\node_modules\once\once.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.statSync d:\typora\typora.exe
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.statSync D:\TYPORA\TYPORA.EXE
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.open C:\Users\YOABC\AppData\Roaming\Typora/typora.log
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\lowdb\lib\main.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\lowdb\node_modules\lodash\lodash.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\lowdb\node_modules\is-promise\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\lowdb\adapters\FileSync.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\lowdb\adapters\Base.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\lowdb\adapters\_stringify.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync C:\Users\YOABC\AppData\Roaming\Typora\profile.data
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync C:\Users\YOABC\AppData\Roaming\Typora\history.data
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules\native-reg\lib\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules\node-gyp-build\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules\node-gyp-build\node-gyp-build.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules\native-reg\package.json
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.statSync C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\docs\FORWARD_TESTING.md
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFile D:\Typora\resources\locales\Base.lproj\Menu.json
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\electron-progressbar\source\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFileSync D:\Typora\resources\node_modules.asar\electron-progressbar\node_modules\extend\index.js
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFile D:\Typora\resources\locales\Base.lproj\Menu.json
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFile C:\Users\YOABC\AppData\Roaming\Typora\typora-dictionaries/user-dict.json
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.stat C:\Users\YOABC\AppData\Local\Temp\Typora
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.stat C:\Users\YOABC\AppData\Roaming\Typora\backups
+------------------
+[12/21/2026, 9:36:08 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.open C:\Users\YOABC\AppData\Roaming\Typora/backups/sum
+------------------
+[12/21/2026, 9:36:09 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.stat C:\Users\YOABC\AppData\Roaming\Typora\backups
+------------------
+[12/21/2026, 9:36:09 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.open C:\Users\YOABC\AppData\Roaming\Typora/backups/sum
+------------------
+[12/21/2026, 9:36:09 PM] [Log] [&#128737;&#65039; fsHook/Promises] 程序试图 fs.promises.readFile 重定向 D:\Typora\resources\app/package.json --> D:\Typora\resources\app.bak\package.json
+------------------
+[12/21/2026, 9:36:09 PM] [Log] [&#128737;&#65039; fsHook/Promises] 程序试图 fs.promises.readFile 重定向 D:\Typora\resources\app/launch.dist.js --> D:\Typora\resources\app.bak\launch.dist.js
+------------------
+[12/21/2026, 9:36:09 PM] [Log] [&#128737;&#65039; fsHook/Promises] 程序试图 fs.promises.readFile 重定向 D:\Typora\resources\app/../page-dist/license.html --> D:\Typora\resources\app.bak\../page-dist/license.html
+------------------
+[12/21/2026, 9:36:09 PM] [Log] [&#128737;&#65039; fsHook/Promises] 程序试图 fs.promises.readFile 重定向 D:\Typora\resources\app/../page-dist/static/js/LicenseIndex.180dd4c7.5b58fa97.js --> D:\Typora\resources\app.bak\../page-dist/static/js/LicenseIndex.180dd4c7.5b58fa97.js
+------------------
+[12/21/2026, 9:36:11 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.readFile D:\Typora\resources\locales\Base.lproj\Panel.json
+------------------
+[12/21/2026, 9:36:38 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.stat C:\Users\YOABC\AppData\Roaming\Typora\draftsRecover
+------------------
+[12/21/2026, 9:38:33 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.statSync C:\Users\YOABC\AppData\Roaming\Typora\backups
+------------------
+[12/21/2026, 9:38:33 PM] [Log] [&#128737;&#65039; fsHook] 程序试图 fs.statSync C:\Users\YOABC\AppData\Roaming\Typora/typora.log
+------------------

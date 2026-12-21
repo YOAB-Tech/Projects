@@ -21,6 +21,7 @@ from studio import (
     analytics,
     catalog,
     compare,
+    forward_api,
     jobs,
     market,
     preferences,
@@ -38,6 +39,12 @@ RUN_ROUTE = re.compile(
 )
 JOB_ROUTE = re.compile(r"^/api/jobs/([^/]+)(?:/(log))?/?$")
 JOB_ACTION_ROUTE = re.compile(r"^/api/jobs/([^/]+)/(retry)/?$")
+FORWARD_GET_ROUTE = re.compile(
+    r"^/api/forward-tests/([^/]+)(?:/(inspect|positions|orders|executions|signals|sessions|trades|report|analytics|export|corrections))?/?$"
+)
+FORWARD_POST_ROUTE = re.compile(
+    r"^/api/forward-tests/([^/]+)/(start|pause|resume|stop|archive|run|clone)/?$"
+)
 
 
 class StudioServer(ThreadingHTTPServer):
@@ -177,6 +184,29 @@ class StudioHandler(BaseHTTPRequestHandler):
                     }
                 )
                 return
+            if route == "/api/forward-tests":
+                self._json(forward_api.list_instances())
+                return
+            if route == "/api/forward-tests/ingestion":
+                service = forward_api._service()
+                self._json(
+                    {
+                        "runs": service.store.list_ingestion_runs(),
+                        "products": service.store.list_ingestion_products(),
+                    }
+                )
+                return
+            forward_match = FORWARD_GET_ROUTE.match(route)
+            if forward_match:
+                instance_id, action = forward_match.groups()
+                self._json(
+                    forward_api.instance_get(
+                        unquote(instance_id),
+                        action,
+                        query,
+                    )
+                )
+                return
             if route == "/api/runs":
                 metadata = run_metadata.load_all().get("runs", {})
                 runs = []
@@ -313,6 +343,68 @@ class StudioHandler(BaseHTTPRequestHandler):
             self._error("Cross-origin requests are not allowed", HTTPStatus.FORBIDDEN)
             return
         route = urlparse(self.path).path
+        if route == "/api/forward-tests":
+            try:
+                body = self._read_json_body()
+                self._json(
+                    {"instance": forward_api.create_instance(body)},
+                    status=HTTPStatus.CREATED,
+                )
+            except (ValueError, KeyError) as error:
+                self._error(str(error), HTTPStatus.BAD_REQUEST)
+            except Exception as error:
+                traceback.print_exc()
+                self._error(
+                    f"{type(error).__name__}: {error}",
+                    HTTPStatus.INTERNAL_SERVER_ERROR,
+                )
+            return
+        if route in {
+            "/api/forward-tests/ingest",
+            "/api/forward-tests/run-due",
+        }:
+            try:
+                body = self._read_json_body()
+                handler = (
+                    forward_api.ingest
+                    if route.endswith("/ingest")
+                    else forward_api.run_due
+                )
+                self._json(handler(body))
+            except ValueError as error:
+                self._error(str(error), HTTPStatus.BAD_REQUEST)
+            except Exception as error:
+                traceback.print_exc()
+                self._error(
+                    f"{type(error).__name__}: {error}",
+                    HTTPStatus.INTERNAL_SERVER_ERROR,
+                )
+            return
+        forward_action = FORWARD_POST_ROUTE.match(route)
+        if forward_action:
+            try:
+                instance_id, action = forward_action.groups()
+                body = self._read_json_body()
+                self._json(
+                    forward_api.instance_post(
+                        unquote(instance_id),
+                        action,
+                        body,
+                    )
+                )
+            except KeyError as error:
+                self._error(str(error), HTTPStatus.NOT_FOUND)
+            except ValueError as error:
+                self._error(str(error), HTTPStatus.BAD_REQUEST)
+            except RuntimeError as error:
+                self._error(str(error), HTTPStatus.CONFLICT)
+            except Exception as error:
+                traceback.print_exc()
+                self._error(
+                    f"{type(error).__name__}: {error}",
+                    HTTPStatus.INTERNAL_SERVER_ERROR,
+                )
+            return
         if route == "/api/preferences":
             try:
                 body = self._read_json_body()

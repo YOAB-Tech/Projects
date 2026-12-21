@@ -97,7 +97,7 @@ Code inside `quant_trading` uses package-relative imports:
 ```python
 from . import config
 from . import analyze
-from .strategies import macdstrategy
+from .strategies import MACDStrategy
 ```
 
 Studio and test code imports through the package:

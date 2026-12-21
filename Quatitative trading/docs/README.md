@@ -12,6 +12,7 @@ Quatitative trading/
 ├── pyproject.toml / uv.lock   # Python environment definition
 ├── quant_trading/             # Trading application package
 │   ├── __main__.py            # `python -m quant_trading` dispatcher
+│   ├── forward/               # Persistent daily forward testing/paper trading
 │   ├── config.py              # Universe, engine, grids, score and save paths
 │   ├── strategies.py          # Managed/factor strategies and mandatory exits
 │   ├── execute.py             # Two-stage search, evaluation and persistence
@@ -64,6 +65,8 @@ result schemas and current data limitations, see
 [`FRONTEND_INTEGRATION.md`](FRONTEND_INTEGRATION.md).
 The V3 workstation audit, execution lifecycle and strategy-attribution design
 are documented in [`WORKSTATION_V3_AUDIT.md`](WORKSTATION_V3_AUDIT.md).
+Canonical strategy IDs, display names and legacy aliases are listed in
+[`STRATEGY_NAMING.md`](STRATEGY_NAMING.md).
 
 ## Quick Start
 
@@ -85,9 +88,18 @@ are documented in [`WORKSTATION_V3_AUDIT.md`](WORKSTATION_V3_AUDIT.md).
 
 # Tests
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
+
+# Persistent daily forward test / paper trading
+.\.venv\Scripts\python.exe -m quant_trading forward-test strategies
+.\.venv\Scripts\python.exe -m quant_trading forward-test --help
 ```
 
 `uv run python ...` also works if you prefer `uv`.
+
+Persistent simulated accounts, immutable market snapshots, daily catch-up,
+corporate/data-correction audit policy, reports, export, scheduling and the
+existing-engine compatibility notes are documented in
+[`FORWARD_TESTING.md`](FORWARD_TESTING.md).
 
 ## Configuration
 

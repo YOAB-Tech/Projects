@@ -7,6 +7,8 @@ deliberately omitted: Monte Carlo simulation is outside this search.
 
 from __future__ import annotations
 
+from copy import deepcopy
+
 import pandas as pd
 
 from fool.core import Stock
@@ -15,17 +17,105 @@ from fool.utils import Helper
 from .kline_patterns import (
     gap_buying_signal_at,
     make_gap_info,
-    precompute_jumpthrough,
+    precompute_swing_level_signals,
 )
 
 
-class macdstrategy(Strategy.Strategy):
+# Compatibility record for external scripts and pre-migration configuration
+# files. New results always serialize the canonical names below.
+LEGACY_STRATEGY_ALIASES = {
+    "macdstrategy": "MACDStrategy",
+    "ma_strategy": "MovingAverageCrossoverStrategy",
+    "pursue_trending": "VolumeSurgeMomentumStrategy",
+    "limit_prevent_loss_strategy": "StopLossStrategy",
+    "limit_sell_profit_strategy": "TakeProfitStrategy",
+    "devourstrategy": "OutsideBarReversalStrategy",
+    "halfdevourstrategy": "TwoBarContinuationStrategy",
+    "adjust": "LoserToWinnerRebalanceStrategy",
+    "buy_lowstrategy": "MonthlyDipBuyStrategy",
+    "jumpthrough": "SwingLevelBreakoutStrategy",
+    "Gap": "OpeningGapStrategy",
+    "BreakGap": "DownGapBreakoutStrategy",
+}
+
+# Parameter keys renamed together with their owning strategy.
+LEGACY_PARAMETER_ALIASES = {
+    "SwingLevelBreakoutStrategy": {
+        "functionparameter": {"jumpthrough_gauge": "breakout_gauge"},
+    },
+}
+
+__all__ = [
+    "DownGapBreakoutStrategy",
+    "LEGACY_PARAMETER_ALIASES",
+    "LEGACY_STRATEGY_ALIASES",
+    "LoserToWinnerRebalanceStrategy",
+    "MACDStrategy",
+    "MonthlyDipBuyStrategy",
+    "MovingAverageCrossoverStrategy",
+    "OpeningGapStrategy",
+    "OutsideBarReversalStrategy",
+    "StopLossStrategy",
+    "SwingLevelBreakoutStrategy",
+    "TakeProfitStrategy",
+    "TwoBarContinuationStrategy",
+    "VolumeSurgeMomentumStrategy",
+    "canonical_strategy_name",
+    "canonical_strategy_subset_label",
+    "normalize_strategy_configuration",
+]
+
+
+def canonical_strategy_name(name: str) -> str:
+    """Resolve a current or legacy strategy name to its canonical name."""
+    text = str(name)
+    return LEGACY_STRATEGY_ALIASES.get(text, text)
+
+
+def canonical_strategy_subset_label(label: str) -> str:
+    """Canonicalize ``A+B+C`` labels used by pre-migration result files."""
+    return "+".join(
+        canonical_strategy_name(part)
+        for part in str(label).split("+")
+        if part
+    )
+
+
+def normalize_strategy_configuration(configuration: dict) -> dict:
+    """Normalize legacy strategy and parameter keys in a saved configuration."""
+    output = {}
+    for raw_name, settings in dict(configuration or {}).items():
+        name = canonical_strategy_name(raw_name)
+        value = deepcopy(settings)
+        parameter_aliases = LEGACY_PARAMETER_ALIASES.get(name, {})
+        for section_name, aliases in parameter_aliases.items():
+            section = value.get(section_name)
+            if not isinstance(section, dict):
+                continue
+            for old_key, new_key in aliases.items():
+                if old_key not in section:
+                    continue
+                if new_key in section and section[new_key] != section[old_key]:
+                    raise ValueError(
+                        f"Conflicting {name}.{section_name} keys: "
+                        f"{old_key} and {new_key}"
+                    )
+                section[new_key] = section.pop(old_key)
+        if name in output and output[name] != value:
+            raise ValueError(
+                f"Conflicting legacy and current configuration entries for {name}"
+            )
+        output[name] = value
+    return output
+
+
+class MACDStrategy(Strategy.Strategy):
     """MACD golden-cross entry with a zero-axis and volume-trend filter."""
 
     phase = "managed"
     juncture = "open"
     priority = 0
-    name = "macd"
+    name = "MACD Golden Cross"
     param = ("single", "signal")
     functionparameter = {"macd": 0.1, "macdbefore": 0.7}
     sizerparameter = {"buy_parameter": 0.3, "sell_parameter": 1}
@@ -105,13 +195,13 @@ class macdstrategy(Strategy.Strategy):
             )
 
 
-class ma_strategy(Strategy.Strategy):
+class MovingAverageCrossoverStrategy(Strategy.Strategy):
     """MA5 / MA20 crossover strategy."""
 
     phase = "managed"
     priority = 5
     juncture = "open"
-    name = "ma"
+    name = "Moving Average Crossover"
     param = ("single", "signal")
     sizerparameter = {"buy_parameter": 0.3, "sell_parameter": 1}
     functionparameter = {}
@@ -155,12 +245,12 @@ class ma_strategy(Strategy.Strategy):
             )
 
 
-class pursue_trending(Strategy.Strategy):
+class VolumeSurgeMomentumStrategy(Strategy.Strategy):
     """Momentum entry: strong previous-day return on a volume surge."""
 
     phase = "entry"
     priority = 4
-    name = "trending"
+    name = "Volume Surge Momentum"
     juncture = "open"
     param = ("single", "signal")
     sizerparameter = {"buy_parameter": 0.2}
@@ -196,12 +286,12 @@ class pursue_trending(Strategy.Strategy):
             )
 
 
-class limit_prevent_loss_strategy(Strategy.Strategy):
+class StopLossStrategy(Strategy.Strategy):
     """Intraday stop loss triggered when the low breaches the stop level."""
 
     phase = "exit"
     priority = 1
-    name = "limit"
+    name = "Stop Loss"
     juncture = "middle"
     param = ("single", "direct")
     sizerparameter = {"selllimit": 1}
@@ -233,12 +323,12 @@ class limit_prevent_loss_strategy(Strategy.Strategy):
             )
 
 
-class limit_sell_profit_strategy(Strategy.Strategy):
+class TakeProfitStrategy(Strategy.Strategy):
     """Laddered profit target that advances after a successful partial sale."""
 
     phase = "exit"
     priority = 2
-    name = "limit"
+    name = "Take Profit"
     juncture = "middle"
     param = ("single", "direct")
     sizerparameter = {"selllimit": 1}
@@ -289,12 +379,12 @@ class limit_sell_profit_strategy(Strategy.Strategy):
         )
 
 
-class devourstrategy(Strategy.Strategy):
+class OutsideBarReversalStrategy(Strategy.Strategy):
     """Bullish / bearish engulfing pattern on the previous two bars."""
 
     phase = "entry"
     priority = 3
-    name = "devour"
+    name = "Outside Bar Reversal"
     juncture = "open"
     param = ("single", "signal")
     sizerparameter = {"sell_parameter": 1, "buy_parameter": 0.5}
@@ -341,7 +431,7 @@ class devourstrategy(Strategy.Strategy):
                 parameter=self.sizerparameter["buy_parameter"],
             )
 
-class halfdevourstrategy(Strategy.Strategy):
+class TwoBarContinuationStrategy(Strategy.Strategy):
     """Two-candle continuation pattern with a partial profit exit.
 
     Bullish entry signal (uses two completed bars only):
@@ -358,7 +448,7 @@ class halfdevourstrategy(Strategy.Strategy):
 
     phase = "entry"
     priority = 8
-    name = "halfdevour"
+    name = "Two-Bar Continuation"
     juncture = "open"
     param = ("single", "signal")
     sizerparameter = {"sell_parameter": 0.5, "buy_parameter": 0.1}
@@ -414,13 +504,13 @@ class halfdevourstrategy(Strategy.Strategy):
                 parameter=self.sizerparameter["buy_parameter"],
             )
 
-class adjust(Strategy.Strategy):
+class LoserToWinnerRebalanceStrategy(Strategy.Strategy):
     """Loser-to-winner rebalancer run as a global strategy."""
 
     phase = "rebalance"
     priority = 6
     juncture = "open"
-    name = "adjust"
+    name = "Loser-to-Winner Rebalance"
     param = ("global", "direct")
     sizerparameter = {"adjust_lossing": 0.7}
     functionparameter = {"run_profit": 1.3, "loss_limit": 0.95}
@@ -519,13 +609,13 @@ class adjust(Strategy.Strategy):
                 break
 
 
-class buy_lowstrategy(Strategy.Strategy):
+class MonthlyDipBuyStrategy(Strategy.Strategy):
     """Contrarian entry after a large monthly drawdown."""
 
     phase = "entry"
     juncture = "open"
     priority = 7
-    name = "buy_low"
+    name = "Monthly Dip Buy"
     param = ("single", "signal")
     sizerparameter = {"buy": 0.2}
     functionparameter = {"buy_low": -0.3}
@@ -549,18 +639,18 @@ class buy_lowstrategy(Strategy.Strategy):
                 parameter=self.sizerparameter["buy"],
             )
 
-class jumpthrough(Strategy.Strategy):
-    """Trade openings that jump through prior confirmed swing levels.
+class SwingLevelBreakoutStrategy(Strategy.Strategy):
+    """Trade openings that break through prior confirmed swing levels.
 
     Levels are confirmed pivot highs/lows from at most ``effective_span``
     completed bars before the current date. The current bar supplies only its
     opening price, so the signal has no lookahead.
 
     Breakout entry (when flat or adding to an existing position):
-        previous close < pivot_high * (1 + jumpthrough_gauge) <= current open
+        previous close < pivot_high * (1 + breakout_gauge) <= current open
 
     Breakdown exit (when holding):
-        previous close > pivot_low * (1 - jumpthrough_gauge) >= current open
+        previous close > pivot_low * (1 - breakout_gauge) >= current open
 
     ``sell`` is the fraction of the held position to exit on breakdown. If
     that fraction rounds to zero lots, all eligible shares are sold instead.
@@ -568,12 +658,12 @@ class jumpthrough(Strategy.Strategy):
 
     phase = "entry"
     juncture = "open"
-    name = "jumpthrough"
+    name = "Swing Level Breakout"
     param = ("single", "signal")
     priority = 9
     sizerparameter = {"buy": 0.2, "sell": 0.8}
     functionparameter = {
-        "jumpthrough_gauge": 0.03,
+        "breakout_gauge": 0.03,
         "effective_span": 100,
         "pivot_width": 7,
     }
@@ -592,19 +682,19 @@ class jumpthrough(Strategy.Strategy):
         current_index = st.getiindex(date)
         effective_span =self.functionparameter["effective_span"]
 
-        gauge = float(self.functionparameter["jumpthrough_gauge"])
+        gauge = float(self.functionparameter["breakout_gauge"])
         pivot_width = int(
             self.functionparameter.get("pivot_width", 7))
         cache_key = (st.name, effective_span, gauge, pivot_width)
         signals = self._signal_cache.get(cache_key)
         if signals is None:
-            signals = precompute_jumpthrough(
+            signals = precompute_swing_level_signals(
                 st.column_values("Open"),
                 st.column_values("High"),
                 st.column_values("Low"),
                 st.column_values("Close"),
                 effective_span=effective_span,
-                jumpthrough_gauge=gauge,
+                breakout_gauge=gauge,
                 pivot_width=pivot_width,
             )
             self._signal_cache[cache_key] = signals
@@ -638,7 +728,7 @@ class jumpthrough(Strategy.Strategy):
                 parameter=self.sizerparameter["buy"],
             )
 
-class Gap(Strategy.Strategy):
+class OpeningGapStrategy(Strategy.Strategy):
     """Trade percentage gaps between the previous close and today's open.
 
     Gap-up entry (when flat or adding to an existing position):
@@ -653,7 +743,7 @@ class Gap(Strategy.Strategy):
 
     phase = "entry"
     juncture = "open"
-    name = "Gap"
+    name = "Opening Gap"
     priority = 10
     param = ("single", "signal")
     sizerparameter = {"buy": 0.1, "sell": 0.8}
@@ -700,7 +790,7 @@ class Gap(Strategy.Strategy):
                 parameter=sell_parameter,
             )
 
-class BreakGap(Strategy.Strategy):
+class DownGapBreakoutStrategy(Strategy.Strategy):
     """Buy when an opening price breaks upward through a prior down gap.
 
     A down gap is recorded as ``(gap_date, gap_open, prior_close)`` where
@@ -721,7 +811,7 @@ class BreakGap(Strategy.Strategy):
 
     phase = "entry"
     juncture = "open"
-    name = "Break gap"
+    name = "Down-Gap Breakout"
     priority = 11
     param = ("single", "signal")
     sizerparameter = {"buy": 0.1, "sell": 1}
@@ -768,4 +858,15 @@ class BreakGap(Strategy.Strategy):
                 parameter=self.sizerparameter["buy"],
             )
 
+
+
+##todo: write more strategies
+
+
+def __getattr__(name: str):
+    """Resolve legacy strategy imports without making them canonical names."""
+    canonical = LEGACY_STRATEGY_ALIASES.get(name)
+    if canonical and canonical in globals():
+        return globals()[canonical]
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
