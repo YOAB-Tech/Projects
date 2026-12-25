@@ -5,6 +5,13 @@ from . import Sizer
 
 class Strategy:
     phase = "entry"
+    scope = None
+
+    def accepts(self, stock):
+        if self.scope is None:
+            return True
+        scope = (self.scope,) if isinstance(self.scope, str) else self.scope
+        return not stock.tags.isdisjoint(scope)
 
     def __init__(self, name: str):
         self.sizer = None
@@ -51,7 +58,7 @@ class Strategy:
         return stock.getiindex(date)
 
     def order(self, stock: Stock.Stock, date: pd.Timestamp, price: float, volume=0, parameter=0.0, on_fill=None):
-        if self.sizer is None:
+        if self.sizer is None or not self.accepts(stock):
             return False
         attribution = {
             "strategy_id": self.strategy_id,
@@ -73,7 +80,7 @@ class Strategy:
         return queued
 
     def close(self, stock: Stock.Stock, date: pd.Timestamp, price: float, volume=0, parameter=0.0, on_fill=None):
-        if self.sizer is None:
+        if self.sizer is None or not self.accepts(stock):
             return False
         attribution = {
             "strategy_id": self.strategy_id,

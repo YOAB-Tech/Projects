@@ -1,18 +1,188 @@
 from __future__ import annotations
 
-import yfinance as yf
+from dataclasses import dataclass
+import os
+from pathlib import Path
+import re
 import sqlite3
+
+import yfinance as yf
 import numpy as np
 import pandas as pd
 from numbers import Integral
 from typing import Any, TYPE_CHECKING
-from curl_cffi import requests
+from yfinance.exceptions import YFPricesMissingError, YFRateLimitError
 from ..utils import Helper
 
 if TYPE_CHECKING:
     from .Engine import Engine
 
-session = requests.Session(impersonate='chrome')
+OHLCV = ("Open", "High", "Low", "Close", "Volume")
+TUSHARE_FIELDS = "ts_code,trade_date,open,high,low,close,vol"
+TUSHARE_SDK_URL = "https://api.tushare.pro/dataapi"
+DAILY_PAGE_SIZE = 6000
+DAY = pd.Timedelta(days=1)
+
+
+class ProviderUnavailable(RuntimeError):
+    """Credentials or request limits prevent more downloads from this provider."""
+
+
+@dataclass
+class ValidationResult:
+    frame: pd.DataFrame
+    errors: list[str]
+    warnings: list[str]
+    duplicate_dates: int
+    missing_rows: int
+    invalid_rows: int
+
+    @property
+    def valid(self) -> bool:
+        return not self.errors
+
+
+def cache_path(database, provider):
+    """Keep adjusted Yahoo and raw Tushare bars in different databases."""
+    path = Path(database)
+    if provider == "yfinance":
+        if path.stem.endswith(".tushare"):
+            raise ValueError("Choose a Yahoo cache path for Yahoo Finance data")
+        return path
+    if provider == "tushare":
+        return path if path.stem.endswith(".tushare") else path.with_name(f"{path.stem}.tushare{path.suffix}")
+    raise ValueError(f"Unsupported price provider: {provider}")
+
+
+def _daily_dates(index):
+    dates = pd.to_datetime(index, errors="coerce", format="mixed")
+    return pd.DatetimeIndex(dates).tz_localize(None).normalize().rename("Date")
+
+
+def validate_ohlcv(frame: pd.DataFrame) -> ValidationResult:
+    """Report bad daily bars and return only valid, unambiguous OHLCV rows."""
+    empty = pd.DataFrame(columns=OHLCV, index=pd.DatetimeIndex([], name="Date"))
+    if not isinstance(frame, pd.DataFrame) or frame.empty:
+        return ValidationResult(empty, ["No market-data rows"], [], 0, 0, 0)
+    if not frame.columns.is_unique or not set(OHLCV).issubset(frame.columns):
+        return ValidationResult(empty, ["Missing or duplicate OHLCV columns"], [], 0, 0, len(frame))
+    if pd.api.types.is_numeric_dtype(frame.index.dtype):
+        return ValidationResult(empty, ["Daily OHLCV requires a date index"], [], 0, 0, len(frame))
+    data = frame.loc[:, list(OHLCV)].apply(pd.to_numeric, errors="coerce").astype(float)
+    try:
+        data.index = _daily_dates(frame.index)
+    except (TypeError, ValueError):
+        return ValidationResult(empty, ["Invalid daily date index"], [], 0, 0, len(frame))
+    bad_dates = data.index.isna()
+    duplicate = data.index.duplicated(keep=False) & ~bad_dates
+    finite = np.isfinite(data.to_numpy(dtype=float)).all(axis=1)
+    # A small tolerance covers rounding in Yahoo's adjusted prices.
+    bad_prices = finite & (
+        (data[["Open", "High", "Low", "Close"]] <= 0).any(axis=1) | (data.Volume < 0)
+        | (data.High + 1e-12 < data[["Open", "Close", "Low"]].max(axis=1))
+        | (data.Low - 1e-12 > data[["Open", "Close"]].min(axis=1))
+    )
+    invalid = bad_dates | duplicate | ~finite | bad_prices
+    errors = []
+    if bad_dates.any():
+        errors.append(f"{int(bad_dates.sum())} invalid market dates")
+    if duplicate.any():
+        errors.append(f"Duplicate market dates in {int(duplicate.sum())} rows")
+    if not finite.all():
+        errors.append(f"{int((~finite).sum())} rows with missing or non-finite OHLCV")
+    if bad_prices.any():
+        errors.append(f"{int(bad_prices.sum())} rows with invalid price ranges or volume")
+    return ValidationResult(data.loc[~invalid].sort_index(), errors, [],
+                            int(duplicate.sum()), int((~finite).sum()), int(invalid.sum()))
+
+
+def tushare_symbol(symbol, *, is_index=False):
+    symbol = symbol.strip().upper()
+    if symbol.endswith(".SS"):
+        symbol = symbol[:-2] + "SH"
+    suffixes = "SH|SZ|BJ|CSI" if is_index else "SH|SZ|BJ"
+    if not re.fullmatch(rf"[0-9]{{6}}\.({suffixes})", symbol):
+        raise ValueError(f"Unsupported Tushare code: {symbol}")
+    return symbol
+
+
+def _tushare_token():
+    token = os.getenv("TUSHARE_TOKEN", "").strip()
+    key_path = Path(__file__).resolve().parents[2] / "data" / "tushare.key"
+    if not token and key_path.is_file():
+        token = key_path.read_text(encoding="utf-8-sig").strip()
+    if not token:
+        raise ValueError("Add your token to data/tushare.key or set TUSHARE_TOKEN")
+    return token
+
+
+def tushare_pro():
+    token = _tushare_token()
+    try:
+        import tushare as ts
+    except ImportError:
+        raise RuntimeError("Install the project's locked dependencies to use Tushare.") from None
+    pro = ts.pro_api(token=token, timeout=25)
+    # The pinned SDK appends the API name and sends the token as an Authorization
+    # header. Set its per-client base URL because 1.4.30 defaults to plain HTTP.
+    pro._DataApi__http_url = TUSHARE_SDK_URL
+    return pro
+
+
+def tushare_frame(method, endpoint, **params):
+    target = params.get("ts_code") or params["trade_date"]
+    try:
+        frame = method(fields=TUSHARE_FIELDS, **params)
+    except Exception as error:
+        # The SDK raises upstream message strings. Report known failures without
+        # copying an arbitrary message or a credential into Studio logs.
+        message = str(error).lower()
+        if "token" in message or "认证失败" in message:
+            detail = "Tushare rejected the Pro token. Replace it in data/tushare.key or TUSHARE_TOKEN."
+        elif any(word in message for word in ("权限", "积分", "频次", "permission", "rate limit")):
+            detail = "Check your Tushare endpoint access and request limits."
+        else:
+            detail = f"SDK request failed ({type(error).__name__})."
+        exception = ProviderUnavailable if (
+            "token" in message or "认证失败" in message
+            or any(word in message for word in ("频次", "rate limit"))
+        ) else RuntimeError
+        raise exception(f"Tushare {endpoint} for {target}: {detail}") from None
+    if not isinstance(frame, pd.DataFrame) or (
+        not frame.empty and (not frame.columns.is_unique or not set(TUSHARE_FIELDS.split(",")).issubset(frame.columns))
+    ):
+        raise ValueError(f"Tushare {endpoint} for {target}: missing or invalid daily bar columns")
+    return frame
+
+
+def _daily_snapshots(pro, needs_by_date, checkpoint):
+    """Read each shared trade date once and keep only the requested symbols."""
+    records = {}
+    for date, codes in sorted(needs_by_date.items()):
+        offset = 0
+        seen = set()
+        trade_date = date.strftime("%Y%m%d")
+        while True:
+            if checkpoint:
+                checkpoint()
+            page = tushare_frame(pro.daily, "daily", trade_date=trade_date,
+                                 limit=DAILY_PAGE_SIZE, offset=offset)
+            if page.empty:
+                break
+            if not page["trade_date"].astype(str).eq(trade_date).all():
+                raise ValueError(f"Tushare daily returned bars outside {trade_date}")
+            symbols = page["ts_code"]
+            if not symbols.astype("string").str.fullmatch(r"[0-9]{6}\.(SH|SZ|BJ)", na=False).all():
+                raise ValueError(f"Tushare daily returned invalid stock codes for {trade_date}")
+            if symbols.duplicated().any() or seen.intersection(symbols):
+                raise ValueError(f"Tushare daily returned duplicate symbols for {trade_date}")
+            seen.update(symbols)
+            for code, rows in page.loc[symbols.isin(codes)].groupby("ts_code", sort=False):
+                records.setdefault(code, []).append(rows)
+            if len(page) < DAILY_PAGE_SIZE:
+                break
+            offset += len(page)
+    return {code: pd.concat(frames, ignore_index=True) for code, frames in records.items()}
 
 
 class Stock:
@@ -26,6 +196,8 @@ class Stock:
             loaded: bool = False,
             table_name: str | None = None,
             database_activation: bool = True,
+            provider: str = "yfinance",
+            is_index: bool = False,
     ):
         self.data = data
         self._column_cache: dict[str, pd.Series] = {}
@@ -36,8 +208,15 @@ class Stock:
         self._last_lookup_date: pd.Timestamp | None = None
         self._last_lookup_position = -1
         self.symbol = index
+        self.tags = frozenset()
+        self.downloads = []
         self.name = name  ## use as repr
-        self.conn = (sqlite3.connect(databasename) if database_activation else None)
+        self.provider = provider
+        self.is_index = is_index
+        self.database_path = cache_path(databasename, provider)
+        self.conn = sqlite3.connect(self.database_path, timeout=15) if database_activation else None
+        self.cache_warning = None
+        self.checkpoint = None
         self.related_index = []
         self.indexname = []
         self.timespan = None
@@ -135,37 +314,148 @@ class Stock:
         self.data.to_sql(self.table_name, self.conn, if_exists='replace', index=True, index_label="Date")
         self.conn.commit()
 
-    def download(self, timespan: str) -> None:  ##imput the string of time span, ##download new data (purely)
-        data = yf.download(
-            self.symbol,
-            period=timespan,
-            multi_level_index=False,
-            auto_adjust=True,
-            progress=True, session=session)
-        if data is None or data.empty:
-            raise RuntimeError(f'Stock {self.symbol} not available')
-        self.data = data.sort_index()
-        self._clear_data_caches()
+    def _record_download(self, frame):
+        self.downloads.append({
+            "symbol": self.symbol, "name": self.name, "provider": self.provider, "rows": len(frame),
+            "first": str(frame.index.min().date()), "last": str(frame.index.max().date()),
+            "fetched_at": pd.Timestamp.now(tz="UTC").isoformat(),
+        })
+
+    def _yahoo_history(self, *, allow_empty=False, **window):
+        try:
+            # Propagate provider errors instead of allowing the batch downloader
+            # to log a failure, return an empty frame and continue with stale prices.
+            frame = yf.Ticker(self.symbol).history(
+                auto_adjust=True, actions=False, timeout=12, raise_errors=True, **window
+            )
+        except YFRateLimitError:
+            raise ProviderUnavailable(
+                f"Yahoo Finance rate-limited the refresh at {self.symbol}. "
+                "Try again later or clear Refresh market data to use existing bars."
+            ) from None
+        except YFPricesMissingError as error:
+            if allow_empty and "Yahoo status_code" not in error.debug_info and (
+                error.yahoo_reason is None or "no data" in error.yahoo_reason.lower()
+            ):
+                return pd.DataFrame()
+            raise RuntimeError(f"Yahoo Finance returned no usable prices for {self.symbol}: {error}") from None
+        except Exception as error:
+            raise RuntimeError(
+                f"Yahoo Finance request failed for {self.symbol} ({type(error).__name__}): {error}"
+            ) from None
+        if not isinstance(frame, pd.DataFrame):
+            raise ValueError(f"Yahoo Finance {self.symbol}: invalid daily price response")
+        return frame
+
+    def validate_bars(self, frame, *, first=None, last=None):
+        """Normalize this provider's response and reject a bad batch before saving."""
+        if self.provider == "tushare":
+            code = tushare_symbol(self.symbol, is_index=self.is_index)
+            if not isinstance(frame, pd.DataFrame) or not set(TUSHARE_FIELDS.split(",")).issubset(frame.columns):
+                raise ValueError(f"Tushare {code}: missing daily bar fields")
+            if not frame.columns.is_unique or not frame["ts_code"].eq(code).all():
+                raise ValueError(f"Tushare {code}: ambiguous columns or unexpected symbol")
+            bars = frame.loc[:, TUSHARE_FIELDS.split(",")].rename(columns={
+                "open": "Open", "high": "High", "low": "Low", "close": "Close", "vol": "Volume"
+            })
+            bars.index = pd.to_datetime(frame["trade_date"].astype(str), format="%Y%m%d", errors="coerce")
+            bars["Volume"] = pd.to_numeric(bars["Volume"], errors="coerce") * 100
+        else:
+            bars = frame
+        result = validate_ohlcv(bars)
+        if not result.valid:
+            raise ValueError(f"{self.provider} {self.symbol}: " + "; ".join(result.errors))
+        prices = result.frame
+        if (first is not None and prices.index.min() < first) or (
+                last is not None and prices.index.max() > last):
+            raise ValueError(f"{self.provider} {self.symbol} returned bars outside the requested dates")
+        return prices
+
+    @property
+    def _uses_china_sessions(self):
+        return self.provider == "tushare" or self.symbol.upper().endswith((".SS", ".SZ", ".BJ", ".SH"))
+
+    def _last_completed_date(self):
+        if self._uses_china_sessions:
+            now = pd.Timestamp.now(tz="Asia/Shanghai")
+            today = now.tz_localize(None).normalize()
+            close_hour = 18 if self.provider == "tushare" and self.is_index else 16
+            return today if now.hour >= close_hour else today - DAY
+        return pd.Timestamp.today().normalize()
+
+    def _fetch_range(self, first, last, *, pro=None, allow_empty=False):
+        if self.checkpoint:
+            self.checkpoint()
+        if self.provider == "tushare":
+            return self.download_tushare(first, last, pro=pro)
+        frame = self._yahoo_history(start=first, end=last + DAY, allow_empty=allow_empty)
+        if not frame.empty:
+            return self.validate_bars(frame, first=first, last=last)
+        return frame
+
+    def download(self, timespan: str) -> None:
+        if self.provider == "tushare":
+            last = self._last_completed_date()
+            self.download_range(Helper.period_start(timespan, end_date=last), last)
+            return
+        frame = self._yahoo_history(period=timespan)
+        if frame.empty:
+            raise RuntimeError(f"Yahoo Finance returned no prices for {self.symbol} ({timespan})")
+        frame = self.validate_bars(frame)
+        self.adddata(frame)
+        self._record_download(frame)
 
     def download_range(self, start_date, end_date):
-        data = yf.download(
-            self.symbol,
-            start=pd.Timestamp(start_date),
-            end=pd.Timestamp(end_date) + pd.Timedelta(days=1),
-            multi_level_index=False,
-            auto_adjust=True,
-            progress=False,
-            session=session,
-        )
+        first, last = pd.Timestamp(start_date).normalize(), pd.Timestamp(end_date).normalize()
+        if pd.isna(first) or pd.isna(last) or first > last:
+            raise ValueError("Provide a valid daily price range")
+        prices = self._fetch_range(first, last)
+        if prices.empty:
+            raise RuntimeError(f"{self.provider} returned no prices for {self.symbol} from {first.date()} to {last.date()}")
+        self.adddata(prices)
+        self._record_download(prices)
 
-        if data is None or data.empty:
-            raise RuntimeError(
-                f"Stock {self.symbol} not available for "
-                f"{start_date} to {end_date}"
-            )
+    def download_tushare(self, start_date, end_date, *, pro=None):
+        """Fetch the configured Tushare stock or index with the official SDK."""
+        if self.provider != "tushare":
+            raise ValueError("Construct this stock with provider='tushare' to download Tushare data")
+        first, last = pd.Timestamp(start_date).normalize(), pd.Timestamp(end_date).normalize()
+        if pd.isna(first) or pd.isna(last) or first > last:
+            raise ValueError("Provide a valid Tushare date range")
+        code = tushare_symbol(self.symbol, is_index=self.is_index)
+        if pro is None:
+            pro = tushare_pro()
+        method, endpoint = (pro.index_daily, "index_daily") if self.is_index else (pro.daily, "daily")
+        frames = []
+        while first <= last:
+            if self.checkpoint:
+                self.checkpoint()
+            through = min(last, first + pd.DateOffset(years=4))
+            frame = tushare_frame(method, endpoint, ts_code=code, start_date=first.strftime("%Y%m%d"),
+                                  end_date=through.strftime("%Y%m%d"))
+            if not frame.empty:
+                frames.append(self.validate_bars(frame, first=first, last=through))
+            first = through + DAY
+        return pd.concat(frames, verify_integrity=True).sort_index() if frames else pd.DataFrame()
 
-        self.data = data.sort_index()
-        self._clear_data_caches()
+    def _missing_ranges(self, start_date, end_date):
+        last_completed = self._last_completed_date()
+        last = min(pd.Timestamp(end_date).normalize(), last_completed) if end_date is not None else last_completed
+        first = pd.Timestamp(start_date).normalize() if start_date is not None else None
+        if pd.isna(last) or (first is not None and pd.isna(first)):
+            raise ValueError("Provide valid daily price dates")
+        cached = self.data is not None and not self.data.empty
+        if cached:
+            ranges = [(self.data.index.max() + DAY, last)]
+            if first is not None:
+                ranges.insert(0, (first, min(last, self.data.index.min() - DAY)))
+        elif first is not None:
+            ranges = [(first, last)]
+        else:
+            raise ValueError("Provide a start date to populate a new price cache")
+        return [(start, end) for start, end in ranges if start <= end and (
+            not self._uses_china_sessions or np.busday_count(start.date(), (end + DAY).date())
+        )]
 
     def getiindex(self, date: pd.Timestamp) -> int:
         if self.data is None:
@@ -237,130 +527,168 @@ class Stock:
         return timestamp in self.data.index
 
 
-    def loadfromdatabase(self,
-                         database_activation: bool | None = None) -> bool:  ##load the stock data from stock.db, return False if there's now existing corresponding table
-        if database_activation is None:
-            database_activation = self.database_activation
-        connection = self.conn
-        if not database_activation or connection is None:
-            return False
-        table_exists = connection.execute(
-            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
-            (self.table_name,),
+    @property
+    def _quoted_table(self):
+        return '"' + self.table_name.replace('"', '""') + '"'
+
+    def _read_price_cache(self):
+        exists = self.conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (self.table_name,)
         ).fetchone()
-        if table_exists is None:
-            return False
-        safe_table = self.table_name.replace('"', '""')
-        data = pd.read_sql_query(
-            f'SELECT * FROM "{safe_table}"',
-            connection,
-            parse_dates=["Date"],
-            index_col="Date",
-        )
-        if data.empty:
-            return False
-        self.data = data.sort_index()
-        self._clear_data_caches()
-        self.loaded = True
-        return True
+        if exists is None:
+            return None
+        return pd.read_sql_query(f"SELECT * FROM {self._quoted_table}", self.conn, index_col="Date")
 
-    def update(self, start_date, end_date = None) -> bool:  ##handle the case where the data is stale
-        if self.data is None and not self.loadfromdatabase(self.database_activation):
+    def loadfromdatabase(self, database_activation=None):
+        enabled = self.database_activation if database_activation is None else database_activation
+        if not enabled or self.conn is None:
             return False
-        if self.data is None or self.data.empty:
+        raw = self._read_price_cache()
+        if raw is None or raw.empty:
             return False
-        data = self.data
-        latest_date = data.index.max()
-        earliest_date = data.index.min()
-        changed = False
-        next_date = latest_date + pd.Timedelta(days=1)
-        target_end = (
-            pd.Timestamp(end_date).normalize()
-            if end_date is not None
-            else pd.Timestamp.today().normalize()
-        )
-        if next_date <= target_end:
-            new_data = yf.download(
-                self.symbol,
-                start=next_date,
-                end=(target_end + pd.Timedelta(days=1)),
-                multi_level_index=False,
-                auto_adjust=True,
-                progress=False,
-                session=session,
-            )
-            if not new_data.empty:
-                new_data = new_data[new_data.index > latest_date]
-                if not new_data.empty:
-                    data = pd.concat([data, new_data])
-                    changed = True
-        startdate = pd.Timestamp(start_date)
-        if startdate < earliest_date:
-            forwarddata = yf.download(
-                self.symbol,
-                start=startdate,
-                end=earliest_date,
-                multi_level_index=False,
-                auto_adjust=True,
-                progress=False,
-                session=session,
-            )
-            if not forwarddata.empty:
-                forwarddata = forwarddata[forwarddata.index < earliest_date]
-                if not forwarddata.empty:
-                    data = pd.concat([data, forwarddata])
-                    changed = True
-        if changed:
-            self.data = data.sort_index()
-            self._clear_data_caches()
-        return changed
+        report = validate_ohlcv(raw)
+        self.cache_warning = "; ".join(report.errors) or None
+        if self.cache_warning:
+            print(f"[{self.provider}] {self.symbol} cache: {self.cache_warning}", flush=True)
+        self.adddata(report.frame)
+        self.loaded = not self.data.empty
+        return self.loaded
 
-    ## add stock data manually
+    def _save_downloads(self, downloaded):
+        """Merge new sessions under a write lock and preserve existing cache rows."""
+        new = pd.concat(downloaded, verify_integrity=True).sort_index()
+        current = self.data
+        if self.conn is not None:
+            with self.conn:
+                self.conn.execute("BEGIN IMMEDIATE")
+                raw = self._read_price_cache()
+                if raw is None:
+                    self.conn.execute(
+                        f'CREATE TABLE {self._quoted_table} ("Date" TEXT PRIMARY KEY, '
+                        '"Open" REAL, "High" REAL, "Low" REAL, "Close" REAL, "Volume" REAL)'
+                    )
+                    current = None
+                else:
+                    current = validate_ohlcv(raw).frame
+                    # Compare normalized sessions so legacy timestamp strings and
+                    # simultaneous refreshes cannot insert a second row for a day.
+                    new = new.loc[~new.index.isin(_daily_dates(raw.index))]
+                if not new.empty:
+                    rows = ((date.isoformat(sep=" "), *map(float, row))
+                            for date, row in zip(new.index, new[list(OHLCV)].to_numpy(), strict=True))
+                    self.conn.executemany(
+                        f'INSERT INTO {self._quoted_table} ("Date","Open","High","Low","Close","Volume") '
+                        'VALUES (?,?,?,?,?,?)', rows
+                    )
+        if current is None or current.empty:
+            self.adddata(new)
+        else:
+            self.adddata(pd.concat([current, new], verify_integrity=True).sort_index())
+        if not new.empty:
+            self._record_download(new)
+        return not new.empty
+
+    def update(self, start_date, end_date=None, *, pro=None, snapshot=None):
+        """Refresh missing sessions through the stock's configured provider."""
+        if self.data is None:
+            self.loadfromdatabase()
+        ranges = self._missing_ranges(start_date, end_date)
+        if not ranges:
+            return False
+        if snapshot is not None:
+            if snapshot.empty:
+                return False
+            bars = self.validate_bars(snapshot)
+            allowed = pd.DatetimeIndex([date for first, last in ranges for date in pd.bdate_range(first, last)])
+            if not bars.index.isin(allowed).all():
+                raise ValueError(f"Tushare {self.symbol} returned bars outside the missing dates")
+            downloaded = [bars]
+        else:
+            if self.provider == "tushare" and pro is None:
+                pro = tushare_pro()
+            has_cache = self.data is not None and not self.data.empty
+            downloaded = [
+                frame for first, last in ranges
+                if not (frame := self._fetch_range(first, last, pro=pro, allow_empty=has_cache)).empty
+            ]
+        return self._save_downloads(downloaded) if downloaded else False
+
     def adddata(self, data: pd.DataFrame) -> None:
         self.data = data
         self._clear_data_caches()
 
-    ##initialize stock data
+    def _history_window(self, timespan, start_date, end_date, warmup_days):
+        end = pd.Timestamp(end_date).normalize() if end_date is not None else pd.Timestamp.today().normalize()
+        if start_date is not None:
+            start = pd.Timestamp(start_date).normalize()
+        elif timespan:
+            start = Helper.period_start(timespan, end_date=end)
+        else:
+            start = None
+        if pd.isna(end) or (start is not None and (pd.isna(start) or start > end)):
+            raise ValueError("Provide a valid backtest date range")
+        first = start
+        if start is not None and (start_date is not None or self.provider == "tushare"):
+            first = start - pd.Timedelta(days=warmup_days)
+        return start, first, end
 
-    def initialize(self, timespan = None, start_date = None, end_date = None, refresh: bool = True, warmup_days = 300) -> None:
+    def initialize(self, timespan=None, start_date=None, end_date=None, refresh=True,
+                   warmup_days=300, *, pro=None, snapshot=None):
+        if self.checkpoint:
+            self.checkpoint()
         self.timespan = timespan
-        self.start_date = (
-            pd.Timestamp(start_date) - pd.Timedelta(days=warmup_days)
-            if start_date is not None
-            else None
-        )
-        self.end_date = (
-            pd.Timestamp(end_date)
-            if end_date is not None
-            else pd.Timestamp.today().normalize()
-        )
-        start_date_timespan = Helper.period_start(period=timespan) if timespan else self.start_date
-        last_date = start_date_timespan
-        if self.start_date and last_date >= self.start_date:
-            last_date = self.start_date
+        start, first, self.end_date = self._history_window(timespan, start_date, end_date, warmup_days)
+        self.start_date = first
         if self.data is None or self.data.empty:
             if self.database_activation:
-                loaded = self.loadfromdatabase(database_activation=self.database_activation)
-                if loaded:
-                    if refresh and self.update(last_date):
-                        self.committodatabase()
-                        self.committodatabuffer()
-                else:
-                    if timespan is not None:
-                        self.download(timespan=timespan)
-                    else:
-                        self.download_range(start_date = self.start_date, end_date = pd.Timestamp.today())
-                    self.committodatabase()
-                    self.committodatabuffer()
+                self.loadfromdatabase()
             elif self.Engine is not None:
-                self.data = self.loadfromdatabuffer()
-            else:
-                raise RuntimeError(f"No available data for {self.symbol}")
-        elif refresh and self.update(last_date):
-            self.committodatabase()
-            self.committodatabuffer()
+                self.adddata(self.loadfromdatabuffer())
+        updated = refresh and self.update(first, self.end_date, pro=pro, snapshot=snapshot)
         if self.data is None or self.data.empty:
-            raise RuntimeError(f"No available data for {self.symbol}")
+            raise ValueError(f"No usable {self.provider} bars for {self.symbol}. Enable Refresh market data and check the dates.")
+        if self.database_activation and start is not None and self.data.loc[start:self.end_date].empty:
+            raise ValueError(f"No {self.provider} bars for {self.symbol} in the requested window. Check the dates or refresh the cache.")
+        if updated:
+            self.committodatabuffer()
+
+    @staticmethod
+    def initialize_group(stocks, *, timespan=None, start_date=None, end_date=None, refresh=False):
+        """Prepare a universe and share short Tushare refreshes by trading date."""
+        needs_by_date = {}
+        codes_by_stock = {}
+        stock_requests = 0
+        needs_sdk = False
+        checkpoint = next((stock.checkpoint for stock in stocks if stock.checkpoint), None)
+        if refresh:
+            for stock in stocks:
+                if stock.provider != "tushare":
+                    continue
+                if checkpoint:
+                    checkpoint()
+                if stock.data is None:
+                    stock.loadfromdatabase()
+                _, first, end = stock._history_window(timespan, start_date, end_date, 300)
+                ranges = stock._missing_ranges(first, end)
+                if not ranges:
+                    continue
+                needs_sdk = True
+                if stock.is_index:
+                    continue
+                code = tushare_symbol(stock.symbol)
+                codes_by_stock[stock] = code
+                stock_requests += len(ranges)
+                for first, last in ranges:
+                    for date in pd.bdate_range(first, last):
+                        needs_by_date.setdefault(date, set()).add(code)
+        shared = (len(needs_by_date) <= stock_requests
+                  and any(len(codes) > 1 for codes in needs_by_date.values()))
+        pro = tushare_pro() if needs_sdk else None
+        snapshots = _daily_snapshots(pro, needs_by_date, checkpoint) if shared else {}
+        for stock in stocks:
+            snapshot = snapshots.get(codes_by_stock[stock], pd.DataFrame()) if shared and stock in codes_by_stock else None
+            stock.initialize(timespan=timespan, start_date=start_date, end_date=end_date,
+                             refresh=refresh, pro=pro, snapshot=snapshot)
 
     def committodatabuffer(self) -> None:
         if self.Engine is not None and self.data is not None:

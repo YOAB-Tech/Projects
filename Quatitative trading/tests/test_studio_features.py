@@ -212,7 +212,7 @@ class StudioResearchFeatureTests(unittest.TestCase):
                 preset = presets.save_preset(
                     "Quality momentum",
                     "quick",
-                    {"products": ["gyfl"], "strategies": ["MACDStrategy"]},
+                    {"products": ["工业富联"], "strategies": ["MACDStrategy"]},
                 )
                 self.assertEqual(presets.load()["presets"][0]["id"], preset["id"])
                 metadata = run_metadata.update(

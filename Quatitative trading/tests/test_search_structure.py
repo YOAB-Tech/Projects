@@ -26,10 +26,12 @@ def reduced_settings(results_root):
         {
             "RESULTS_ROOT": Path(results_root),
             "STOCK_DICTIONARY": {
-                "gyfl": "601138.SS",
-                "jhgf": "600160.SS",
+                "工业富联": "601138.SS",
+                "巨化股份": "600160.SS",
             },
             "INDEX_DICTIONARY": {"szzs": "000001.SS"},
+            "ENGINE_SETTINGS": {**config.ENGINE_SETTINGS, "refresh": False},
+            "STAGE1_ACTIVATED": True,
             "TOP_SUBSET_COUNT": 1,
             "RANDOM_CONFIGURATIONS_PER_SUBSET": 2,
             "STAGE1_USE_DEFAULT_CONFIGURATIONS": False,
@@ -107,7 +109,7 @@ class ProductUniverseTests(unittest.TestCase):
     def test_config_has_unique_symbols_and_database_tables(self):
         symbols = list(config.STOCK_DICTIONARY.values())
         names = list(config.STOCK_DICTIONARY)
-        self.assertEqual(len(config.STOCK_DICTIONARY), 78)
+        self.assertEqual(len(config.STOCK_DICTIONARY), 90)
         self.assertEqual(len(set(symbols)), len(symbols))
         self.assertEqual(len(set(names)), len(names))
         connection = sqlite3.connect(config.DATABASE_PATH)

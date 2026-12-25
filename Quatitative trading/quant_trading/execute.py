@@ -38,7 +38,7 @@ import time
 import numpy as np
 import pandas as pd
 
-from . import analyze
+from . import analyze, universe
 from . import config as settings
 from fool.core import Engine
 from fool.core import Stock
@@ -85,6 +85,7 @@ def _make_stock_universe(
     index_templates=None,
     run_settings=settings,
 ):
+    provider = getattr(run_settings, "DATA_PROVIDER", "yfinance")
     stocklist = []
     for name, symbol in run_settings.STOCK_DICTIONARY.items():
         data = (
@@ -97,8 +98,9 @@ def _make_stock_universe(
                 name=name,
                 index=symbol,
                 data=data,
-                databasename=str(run_settings.DATABASE_PATH),
+                databasename=run_settings.DATABASE_PATH,
                 database_activation=stock_templates is None,
+                provider=provider,
             )
         )
 
@@ -114,13 +116,19 @@ def _make_stock_universe(
                 name=name,
                 index=symbol,
                 data=data,
-                databasename=str(run_settings.DATABASE_PATH),
+                databasename=run_settings.DATABASE_PATH,
                 database_activation=index_templates is None,
+                provider=provider,
+                is_index=True,
             )
         )
 
     for stock in stocklist:
+        stock.tags = frozenset(universe.tag_list(getattr(run_settings, "STOCK_TAGS", {}).get(stock.name, [])))
         stock.addrelated(indexstocklist)
+    if stock_templates is None:
+        for stock in [*stocklist, *indexstocklist]:
+            stock.checkpoint = getattr(run_settings, "CHECKPOINT", None)
     return stocklist, indexstocklist
 
 
@@ -131,13 +139,21 @@ def _clean_market_data(data: pd.DataFrame) -> pd.DataFrame:
 
 def _prepare_data_templates(run_settings=settings):
     """Load data and calculate every indicator once for all candidates."""
-    stocklist, _ = _make_stock_universe(run_settings=run_settings)
+    stocklist, indexes = _make_stock_universe(run_settings=run_settings)
     engine = Engine.Engine()
-    engine.setup(products=stocklist, **_engine_setup_kwargs(run_settings))
-    engine.initialize(
-        refresh=bool(run_settings.ENGINE_SETTINGS.get("refresh", False)),
-        calculate_indicators=True,
-    )
+    try:
+        engine.setup(products=stocklist, **_engine_setup_kwargs(run_settings))
+        engine.initialize(
+            refresh=bool(run_settings.ENGINE_SETTINGS.get("refresh")),
+            calculate_indicators=True,
+        )
+    finally:
+        for stock in [*stocklist, *indexes]:
+            if stock.conn is not None:
+                stock.conn.close()
+    run_settings.DOWNLOADS = [
+        batch for stock in [*stocklist, *engine.portfolio.indexstock] for batch in stock.downloads
+    ]
     stock_templates = {
         stock.name: _clean_market_data(stock.data) for stock in stocklist
     }
@@ -218,6 +234,8 @@ def _run_candidate(
             _build_configured_strategy(strategy_class, configuration)
             for strategy_class in strategy_classes
         ]
+        for strategy, cls in zip(strategies, strategy_classes):
+            strategy.scope = universe.strategy_scope(run_settings, cls)
         engine.addstrategy(strategies)
         engine.initialize(
             refresh=False,
@@ -508,6 +526,7 @@ def allocate_results_directory(run_settings=settings):
 
 def _run_config_snapshot(run_settings=settings) -> dict:
     return {
+        **universe.snapshot(run_settings),
         "engine_settings": dict(run_settings.ENGINE_SETTINGS),
         "stocks": dict(run_settings.STOCK_DICTIONARY),
         "indexes": dict(run_settings.INDEX_DICTIONARY),
@@ -521,7 +540,10 @@ def _run_config_snapshot(run_settings=settings) -> dict:
             cls.__name__: deepcopy(run_settings.SEARCH_RANGES.get(cls, {}))
             for cls in run_settings.ALL_STRATEGIES
         },
-        "top_subset_count": run_settings.TOP_SUBSET_COUNT,
+        "stage1_activated": bool(getattr(run_settings, "STAGE1_ACTIVATED", True)),
+        "top_subset_count": (
+            run_settings.TOP_SUBSET_COUNT if getattr(run_settings, "STAGE1_ACTIVATED", True) else 1
+        ),
         "random_configurations_per_subset": run_settings.RANDOM_CONFIGURATIONS_PER_SUBSET,
         "stage1_use_default_configurations": bool(
             getattr(run_settings, "STAGE1_USE_DEFAULT_CONFIGURATIONS", False)
@@ -575,7 +597,7 @@ def _save_search_results(
                 leaderboard["phase"].astype(str).str.startswith("exhaustive").sum()
             ),
             "top_subsets": subset_summary.head(
-                run_settings.TOP_SUBSET_COUNT
+                run_settings.TOP_SUBSET_COUNT if getattr(run_settings, "STAGE1_ACTIVATED", True) else 1
             )["subset"].tolist(),
         },
     }
@@ -615,6 +637,8 @@ def run_strategy_search(
                 progress.preparing()
             prepare_started = time.perf_counter()
             stock_templates, index_templates = _prepare_data_templates(run_settings)
+            config_snapshot.update(universe.snapshot(run_settings))
+            _atomic_write_json(results_dir / "run_config.json", config_snapshot)
             if progress is not None:
                 progress.prepared(
                     len(run_settings.STOCK_DICTIONARY),
@@ -630,31 +654,7 @@ def run_strategy_search(
         global_best_record = None
         global_best_engine = None
         run_number = 1
-        fixed_exit_strategies = tuple(
-            dict.fromkeys(run_settings.EXIT_STRATEGIES)
-        )
-        searchable_strategies = tuple(
-            strategy_class
-            for strategy_class in run_settings.ALL_STRATEGIES
-            if strategy_class not in fixed_exit_strategies
-        )
-        start_subset_size = 0 if fixed_exit_strategies else 1
-        total_stage1_combinations = (1 << len(searchable_strategies)) - (
-            0 if fixed_exit_strategies else 1
-        )
-        use_default_stage1 = bool(
-            getattr(run_settings, "STAGE1_USE_DEFAULT_CONFIGURATIONS", False)
-        ) or int(run_settings.RANDOM_CONFIGURATIONS_PER_SUBSET) == 0
-        if int(run_settings.RANDOM_CONFIGURATIONS_PER_SUBSET) < 0:
-            raise ValueError("RANDOM_CONFIGURATIONS_PER_SUBSET must be >= 0")
-        stage1_trials_per_combination = (
-            1 if use_default_stage1 else int(run_settings.RANDOM_CONFIGURATIONS_PER_SUBSET)
-        )
-        if progress is not None:
-            progress.stage1_start(
-                total_stage1_combinations,
-                stage1_trials_per_combination,
-            )
+        stage1_activated = getattr(run_settings, "STAGE1_ACTIVATED", True)
 
         def register(record, engine, engine_keep=True):
             nonlocal global_best_record, global_best_engine
@@ -667,131 +667,178 @@ def run_strategy_search(
             if progress_callback is not None:
                 progress_callback(record)
 
-        # ---------------- Stage 1: optional factors + mandatory exits -------
-        stage1_combination_number = 0
-        for subset_size in range(
-            start_subset_size, len(searchable_strategies) + 1
-        ):
-            for searchable_subset in combinations(
-                searchable_strategies, subset_size
-            ):
-                # Exits are never optional: every combination includes both.
-                strategy_classes = (
-                    *searchable_subset,
-                    *fixed_exit_strategies,
+        if stage1_activated:
+            fixed_exit_strategies = tuple(
+                dict.fromkeys(run_settings.EXIT_STRATEGIES)
+            )
+            searchable_strategies = tuple(
+                strategy_class
+                for strategy_class in run_settings.ALL_STRATEGIES
+                if strategy_class not in fixed_exit_strategies
+            )
+            start_subset_size = 0 if fixed_exit_strategies else 1
+            total_stage1_combinations = (1 << len(searchable_strategies)) - (
+                0 if fixed_exit_strategies else 1
+            )
+            use_default_stage1 = bool(
+                getattr(run_settings, "STAGE1_USE_DEFAULT_CONFIGURATIONS", False)
+            ) or int(run_settings.RANDOM_CONFIGURATIONS_PER_SUBSET) == 0
+            if int(run_settings.RANDOM_CONFIGURATIONS_PER_SUBSET) < 0:
+                raise ValueError("RANDOM_CONFIGURATIONS_PER_SUBSET must be >= 0")
+            stage1_trials_per_combination = (
+                1 if use_default_stage1 else int(run_settings.RANDOM_CONFIGURATIONS_PER_SUBSET)
+            )
+            if progress is not None:
+                progress.stage1_start(
+                    total_stage1_combinations,
+                    stage1_trials_per_combination,
                 )
-                stage1_combination_number += 1
-                label = _strategy_label(strategy_classes)
-                trial_records = []
-                if use_default_stage1:
-                    random_configs = [
-                        _default_configuration(strategy_classes)
+
+            # ---------------- Stage 1: optional factors + mandatory exits -------
+            stage1_combination_number = 0
+            for subset_size in range(
+                start_subset_size, len(searchable_strategies) + 1
+            ):
+                for searchable_subset in combinations(
+                    searchable_strategies, subset_size
+                ):
+                    # Exits are never optional: every combination includes both.
+                    strategy_classes = (
+                        *searchable_subset,
+                        *fixed_exit_strategies,
+                    )
+                    stage1_combination_number += 1
+                    label = _strategy_label(strategy_classes)
+                    trial_records = []
+                    if use_default_stage1:
+                        random_configs = [
+                            _default_configuration(strategy_classes)
+                        ]
+                    else:
+                        random_configs = _random_configurations(
+                            strategy_classes,
+                            run_settings.RANDOM_CONFIGURATIONS_PER_SUBSET,
+                            run_settings.RANDOM_SEED,
+                            run_settings,
+                        )
+                    for trial, configuration in enumerate(random_configs):
+                        candidate_run = run_number
+                        run_number += 1
+                        if progress is not None:
+                            progress.candidate_started(
+                                candidate_run,
+                                "STAGE 1/2",
+                                (
+                                    f"combo {stage1_combination_number}/"
+                                    f"{total_stage1_combinations} | "
+                                    f"trial {trial + 1}/{len(random_configs)} | "
+                                    f"{label}"
+                                ),
+                            )
+                        record, engine = _run_candidate(
+                            strategy_classes,
+                            configuration,
+                            phase="subset_random",
+                            stock_templates=stock_templates,
+                            index_templates=index_templates,
+                            run_number=candidate_run,
+                            run_settings=run_settings,
+                        )
+                        record["subset"] = label
+                        record["trial"] = trial
+                        trial_records.append(record)
+                        register(record, engine)
+                        if progress is not None:
+                            progress.candidate_finished(
+                                record,
+                                new_global_best=record is global_best_record,
+                            )
+
+                    valid = [
+                        record
+                        for record in trial_records
+                        if np.isfinite(record["score"])
                     ]
-                else:
-                    random_configs = _random_configurations(
-                        strategy_classes,
-                        run_settings.RANDOM_CONFIGURATIONS_PER_SUBSET,
-                        run_settings.RANDOM_SEED,
-                        run_settings,
-                    )
-                for trial, configuration in enumerate(random_configs):
-                    candidate_run = run_number
-                    run_number += 1
-                    if progress is not None:
-                        progress.candidate_started(
-                            candidate_run,
-                            "STAGE 1/2",
-                            (
-                                f"combo {stage1_combination_number}/"
-                                f"{total_stage1_combinations} | "
-                                f"trial {trial + 1}/{len(random_configs)} | "
-                                f"{label}"
-                            ),
-                        )
-                    record, engine = _run_candidate(
-                        strategy_classes,
-                        configuration,
-                        phase="subset_random",
-                        stock_templates=stock_templates,
-                        index_templates=index_templates,
-                        run_number=candidate_run,
-                        run_settings=run_settings,
-                    )
-                    record["subset"] = label
-                    record["trial"] = trial
-                    trial_records.append(record)
-                    register(record, engine)
-                    if progress is not None:
-                        progress.candidate_finished(
-                            record,
-                            new_global_best=record is global_best_record,
+                    if valid:
+                        subset_summary_rows.append(
+                            {
+                                "subset_size": len(strategy_classes),
+                                "subset": label,
+                                "strategies": tuple(
+                                    cls.__name__ for cls in strategy_classes
+                                ),
+                                "trials_requested": len(random_configs),
+                                "trials_valid": len(valid),
+                                "mean_score": float(
+                                    np.mean([record["score"] for record in valid])
+                                ),
+                                "mean_total_return": float(
+                                    np.mean(
+                                        [record["total_return"] for record in valid]
+                                    )
+                                ),
+                                "mean_max_drawdown": float(
+                                    np.mean(
+                                        [record["max_drawdown"] for record in valid]
+                                    )
+                                ),
+                                "mean_final_profit": float(
+                                    np.mean(
+                                        [record["final_profit"] for record in valid]
+                                    )
+                                ),
+                                "best_trial_score": float(
+                                    max(record["score"] for record in valid)
+                                ),
+                            }
                         )
 
-                valid = [
-                    record
-                    for record in trial_records
-                    if np.isfinite(record["score"])
-                ]
-                if valid:
-                    subset_summary_rows.append(
-                        {
-                            "subset_size": len(strategy_classes),
-                            "subset": label,
-                            "strategies": tuple(
-                                cls.__name__ for cls in strategy_classes
-                            ),
-                            "trials_requested": len(random_configs),
-                            "trials_valid": len(valid),
-                            "mean_score": float(
-                                np.mean([record["score"] for record in valid])
-                            ),
-                            "mean_total_return": float(
-                                np.mean(
-                                    [record["total_return"] for record in valid]
-                                )
-                            ),
-                            "mean_max_drawdown": float(
-                                np.mean(
-                                    [record["max_drawdown"] for record in valid]
-                                )
-                            ),
-                            "mean_final_profit": float(
-                                np.mean(
-                                    [record["final_profit"] for record in valid]
-                                )
-                            ),
-                            "best_trial_score": float(
-                                max(record["score"] for record in valid)
-                            ),
-                        }
-                    )
+            subset_summary = pd.DataFrame(subset_summary_rows)
+            if subset_summary.empty:
+                raise RuntimeError("No valid strategy combination was found in stage 1")
+            subset_summary = subset_summary.sort_values(
+                ["mean_score", "mean_final_profit"],
+                ascending=False,
+            ).reset_index(drop=True)
+            subset_summary.insert(0, "rank", np.arange(1, len(subset_summary) + 1))
+            subset_summary.to_csv(results_dir / "subset_ranking.csv", index=False)
 
-        subset_summary = pd.DataFrame(subset_summary_rows)
-        if subset_summary.empty:
-            raise RuntimeError("No valid strategy combination was found in stage 1")
-        subset_summary = subset_summary.sort_values(
-            ["mean_score", "mean_final_profit"],
-            ascending=False,
-        ).reset_index(drop=True)
-        subset_summary.insert(0, "rank", np.arange(1, len(subset_summary) + 1))
-        subset_summary.to_csv(results_dir / "subset_ranking.csv", index=False)
+            class_by_name = {
+                cls.__name__: cls for cls in run_settings.ALL_STRATEGIES
+            }
+            top_subsets = []
+            for subset_label in subset_summary.head(
+                run_settings.TOP_SUBSET_COUNT
+            )["subset"]:
+                members = subset_label.split("+")
+                top_subsets.append(tuple(class_by_name[name] for name in members))
 
-        class_by_name = {
-            cls.__name__: cls for cls in run_settings.ALL_STRATEGIES
-        }
-        top_subsets = []
-        for subset_label in subset_summary.head(
-            run_settings.TOP_SUBSET_COUNT
-        )["subset"]:
-            members = subset_label.split("+")
-            top_subsets.append(tuple(class_by_name[name] for name in members))
+            if progress is not None:
+                progress.stage1_done(
+                    subset_summary,
+                    top_subsets,
+                    min(run_settings.TOP_SUBSET_COUNT, len(top_subsets)),
+                )
+        else:
+            full_subset = tuple(dict.fromkeys(run_settings.ALL_STRATEGIES))
+            if not full_subset:
+                raise ValueError("Stage 2 requires at least one strategy")
+            top_subsets = [full_subset]
+            subset_summary = pd.DataFrame([{
+                "rank": 1,
+                "subset_size": len(full_subset),
+                "subset": _strategy_label(full_subset),
+                "strategies": tuple(cls.__name__ for cls in full_subset),
+                "trials_requested": 0,
+                "trials_valid": 0,
+                "mean_score": None,
+                "mean_total_return": None,
+                "mean_max_drawdown": None,
+                "mean_final_profit": None,
+                "best_trial_score": None,
+            }])
 
         if progress is not None:
-            progress.stage1_done(
-                subset_summary,
-                top_subsets,
-                min(run_settings.TOP_SUBSET_COUNT, len(top_subsets)),
-            )
             planned_stage2 = sum(
                 sum(
                     _strategy_grid_size(strategy_class, run_settings)

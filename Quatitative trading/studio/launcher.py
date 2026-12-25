@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import errno
 import os
 from pathlib import Path
 import shutil
@@ -13,12 +14,20 @@ import webbrowser
 from .server import create_server
 
 
+DEFAULT_PORT = 8765
+FALLBACK_PORT = 8884
+
+
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
         description="Launch the local, dark Quant Trading Studio interface."
     )
     parser.add_argument("--host", default="127.0.0.1", help="Loopback host only.")
-    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument(
+        "--port",
+        type=int,
+        help=f"Bind to a specific port (0 selects any free port). Default: try {DEFAULT_PORT} first.",
+    )
     parser.add_argument(
         "--no-browser",
         action="store_true",
@@ -85,9 +94,31 @@ def open_interface(url, standalone=False):
     return False
 
 
+def _launch_server(args):
+    ports = (args.port,) if args.port is not None else (DEFAULT_PORT, FALLBACK_PORT, 0)
+    for port in ports:
+        try:
+            return create_server(host=args.host, port=port, verbose=args.verbose)
+        except OSError as error:
+            unavailable = (
+                error.errno in {errno.EADDRINUSE, errno.EACCES}
+                or getattr(error, "winerror", None) in {10013, 10048}
+            )
+            if not unavailable:
+                raise
+            if args.port is not None:
+                raise SystemExit(
+                    f"Studio cannot bind to {args.host}:{port}. "
+                    "Omit --port to try the default ports, or use --port 0."
+                ) from None
+            if port == 0:
+                raise SystemExit(f"Studio could not bind to a free loopback port: {error}") from None
+            print(f"Port {port} is unavailable. Trying another local port.", flush=True)
+
+
 def main(argv=None):
     args = parse_args(argv)
-    server = create_server(host=args.host, port=args.port, verbose=args.verbose)
+    server = _launch_server(args)
     url = f"http://{args.host}:{server.server_address[1]}"
     print(f"Quant Trading Studio: {url}", flush=True)
     print("Existing source files are not modified by this interface.", flush=True)

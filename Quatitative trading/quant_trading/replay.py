@@ -22,6 +22,7 @@ import pandas as pd
 from . import analyze
 from . import config
 from . import execute
+from fool.core.Stock import cache_path
 from .strategies import (
     canonical_strategy_subset_label,
     normalize_strategy_configuration,
@@ -98,6 +99,7 @@ def resolve_run_directory(
             item
             for item in registry.get("runs", [])
             if item.get("status") == "completed"
+            and (Path(item["directory"]) / "leaderboard.csv").is_file()
         ]
         if not completed:
             raise RuntimeError("No completed search run is registered")
@@ -215,6 +217,8 @@ def _selected_mapping(source_mapping, keys, name):
 
 
 def _validate_database_tables(products, indexes, database_path):
+    if not database_path.is_file():
+        raise ValueError(f"No price cache at {database_path}. Enable Refresh market data to download it.")
     connection = sqlite3.connect(str(database_path))
     try:
         tables = {
@@ -228,8 +232,8 @@ def _validate_database_tables(products, indexes, database_path):
     missing = [key for key in [*products, *indexes] if key not in tables]
     if missing:
         raise ValueError(
-            "Configured product/index keys have no table in stocks.db: "
-            f"{missing}"
+            f"Missing cached product or index tables in {database_path.name}: {missing}. "
+            "Enable Refresh market data to download them."
         )
 
 
@@ -275,7 +279,10 @@ def build_replay_settings(
             f"Unknown ENGINE_OVERRIDES keys: {sorted(unknown_engine)}. "
             f"Allowed: {sorted(allowed_engine_keys)}"
         )
-    _validate_database_tables(products, indexes, config.DATABASE_PATH)
+    provider = getattr(custom, "DATA_PROVIDER", config.DATA_PROVIDER)
+    database = cache_path(config.DATABASE_PATH, provider)
+    if not engine.get("refresh"):
+        _validate_database_tables(products, indexes, database)
 
     benchmark_weights = getattr(custom, "BENCHMARK_INDEX_WEIGHTS", None)
     if benchmark_weights is None:
@@ -301,6 +308,7 @@ def build_replay_settings(
     values.update(
         {
             "ENGINE_SETTINGS": engine,
+            "DATA_PROVIDER": provider,
             "STOCK_DICTIONARY": products,
             "INDEX_DICTIONARY": indexes,
             "BENCHMARK_INDEX_WEIGHTS": benchmark_weights,
@@ -315,8 +323,11 @@ def build_replay_settings(
 
 
 def settings_snapshot(run_settings, custom_module=None) -> dict:
+    from .universe import snapshot
+
     custom = custom_module
     return {
+        **snapshot(run_settings),
         "engine_settings": dict(run_settings.ENGINE_SETTINGS),
         "products": dict(run_settings.STOCK_DICTIONARY),
         "indexes": dict(run_settings.INDEX_DICTIONARY),

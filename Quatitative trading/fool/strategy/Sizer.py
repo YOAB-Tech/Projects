@@ -237,17 +237,18 @@ class Sizer:
         if self.portfolio is None:
             raise ValueError("No portfolio")
         stocks = self.portfolio.stocks
-        single_products = self._single_products
         for strategy in self.strategy:
+            limited = getattr(strategy, "scope", None) is not None
             if strategy.param[0] == "single":
                 apply = strategy.applystrategy
                 parameter = strategy.functionparameter
-                for product in single_products:
-                    apply(parameter, product, date)
+                for product in self._single_products:
+                    if not limited or strategy.accepts(product[0]):
+                        apply(parameter, product, date)
             else:
-                strategy.applystrategy(
-                    strategy.functionparameter, stocks, date
-                )
+                eligible = [s for s in stocks if strategy.accepts(s)] if limited else stocks
+                if eligible:
+                    strategy.applystrategy(strategy.functionparameter, eligible, date)
         #now we have a bunch of messy orders
         #we need to sort it in the priority here: juncture: open> middle > close, phase: exit, managed, entry, rebalance, strategy priority
         #on the top of these, juncture > phase > strategy priority

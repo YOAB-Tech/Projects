@@ -266,6 +266,7 @@ def resolve_strategy_class(spec: dict):
 def configured_strategy(spec: dict):
     strategy_class = resolve_strategy_class(spec)
     strategy = Helper.build_strategy(strategy_class)
+    strategy.scope = spec.get("scope")
     strategy.sizerparameter.update(spec.get("sizerparameter") or {})
     strategy.functionparameter.update(spec.get("functionparameter") or {})
     return strategy
@@ -348,6 +349,7 @@ def rebuild_account(
             data=frame,
             database_activation=False,
         )
+        stock.tags = frozenset(assumptions.get("stock_tags", {}).get(product_key, []))
         stock.table_name = product_key
         stock_objects.append(stock)
         stocks[product_key] = stock

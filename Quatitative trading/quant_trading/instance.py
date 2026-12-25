@@ -59,11 +59,14 @@ def run_basic_backtest(run_settings=config):
         *run_settings.BASIC_BACKTEST_STRATEGIES,
         *run_settings.EXIT_STRATEGIES,
     )
-    engine.addstrategy(
-        [Helper.build_strategy(strategy_class) for strategy_class in strategy_classes]
-    )
+    from .universe import strategy_scope
+
+    for cls in strategy_classes:
+        strategy = Helper.build_strategy(cls)
+        strategy.scope = strategy_scope(run_settings, cls)
+        engine.addstrategy(strategy)
     engine.initialize(
-        refresh=bool(run_settings.ENGINE_SETTINGS.get("refresh", False)),
+        refresh=bool(run_settings.ENGINE_SETTINGS.get("refresh")),
         calculate_indicators=True,
     )
     engine.run()

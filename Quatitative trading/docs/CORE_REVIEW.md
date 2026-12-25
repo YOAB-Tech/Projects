@@ -81,7 +81,7 @@ after the augmentation. Both produced the same result:
 | Final profit | `44697.61656045375` | `44697.61656045375` |
 | Operations | `286` | `286` |
 | Buys / sells | `159 / 127` | `159 / 127` |
-| Last operation | `dsxw`, 300 @ 79.0, 2026-12-15 | identical |
+| Last operation | `德赛西威`, 300 @ 79.0, 2026-12-15 | identical |
 
 The full test suite also passes, including T+1, partial-sale, fee/slippage,
 job-priority, strategy and replay tests.

@@ -194,7 +194,7 @@ Example refresh:
 
 ```powershell
 .\.venv\Scripts\python.exe -m quant_trading forward-test ingest `
-  --market cn_a --provider yfinance --symbols gyfl jhgf szzs
+  --market cn_a --provider yfinance --symbols 工业富联 巨化股份 szzs
 ```
 
 For the current real cache, the Shanghai index `szzs` contains one row
@@ -309,7 +309,7 @@ Create and start an account:
   --instance-id momentum-paper `
   --strategies MACDStrategy VolumeSurgeMomentumStrategy MonthlyDipBuyStrategy `
                StopLossStrategy TakeProfitStrategy `
-  --symbols gyfl jhgf `
+  --symbols 工业富联 巨化股份 `
   --start-date 2026-12-18 `
   --cash 100000 `
   --commission 0.0002 `
@@ -498,7 +498,7 @@ service = ForwardTradingService()
 service.create_instance(
     instance_id="paper-1",
     strategy_ids=["VolumeSurgeMomentumStrategy", "StopLossStrategy"],
-    symbols=["gyfl", "jhgf"],
+    symbols=["工业富联", "巨化股份"],
     start_date="2026-12-18",
     initial_capital=100_000,
     commission=0.0002,
@@ -589,7 +589,7 @@ Automated coverage in `tests/test_forward_testing.py` verifies:
 
 The complete repository suite passes: 77 tests at implementation time.
 
-A temporary real-cache verification processed `gyfl` and `jhgf` session by
+A temporary real-cache verification processed `工业富联` and `巨化股份` session by
 session from 2026-12-10 through 2026-12-18. It produced a persistent position,
 18 export files, a benchmark comparison, and a reference-backtest return
 difference of about `7.1e-10`, attributable to reported numeric rounding.

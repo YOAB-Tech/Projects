@@ -157,7 +157,7 @@ See [`STRATEGY_NAMING.md`](STRATEGY_NAMING.md) for the naming convention.
 Small robustness/performance details in the new strategy file:
 
 - Removed strategies now guard missing/suspended trading dates before lookup.
-  This is required for the newly added `htkj` and `yjkj` tables, which have a
+  This is required for the newly added `华天科技` and `扬杰科技` tables, which have a
   few suspension dates.
 - MACD reads scalar indicators through `Stock` accessors instead of building
   two pandas row Series per stock per day. Signal conditions are unchanged.

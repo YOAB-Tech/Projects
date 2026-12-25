@@ -17,7 +17,7 @@ from types import SimpleNamespace
 import time
 import traceback
 
-from quant_trading import analyze
+from quant_trading import analyze, universe
 from quant_trading import config
 from quant_trading import execute
 from quant_trading import plots
@@ -32,8 +32,34 @@ from studio import catalog, jobs
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 STUDIO_RUNS_ROOT = Path(config.RESULTS_ROOT) / "studio_runs"
-STUDIO_RUNS_DIR = STUDIO_RUNS_ROOT / "runs"
-STUDIO_INDEX = STUDIO_RUNS_ROOT / "run_index.json"
+
+
+class JobCancelled(Exception):
+    """The worker reached a safe stop point."""
+
+
+def _checkpoint(stage=None):
+    job_id = os.environ["STUDIO_JOB_ID"]
+    if jobs.cancellation_requested(job_id):
+        raise JobCancelled()
+    if stage is not None:
+        jobs.update_job(job_id, stage=stage)
+
+
+class SearchProgress(plots.SearchProgressPrinter):
+    def prepared(self, *args):
+        _checkpoint("Evaluating candidates")
+        return super().prepared(*args)
+
+    def saving(self, *args):
+        _checkpoint("Writing results")
+        return super().saving(*args)
+
+
+class ReplayProgress(plots.ReplayProgressPrinter):
+    def replay_started(self, index, total, item):
+        _checkpoint(f"Replaying candidate {index} of {total}")
+        return super().replay_started(index, total, item)
 
 
 def _now() -> str:
@@ -217,6 +243,7 @@ def _selected_strategies(options: dict):
 def _custom_module(options: dict, product_keys, score_function, score_description):
     return SimpleNamespace(
         PRODUCT_KEYS=product_keys,
+        DATA_PROVIDER=options.get("data_provider", config.DATA_PROVIDER),
         CUSTOM_PRODUCTS=None,
         INDEX_KEYS=None,
         CUSTOM_INDEXES=None,
@@ -246,6 +273,19 @@ def _build_settings(options: dict):
         product_keys=product_keys,
         engine_overrides=_clean_engine(options),
     )
+    settings.STOCK_TAGS, settings.STRATEGY_SCOPES = universe.eligibility(
+        config, options.get("stock_tags"), options.get("strategy_scopes")
+    )
+    if os.environ.get("STUDIO_JOB_ID"):
+        settings.CHECKPOINT = _checkpoint
+    if options.get("benchmark_index_weights") is not None:
+        weights = options["benchmark_index_weights"]
+        if not isinstance(weights, dict) or set(weights) - set(settings.INDEX_DICTIONARY):
+            raise ValueError("Unavailable saved benchmark")
+        settings.BENCHMARK_INDEX_WEIGHTS = {
+            key: _as_float(value, key, 0, minimum=0) for key, value in weights.items()
+        }
+    settings.SCORE_PRESET = score_name
     settings.SCORE_DESCRIPTION = score_description
     return settings, product_keys, score_function, score_description, score_name
 
@@ -276,12 +316,17 @@ def _merge_configuration(configuration: dict, overrides) -> None:
                 raise ValueError(
                     f"Unknown {name}.{parameter_type} keys: {sorted(unknown_keys)}"
                 )
-            defaults.update(deepcopy(values))
+            for key, value in values.items():
+                if isinstance(value, bool) or not isinstance(value, (float, int)) or not math.isfinite(value):
+                    raise ValueError(f"{name}.{key} must be a finite number")
+                if key in {"effective_span", "pivot_width"} and (value < 1 or int(value) != value):
+                    raise ValueError(f"{key} must be a positive integer")
+                defaults[key] = int(value) if key in {"effective_span", "pivot_width"} else value
 
 
-def _read_studio_index():
+def _read_studio_index(index_path):
     try:
-        value = json.loads(STUDIO_INDEX.read_text(encoding="utf-8"))
+        value = json.loads(index_path.read_text(encoding="utf-8"))
         if isinstance(value, dict):
             return value
     except (FileNotFoundError, OSError, json.JSONDecodeError):
@@ -290,7 +335,8 @@ def _read_studio_index():
 
 
 def _register_studio_run(run_id: str, directory: Path, **fields):
-    index = _read_studio_index()
+    index_path = directory.parent.parent / "run_index.json"
+    index = _read_studio_index(index_path)
     runs = index.setdefault("runs", [])
     existing = next((item for item in runs if item.get("run_id") == run_id), None)
     if existing is None:
@@ -305,16 +351,18 @@ def _register_studio_run(run_id: str, directory: Path, **fields):
     )
     index["latest_run_id"] = run_id
     index["updated_at"] = _now()
-    _atomic_json(STUDIO_INDEX, index)
+    _atomic_json(index_path, index)
 
 
-def _allocate_studio_run():
-    STUDIO_RUNS_DIR.mkdir(parents=True, exist_ok=True)
+def _allocate_studio_run(output_directory):
+    root = output_directory / "studio_runs" if output_directory is not None else STUDIO_RUNS_ROOT
+    runs_directory = root / "runs"
+    runs_directory.mkdir(parents=True, exist_ok=True)
     for suffix in range(100):
         run_id = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         if suffix:
             run_id = f"{run_id}_{suffix:02d}"
-        directory = STUDIO_RUNS_DIR / run_id
+        directory = runs_directory / run_id
         try:
             directory.mkdir(exist_ok=False)
             break
@@ -332,7 +380,7 @@ def _allocate_studio_run():
     return run_id, directory
 
 
-def _run_quick(options: dict):
+def _run_quick(options: dict, output_directory=None):
     settings, _, score_function, score_description, score_name = _build_settings(options)
     selected = _selected_strategies(options)
     exits = tuple(dict.fromkeys(config.EXIT_STRATEGIES))
@@ -345,7 +393,7 @@ def _run_quick(options: dict):
     configuration = execute._default_configuration(classes)
     _merge_configuration(configuration, options.get("strategy_parameters"))
 
-    run_id, directory = _allocate_studio_run()
+    run_id, directory = _allocate_studio_run(output_directory)
     jobs.update_job(os.environ.get("STUDIO_JOB_ID", ""), run_id=run_id)
     strategy_label = "+".join(cls.__name__ for cls in classes)
     print(f"[QUICK] Run {run_id} | {strategy_label}", flush=True)
@@ -355,7 +403,9 @@ def _run_quick(options: dict):
         flush=True,
     )
     try:
+        _checkpoint("Loading market data")
         stock_templates, index_templates = execute._prepare_data_templates(settings)
+        _checkpoint("Simulating historical sessions")
         print("[QUICK] Price data and indicators ready; running one backtest.", flush=True)
         record, engine = execute._run_candidate(
             classes,
@@ -369,6 +419,7 @@ def _run_quick(options: dict):
         if engine is None:
             raise RuntimeError(record.get("error") or "The backtest returned no engine")
 
+        _checkpoint("Calculating performance")
         metrics = analyze.evaluate_engine(
             engine,
             score_function=score_function,
@@ -377,6 +428,7 @@ def _run_quick(options: dict):
             include_all=True,
         )
         record.update(metrics)
+        _checkpoint("Writing results")
         engine.portfolio.equity_curve.to_csv(directory / "equity_curve.csv")
         engine.portfolio.operations.to_csv(directory / "operations.csv", index=False)
 
@@ -418,7 +470,7 @@ def _run_quick(options: dict):
         _register_studio_run(
             run_id,
             directory,
-            status="failed",
+            status="cancelled" if isinstance(error, JobCancelled) else "failed",
             completed_at=_now(),
             strategy=strategy_label,
             error=f"{type(error).__name__}: {error}",
@@ -426,7 +478,7 @@ def _run_quick(options: dict):
         raise
 
 
-def _run_replay(options: dict):
+def _run_replay(options: dict, output_directory=None):
     source_id = str(options.get("source_run") or "")
     source_run, source_directory = catalog.resolve_run("search", source_id)
     if not (source_directory / "leaderboard.csv").exists():
@@ -442,32 +494,35 @@ def _run_replay(options: dict):
         f"[REPLAY] Source {source_id} | {len(configurations)} saved configurations",
         flush=True,
     )
-    progress = plots.ReplayProgressPrinter()
+    progress = ReplayProgress()
     result = replay.replay_top_configurations(
         configurations,
         run_settings=settings,
         progress=progress,
     )
     result.source_run_dir = source_directory
+    _checkpoint("Writing results")
+    custom = _custom_module(
+        options, _selected_products(options), settings.SCORE_FUNCTION, settings.SCORE_DESCRIPTION,
+    )
+    if output_directory is not None:
+        custom.REPLAYS_SUBDIR = str(output_directory / "custom_replays")
     replay_id, directory = replay.save_replay_results(
         result,
         source_run_dir=source_directory,
-        custom_module=_custom_module(
-            options,
-            _selected_products(options),
-            settings.SCORE_FUNCTION,
-            settings.SCORE_DESCRIPTION,
-        ),
+        custom_module=custom,
     )
     jobs.update_job(os.environ.get("STUDIO_JOB_ID", ""), run_id=replay_id)
     print(f"[DONE] Replay {replay_id}: {directory}", flush=True)
     return replay_id
 
 
-def _run_search(options: dict):
+def _run_search(options: dict, output_directory=None):
     if options.get("confirmed") is not True:
         raise ValueError("Full searches require explicit confirmation")
     settings, _, _, score_description, _ = _build_settings(options)
+    if output_directory is not None:
+        settings.RESULTS_ROOT = output_directory
     selected = _selected_strategies(options)
     exits = tuple(dict.fromkeys(config.EXIT_STRATEGIES))
     settings.FACTOR_STRATEGIES = selected
@@ -502,6 +557,7 @@ def _run_search(options: dict):
         0,
         100,
     )
+    settings.STAGE1_ACTIVATED = _as_bool(options.get("stage1_activated"), config.STAGE1_ACTIVATED)
     settings.STAGE1_USE_DEFAULT_CONFIGURATIONS = _as_bool(
         options.get("stage1_defaults"),
         getattr(config, "STAGE1_USE_DEFAULT_CONFIGURATIONS", False),
@@ -512,7 +568,8 @@ def _run_search(options: dict):
     )
     result = execute.run_strategy_search(
         run_settings=settings,
-        progress=plots.SearchProgressPrinter(),
+        progress=SearchProgress(),
+        progress_callback=lambda record: _checkpoint(),
     )
     jobs.update_job(os.environ.get("STUDIO_JOB_ID", ""), run_id=result.run_id)
     return result.run_id
@@ -522,6 +579,8 @@ def run_request(request: dict):
     job_id = str(request["job_id"])
     kind = str(request["kind"])
     options = request.get("options") or {}
+    output = request.get("output_directory")
+    output_directory = Path(output) if output else None
     os.environ["STUDIO_JOB_ID"] = job_id
     jobs.update_job(
         job_id,
@@ -533,15 +592,17 @@ def run_request(request: dict):
     print(f"[STUDIO] {kind.upper()} job {job_id}", flush=True)
     started = time.perf_counter()
     try:
+        _checkpoint("Preparing")
         if kind == "quick":
-            run_id = _run_quick(options)
+            run_id = _run_quick(options, output_directory)
         elif kind == "replay":
-            run_id = _run_replay(options)
+            run_id = _run_replay(options, output_directory)
         elif kind == "search":
-            run_id = _run_search(options)
+            run_id = _run_search(options, output_directory)
         else:
             raise ValueError(f"Unknown job kind: {kind}")
         elapsed = time.perf_counter() - started
+        _checkpoint()
         jobs.update_job(
             job_id,
             status="completed",
@@ -549,9 +610,17 @@ def run_request(request: dict):
             completed_at=_now(),
             elapsed_seconds=round(elapsed, 3),
             error=None,
+            stage=None,
         )
         print(f"[STUDIO] Completed in {elapsed:.2f} s: {run_id}", flush=True)
         return run_id
+    except JobCancelled:
+        print("[STUDIO] Stopped at a safe checkpoint.", flush=True)
+        jobs.update_job(
+            job_id, status="cancelled", completed_at=_now(), stage=None,
+            elapsed_seconds=round(time.perf_counter() - started, 3), error=None,
+        )
+        return None
     except Exception as error:
         elapsed = time.perf_counter() - started
         traceback.print_exc()

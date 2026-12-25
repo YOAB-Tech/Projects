@@ -7,7 +7,7 @@ products, engine settings and score formula, then run:
 
 Useful commands:
     python -m quant_trading replay --dry-run
-    python -m quant_trading replay --top 5 --products gyfl,lxjm,zghx,cjdl,zsyh
+    python -m quant_trading replay --top 5 --products 工业富联,立讯精密,中国化学,长江电力,招商银行
     python -m quant_trading replay --run-id 20261217_215359_989700 --no-plot
     python -m quant_trading replay --cash 200000 --commission 0.0003 --slippage 0.001
 """
@@ -17,10 +17,7 @@ from __future__ import annotations
 import argparse
 import time
 
-from . import config
-from . import custom_replay
-from . import plots
-from . import replay
+from quant_trading import custom_replay, plots, replay, config
 
 
 def parse_args(argv=None):

@@ -64,6 +64,7 @@ await check("Subperiod views render monthly, quarterly, yearly and custom", asyn
       () => document.querySelectorAll("#research-pane-subperiods tbody tr").length > 0,
     );
   }
+  await page.click(".v5-research-period summary");
   await page.fill("#researchStartDate", "2025-01-01");
   await page.fill("#researchEndDate", "2025-12-31");
   await page.click("#researchAnalyze");

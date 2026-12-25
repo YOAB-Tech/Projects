@@ -11,7 +11,7 @@ import threading
 import numpy as np
 import pandas as pd
 
-from quant_trading import config
+from quant_trading import config, universe
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -135,14 +135,70 @@ def _normalize_timestamp(value):
     return text.replace("T", " ")[:19]
 
 
-def list_runs():
+def trash_path(directory):
+    return directory.with_name(".trash-" + directory.name)
+
+
+def _present(directory):
+    return directory.is_dir() or trash_path(directory).is_dir()
+
+
+def _index_runs(path, managed_jobs, registered_roots, kind, relative_path):
+    seen = set()
+    index = _read_json_cached(path)
+    if isinstance(index, dict):
+        for item in index.get("runs", []):
+            seen.add(item.get("run_id"))
+            yield item
+    for job in managed_jobs:
+        if job.get("kind") != kind:
+            continue
+        root = Path(job["output_directory"])
+        index = _read_json_cached(root / relative_path)
+        if not isinstance(index, dict):
+            continue
+        for item in index.get("runs", []):
+            run_id = item.get("run_id")
+            if run_id != job.get("run_id") or run_id in seen or not item.get("directory"):
+                continue
+            directory = Path(item["directory"]).resolve()
+            if directory.is_relative_to(root) and _present(directory):
+                seen.add(run_id)
+                yield item
+    for root in registered_roots:
+        index_path = root / relative_path
+        if index_path == path:
+            continue
+        index = _read_json_cached(index_path)
+        if not isinstance(index, dict):
+            continue
+        for item in index.get("runs", []):
+            run_id = item.get("run_id")
+            if not isinstance(run_id, str) or run_id in seen:
+                continue
+            runs_dir = index_path.parent / (config.RUNS_SUBDIR if kind == "search" else "runs")
+            directory = (runs_dir / run_id).resolve()
+            if directory.parent == runs_dir and _present(directory):
+                seen.add(run_id)
+                yield {**item, "directory": str(directory)}
+
+
+def list_runs(*, trashed=False):
+    from studio import jobs, storage
+
     runs = []
     seen = set()
+    registered_roots = storage.result_roots()
+    managed_jobs = [
+        job for job in jobs.job_records()
+        if job.get("status") == "completed" and job.get("output_directory")
+    ]
 
     # Registered search runs.
-    search_index = _read_json_cached(RESULTS_ROOT / config.RUN_INDEX_FILENAME)
-    if isinstance(search_index, dict):
-        for item in search_index.get("runs", []):
+    if search_items := list(_index_runs(
+        RESULTS_ROOT / config.RUN_INDEX_FILENAME, managed_jobs, registered_roots, "search", config.RUN_INDEX_FILENAME,
+    )):
+        for item in search_items:
             directory = Path(str(item.get("directory", "")))
             if not str(directory):
                 continue
@@ -185,12 +241,18 @@ def list_runs():
             seen.add((run["source"], run["id"]))
 
     # Registered custom replays.
-    replay_index = _read_json_cached(CUSTOM_REPLAYS_ROOT / "run_index.json")
-    if isinstance(replay_index, dict):
-        for item in replay_index.get("runs", []):
+    if replay_items := list(_index_runs(
+        CUSTOM_REPLAYS_ROOT / "run_index.json", managed_jobs, registered_roots, "replay", "custom_replays/run_index.json",
+    )):
+        for item in replay_items:
             directory = Path(str(item.get("directory", "")))
             run_id = str(item.get("run_id") or directory.name)
             best_score = _json_number(item.get("best_custom_score"), 6)
+            top = {}
+            try:
+                top = _replay_row(directory)
+            except (ValueError, FileNotFoundError, KeyError):
+                pass
             runs.append(
                 {
                     "id": run_id,
@@ -203,8 +265,8 @@ def list_runs():
                     "best_run": item.get("best_source_run"),
                     "best_strategy": "Top-N saved configurations",
                     "best_score": best_score,
-                    "best_total_return": None,
-                    "best_max_drawdown": None,
+                    "best_total_return": _json_number(top.get("total_return"), 8),
+                    "best_max_drawdown": _json_number(top.get("max_drawdown"), 8),
                     "total_candidates": item.get("replayed_count"),
                     "has_subset_ranking": False,
                     "has_leaderboard": (directory / "replayed_leaderboard.csv").exists(),
@@ -214,9 +276,10 @@ def list_runs():
             seen.add(("replay", run_id))
 
     # Registered Quick Backtest runs created by the Studio.
-    studio_index = _read_json_cached(STUDIO_RUNS_ROOT / "run_index.json")
-    if isinstance(studio_index, dict):
-        for item in studio_index.get("runs", []):
+    if studio_items := list(_index_runs(
+        STUDIO_RUNS_ROOT / "run_index.json", managed_jobs, registered_roots, "quick", "studio_runs/run_index.json",
+    )):
+        for item in studio_items:
             directory = Path(str(item.get("directory", "")))
             run_id = str(item.get("run_id") or directory.name)
             runs.append(
@@ -270,6 +333,8 @@ def list_runs():
             }
         )
 
+    runs = [r for r in runs if (r["source"] != "legacy" and not Path(r["directory"]).exists()
+            and trash_path(Path(r["directory"])).is_dir()) == trashed]
     source_order = {"search": 0, "replay": 1, "studio": 2, "legacy": 3}
     status_order = {"running": 0, "completed": 1, "failed": 2}
     runs.sort(
@@ -305,7 +370,7 @@ def _equity_payload(frame: pd.DataFrame):
     points = []
     for timestamp, row in frame.iterrows():
         def val(name):
-            return _json_number(row.get(name, 0.0), 4)
+            return _json_number(row.get(name))
         points.append(
             {
                 "date": pd.Timestamp(timestamp).strftime("%Y-%m-%d"),
@@ -333,7 +398,7 @@ def _operations_payload(frame: pd.DataFrame):
             {
                 "name": str(row.get("name", "")),
                 "date": date,
-                "price": _json_number(row.get("price"), 4),
+                "price": _json_number(row.get("price")),
                 "volume": int(_finite(row.get("volume"), 0)),
                 "buy": bool(row.get("buy", False)),
                 "totalprice": _json_number(row.get("totalprice"), 2),
@@ -394,13 +459,39 @@ def _quick_detail(run, directory):
     }
 
 
-def run_detail(source: str, run_id: str):
+def _replay_row(directory, candidate=None):
+    frame = _read_csv_cached(directory / "replayed_leaderboard.csv")
+    if frame.empty:
+        raise ValueError("Replay has no candidates")
+    if "custom_rank" not in frame:
+        frame = frame.sort_values(["score", "final_profit"], ascending=False, kind="stable")
+        frame["custom_rank"] = range(1, len(frame) + 1)
+    rank = 1 if candidate is None else int(candidate)
+    rows = frame.loc[frame["custom_rank"] == rank]
+    if len(rows) != 1:
+        raise ValueError(f"No unique replay candidate at rank {rank}")
+    return rows.iloc[0].to_dict()
+
+
+def _replay_path(directory, folder, candidate):
+    row = _replay_row(directory, candidate)
+    # Replay ranking may invert the original ranking encoded in both filenames.
+    number = int(row["source_run"])
+    if "source_rank" in row:
+        return directory / folder / f"rank_{int(row['source_rank']):02d}_source_run_{number}.csv"
+    matches = list((directory / folder).glob(f"rank_*_source_run_{number}.csv"))
+    if len(matches) != 1:
+        raise FileNotFoundError(f"Could not identify {folder} for source #{number}")
+    return matches[0]
+
+
+def run_detail(source: str, run_id: str, candidate=None):
     run, directory = resolve_run(source, run_id)
     base = {
         "run": run,
         "directory": str(directory),
         "files": sorted(
-            str(path.relative_to(directory))
+            path.relative_to(directory).as_posix()
             for path in directory.rglob("*")
             if path.is_file() and len(path.relative_to(directory).parts) <= 2
         ),
@@ -435,7 +526,7 @@ def run_detail(source: str, run_id: str):
         best_payload = None
         metrics = {}
         if not leaderboard_df.empty:
-            top = leaderboard_df.sort_values(["score", "final_profit"], ascending=False).iloc[0]
+            top = _replay_row(directory, candidate)
             metrics = {k: top[k] for k in leaderboard_df.columns if k != "configuration_json"}
             best_payload = {
                 "selection_metric": replay_config.get("settings", {}).get("score_description"),
@@ -449,6 +540,7 @@ def run_detail(source: str, run_id: str):
             "best_strategy": best_payload,
             "metrics": metrics,
             "run_config": replay_config,
+            "candidate": metrics.get("custom_rank"),
             "leaderboard": _leaderboard_payload(leaderboard_df, 100),
         })
 
@@ -459,6 +551,16 @@ def run_detail(source: str, run_id: str):
         if (directory / "leaderboard.csv").exists()
         else pd.DataFrame()
     )
+    if candidate is not None:
+        rows = leaderboard_df.loc[leaderboard_df["run"] == int(candidate)]
+        if len(rows) != 1:
+            raise ValueError("Unknown search candidate")
+        row = rows.iloc[0].to_dict()
+        best_strategy = {
+            "record": row,
+            "configuration": json.loads(row.get("configuration_json") or "{}"),
+            "selection_metric": run_config.get("selection_metric"),
+        }
     metrics = (best_strategy or {}).get("record", {}) if isinstance(best_strategy, dict) else {}
     if not metrics and not leaderboard_df.empty:
         top = leaderboard_df.sort_values(["score", "final_profit"], ascending=False).iloc[0]
@@ -486,20 +588,12 @@ def run_equity(source: str, run_id: str, candidate_run=None):
     run, directory = resolve_run(source, run_id)
     if source == "studio":
         path = directory / "equity_curve.csv"
+    elif source == "replay":
+        path = _replay_path(directory, "equity_curves", candidate_run)
     elif candidate_run is not None:
         path = directory / "equity_curves" / f"run_{int(candidate_run):05d}.csv"
         if not path.exists():
             raise FileNotFoundError(f"No saved equity curve for candidate run {candidate_run}")
-    elif source == "replay":
-        curves = sorted((directory / "equity_curves").glob("*.csv"))
-        if not curves:
-            raise FileNotFoundError("No saved replay equity curves")
-        matches = sorted(
-            (directory / "equity_curves").glob(
-                f"rank_{int(candidate_run):02d}_source_run_*.csv"
-            )
-        )
-        path = matches[0] if matches else curves[0]
     else:
         path = directory / "best_equity_curve.csv"
     if not path.exists():
@@ -515,20 +609,53 @@ def run_operations(source: str, run_id: str, candidate_run=None):
     if source == "studio":
         path = directory / "operations.csv"
     elif source == "replay":
-        rank = 1 if candidate_run is None else int(candidate_run)
-        matches = sorted(
-            (directory / "operations").glob(
-                f"rank_{rank:02d}_source_run_*.csv"
-            )
-        )
-        if not matches:
-            return []
-        path = matches[0]
+        path = _replay_path(directory, "operations", candidate_run)
+    elif candidate_run is not None and str(candidate_run) != str(run.get("best_run")):
+        # Historical searches only persist fills for the winner.
+        return []
     else:
         path = directory / "best_operations.csv"
     if not path.exists():
         return []
-    return _json_safe(_operations_payload(pd.read_csv(path)))
+    try:
+        return _json_safe(_operations_payload(pd.read_csv(path)))
+    except pd.errors.EmptyDataError:
+        return []
+
+
+def move_local_run(source, run_id, *, restore=False):
+    """Rename a registered result next to its index. Keep the index for undo."""
+    from studio import jobs, storage
+
+    if source not in {"search", "studio", "replay"} or not re.fullmatch(r"\d{8}_\d{6}_\d{6}(?:_\d+)?", run_id):
+        raise ValueError("Choose an individual timestamped backtest")
+    with jobs._CREATE_LOCK:
+        runs = list_runs(trashed=restore)
+        item = next((r for r in runs if r["id"] == run_id and r["source"] == source), None)
+        if not item or item["status"] not in {"completed", "failed", "cancelled", "interrupted"}:
+            raise ValueError("Run is unavailable or still active")
+        folder = {"search": config.RUNS_SUBDIR, "studio": "studio_runs/runs",
+                  "replay": "custom_replays/runs"}[source]
+        roots = [RESULTS_ROOT, *storage.result_roots()]
+        for job in jobs.job_records():
+            if job.get("run_id") == run_id and job.get("output_directory"):
+                roots.append(Path(job["output_directory"]))
+        path = Path(item["directory"]).absolute()
+        if path not in [root.resolve() / folder / run_id for root in roots]:
+            raise ValueError("Directory does not belong to a registered results root")
+        for job in jobs._active_jobs():
+            if job.get("run_id") == run_id or (
+                source == "search" and job["kind"] == "replay"
+                and jobs.get_request(job["job_id"])["options"].get("source_run") == run_id
+            ):
+                raise ValueError("An active job uses this run")
+        original, destination = path, trash_path(path)
+        if restore:
+            original, destination = destination, original
+        if original.resolve() != original or not original.is_dir() or destination.exists():
+            raise ValueError("Run folder is missing, redirected or already occupied")
+        original.rename(destination)
+        return {"id": run_id, "directory": str(destination), "restored": restore}
 
 
 def products_catalog():
@@ -599,7 +726,12 @@ def strategy_catalog():
 
 
 def defaults_catalog():
+    tags, scopes = universe.eligibility(config)
     return _json_safe({
+        "stock_tags": tags,
+        "strategy_scopes": scopes,
+        "data_provider": config.DATA_PROVIDER,
+        "stage1_activated": config.STAGE1_ACTIVATED,
         "engine": config.ENGINE_SETTINGS,
         "timespan": config.BACKTEST_TIMESPAN,
         "random_configurations_per_subset": config.RANDOM_CONFIGURATIONS_PER_SUBSET,

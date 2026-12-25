@@ -29,21 +29,22 @@ from studio import (
     research as research_api,
     research_store,
     run_metadata,
+    storage,
 )
 
 
 STATIC_ROOT = (Path(__file__).resolve().parent / "static").resolve()
 MAX_REQUEST_BYTES = 1_000_000
 RUN_ROUTE = re.compile(
-    r"^/api/runs/(search|replay|studio|legacy)/([^/]+)(?:/(equity|operations|analytics|research))?/?$"
+    r"^/api/runs/(search|replay|studio|legacy)/([^/]+)(?:/(equity|operations|analytics|research|inspection))?/?$"
 )
 JOB_ROUTE = re.compile(r"^/api/jobs/([^/]+)(?:/(log))?/?$")
-JOB_ACTION_ROUTE = re.compile(r"^/api/jobs/([^/]+)/(retry)/?$")
+JOB_ACTION_ROUTE = re.compile(r"^/api/jobs/([^/]+)/(retry|cancel)/?$")
 FORWARD_GET_ROUTE = re.compile(
     r"^/api/forward-tests/([^/]+)(?:/(inspect|positions|orders|executions|signals|sessions|trades|report|analytics|export|corrections))?/?$"
 )
 FORWARD_POST_ROUTE = re.compile(
-    r"^/api/forward-tests/([^/]+)/(start|pause|resume|stop|archive|run|clone)/?$"
+    r"^/api/forward-tests/([^/]+)/(start|pause|resume|stop|archive|run|clone|export)/?$"
 )
 
 
@@ -120,7 +121,7 @@ class StudioHandler(BaseHTTPRequestHandler):
             "::1",
         }
 
-    def _read_json_body(self):
+    def _read_json_body(self, max_bytes=MAX_REQUEST_BYTES):
         content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip()
         if content_type.lower() != "application/json":
             raise ValueError("Content-Type must be application/json")
@@ -128,7 +129,7 @@ class StudioHandler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError as error:
             raise ValueError("Invalid Content-Length") from error
-        if length < 0 or length > MAX_REQUEST_BYTES:
+        if length < 0 or length > max_bytes:
             raise ValueError("Request body is too large")
         try:
             return json.loads(self.rfile.read(length).decode("utf-8"))
@@ -188,13 +189,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._json(forward_api.list_instances())
                 return
             if route == "/api/forward-tests/ingestion":
-                service = forward_api._service()
-                self._json(
-                    {
-                        "runs": service.store.list_ingestion_runs(),
-                        "products": service.store.list_ingestion_products(),
-                    }
-                )
+                self._json(forward_api.ingestion_history())
                 return
             forward_match = FORWARD_GET_ROUTE.match(route)
             if forward_match:
@@ -210,7 +205,7 @@ class StudioHandler(BaseHTTPRequestHandler):
             if route == "/api/runs":
                 metadata = run_metadata.load_all().get("runs", {})
                 runs = []
-                for run in catalog.list_runs():
+                for run in catalog.list_runs(trashed=query.get("trash") == ["1"]):
                     identity = f"{run['source']}:{run['id']}"
                     runs.append(
                         {
@@ -228,7 +223,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 source, run_id, action = match.groups()
                 run_id = unquote(run_id)
                 if action is None:
-                    detail = catalog.run_detail(source, run_id)
+                    detail = catalog.run_detail(source, run_id, (query.get("candidate") or [None])[0])
                     detail["run"]["metadata"] = run_metadata.get(source, run_id)
                     self._json(detail)
                 else:
@@ -238,7 +233,11 @@ class StudioHandler(BaseHTTPRequestHandler):
                             candidate = int(query["candidate"][0])
                         except ValueError as error:
                             raise ValueError("candidate must be an integer") from error
-                    if action == "equity":
+                    if action == "inspection":
+                        data = analytics.inspect_run(source, run_id, candidate)
+                        data["detail"]["run"]["metadata"] = run_metadata.get(source, run_id)
+                        self._json(data)
+                    elif action == "equity":
                         self._json(
                             catalog.run_equity(
                                 source,
@@ -282,6 +281,9 @@ class StudioHandler(BaseHTTPRequestHandler):
             if route == "/api/defaults":
                 self._json(catalog.defaults_catalog())
                 return
+            if route == "/api/storage":
+                self._json(storage.describe())
+                return
             if route == "/api/preferences":
                 self._json(
                     {
@@ -291,15 +293,15 @@ class StudioHandler(BaseHTTPRequestHandler):
                 )
                 return
             if route == "/api/market/overview":
-                self._json(market.overview())
+                self._json(market.overview((query.get("provider") or ["yfinance"])[0]))
                 return
             if route == "/api/market/series":
                 key = (query.get("key") or [""])[0]
                 range_name = (query.get("range") or ["6m"])[0]
-                self._json(market.series(key, range_name))
+                self._json(market.series(key, range_name, (query.get("provider") or ["yfinance"])[0]))
                 return
             if route == "/api/datasets":
-                self._json(market.datasets())
+                self._json(market.datasets((query.get("provider") or ["yfinance"])[0]))
                 return
             if route == "/api/presets":
                 self._json(presets.load())
@@ -343,6 +345,17 @@ class StudioHandler(BaseHTTPRequestHandler):
             self._error("Cross-origin requests are not allowed", HTTPStatus.FORBIDDEN)
             return
         route = urlparse(self.path).path
+        if route in {"/api/runs/trash", "/api/runs/restore"}:
+            try:
+                data = self._read_json_body()
+                if data.get("confirm") is not True:
+                    raise ValueError("Confirm the selected run first")
+                self._json(catalog.move_local_run(
+                    str(data.get("source")), str(data.get("id")), restore=route.endswith("/restore")
+                ))
+            except (ValueError, KeyError, OSError) as error:
+                self._error(str(error), HTTPStatus.BAD_REQUEST)
+            return
         if route == "/api/forward-tests":
             try:
                 body = self._read_json_body()
@@ -404,6 +417,26 @@ class StudioHandler(BaseHTTPRequestHandler):
                     f"{type(error).__name__}: {error}",
                     HTTPStatus.INTERNAL_SERVER_ERROR,
                 )
+            return
+        if route in {"/api/storage", "/api/storage/ensure", "/api/storage/browse", "/api/storage/open", "/api/storage/export"}:
+            try:
+                if route == "/api/storage":
+                    body = self._read_json_body()
+                    if isinstance(body, dict) and "paths" in body:
+                        response = storage.save(body["paths"], create_missing=body.get("create_missing") is True)
+                    else:
+                        response = storage.save(body)
+                elif route.endswith("/export"):
+                    response = storage.save_export(self._read_json_body(max_bytes=64 * 1024 * 1024))
+                else:
+                    response = storage.directory_action(route.rsplit("/", 1)[-1], self._read_json_body())
+                self._json(response)
+            except storage.MissingDirectories as error:
+                self._json({"error": str(error), "missing_directories": error.paths}, HTTPStatus.CONFLICT)
+            except ValueError as error:
+                self._error(str(error), HTTPStatus.BAD_REQUEST)
+            except OSError as error:
+                self._error(str(error), HTTPStatus.BAD_REQUEST)
             return
         if route == "/api/preferences":
             try:
@@ -522,8 +555,9 @@ class StudioHandler(BaseHTTPRequestHandler):
                 if action == "retry":
                     job = jobs.retry_job(unquote(job_id))
                     self._json({"job": job}, status=HTTPStatus.ACCEPTED)
-                else:
-                    raise ValueError("Unsupported job action")
+                elif action == "cancel":
+                    job = jobs.cancel_job(unquote(job_id))
+                    self._json({"job": job}, status=HTTPStatus.ACCEPTED)
             except KeyError as error:
                 self._error(str(error), HTTPStatus.NOT_FOUND)
             except ValueError as error:

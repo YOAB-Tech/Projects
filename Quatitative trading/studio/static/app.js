@@ -22,16 +22,21 @@
   };
 
   const WORKSPACE_LABELS = {
-    home: "Overview",
+    home: "Home",
+    library: "Library",
     market: "Market lab",
-    backtests: "Backtest workspace",
+    backtests: "Backtests",
     research: "Research Lab",
     compare: "Run comparison",
     strategies: "Strategy library",
     datasets: "Dataset explorer",
+    forward: "Forward testing",
   };
 
   const DEFAULT_PREFERENCES = {
+    interface_font: "system",
+    data_font: "cascadia",
+    workspace_backdrop: "solid",
     theme: "modern",
     text_scale: 1.36,
     style_version: 1,
@@ -76,6 +81,7 @@
     runSort: "newest",
     tradeQuery: "",
     tradeSide: "all",
+    fillsPage: 0,
     jobs: [],
     selectedJobId: null,
     drawerOpen: false,
@@ -89,7 +95,7 @@
     activeWorkspace: "home",
     market: null,
     marketSeries: null,
-    marketKey: "gyfl",
+    marketKey: "工业富联",
     marketRange: "6m",
     marketSearch: "",
     marketSort: "return_20d",
@@ -119,7 +125,6 @@
     datasetQuery: "",
     datasetFilter: "all",
     presets: [],
-    formMode: "basic",
     savedLayouts: [],
     research: null,
     researchRunKey: "",
@@ -159,28 +164,27 @@
     return Number.isFinite(number) ? number : fallback;
   }
 
+  const numberFormats = new Map();
+  const integerFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+  const moneyFormat = new Intl.NumberFormat("en-US", { style: "currency", currency: "CNY" });
+
   function formatNumber(value, digits = 2) {
     const number = finiteNumber(value);
     if (number === null) return "—";
-    if (
-      state.preferences.number_format === "compact"
-      && Math.abs(number) >= 10_000
-    ) {
-      return new Intl.NumberFormat("en-US", {
-        notation: "compact",
-        maximumFractionDigits: Math.max(1, digits - 1),
-      }).format(number);
+    const compact = state.preferences.number_format === "compact" && Math.abs(number) >= 10_000;
+    const key = `${digits}:${compact}`;
+    if (!numberFormats.has(key)) {
+      numberFormats.set(key, new Intl.NumberFormat("en-US", compact
+        ? { notation: "compact", maximumFractionDigits: Math.max(1, digits - 1) }
+        : { minimumFractionDigits: digits, maximumFractionDigits: digits }));
     }
-    return new Intl.NumberFormat("en-US", {
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits,
-    }).format(number);
+    return numberFormats.get(key).format(number);
   }
 
   function formatInteger(value) {
     const number = finiteNumber(value);
     if (number === null) return "—";
-    return new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(number);
+    return integerFormat.format(number);
   }
 
   function formatPct(value, digits = 2, signed = false) {
@@ -200,12 +204,7 @@
     if (compact && Math.abs(number) >= 100_000) {
       return `¥${(number / 1000).toFixed(1)}k`;
     }
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "CNY",
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(number);
+    return moneyFormat.format(number);
   }
 
   function formatDate(value, includeTime = false) {
@@ -268,7 +267,9 @@
       payload = null;
     }
     if (!response.ok) {
-      throw new Error(payload?.error || `Request failed (${response.status})`);
+      const error = new Error(payload?.error || `Request failed (${response.status})`);
+      error.missingDirectories = payload?.missing_directories;
+      throw error;
     }
     setConnection(true);
     return payload;
@@ -296,13 +297,19 @@
     });
   }
 
+  const activeJob = (job) => ["queued", "running", "cancellation_requested"].includes(job.status);
+  const executionSettings = createExecutionSettings(api);
+
   function showInspectorView() {
+    document.body.dataset.backtestView = "analysis";
     state.view = "inspector";
     showWorkspace("backtests", { preserveLab: true });
     setActiveNav("inspector");
-    if (location.hash) {
-      history.replaceState(null, "", location.pathname + location.search);
-    }
+    const run = state.selectedRun;
+    const hash = run
+      ? `#run/${encodeURIComponent(run.source)}/${encodeURIComponent(run.id)}`
+      : "#backtests";
+    history.replaceState(null, "", `${location.pathname}${location.search}${hash}`);
     $("#formView").hidden = true;
     if (state.detail) {
       $("#inspector").hidden = false;
@@ -311,6 +318,16 @@
       $("#inspector").hidden = true;
       $("#emptyState").hidden = false;
     }
+  }
+
+  const librarySelected = new Set();
+
+  function refreshCompareSelection() {
+    const count = librarySelected.size;
+    const button = $("#compareSelectedRuns");
+    button.textContent = `Compare selected (${count})`;
+    button.disabled = count < 2;
+    $("#trashSelected").disabled = count === 0;
   }
 
   function renderRuns() {
@@ -337,10 +354,11 @@
       if (state.runSort === "return") return (finiteNumber(right.best_total_return) ?? -Infinity) - (finiteNumber(left.best_total_return) ?? -Infinity);
       if (state.runSort === "drawdown") return (finiteNumber(right.best_max_drawdown) ?? -Infinity) - (finiteNumber(left.best_max_drawdown) ?? -Infinity);
       if (state.runSort === "strategy") return String(left.best_strategy || "").localeCompare(String(right.best_strategy || ""));
-      return String(right.created_at || "").localeCompare(String(left.created_at || ""));
+      return (Date.parse(right.created_at) || 0) - (Date.parse(left.created_at) || 0);
     });
 
     $("#runCount").textContent = String(state.runs.length);
+    refreshCompareSelection();
     const list = $("#runList");
     if (!runs.length) {
       list.innerHTML = '<div class="no-results">No saved runs match this filter.</div>';
@@ -351,35 +369,28 @@
         && state.selectedRun.source === run.source
         && state.selectedRun.id === run.id;
       const status = String(run.status || "unknown").toLowerCase();
+      const key = compareKey(run);
       return `
+        <div class="v5-run-row">
+        <input type="checkbox" data-library-select="${escapeAttr(key)}" aria-label="Compare run ${escapeAttr(run.id)}" ${librarySelected.has(key) ? "checked" : ""} ${status !== "completed" || run.metadata?.archived ? "disabled" : ""}>
         <button class="run-item${active ? " is-active" : ""}" type="button"
           data-run-source="${escapeAttr(run.source)}" data-run-id="${escapeAttr(run.id)}">
-          <div class="run-item-top">
-            <span class="run-item-source">${escapeHtml(SOURCE_LABELS[run.source] || run.source)} · ${escapeHtml(run.kind || "")}</span>
-            <span class="run-item-top-right"><span class="run-favorite${run.metadata?.favorite ? " is-active" : ""}" data-favorite-run="${escapeAttr(`${run.source}|${run.id}`)}" title="Favorite">${run.metadata?.favorite ? "★" : "☆"}</span><span class="status-dot ${escapeAttr(status)}">${escapeHtml(statusLabel(status))}</span></span>
-          </div>
-          <h3>${escapeHtml(run.id)}</h3>
-          <div class="run-item-meta">
-            <span>${escapeHtml(run.best_strategy || run.kind || "Backtest")}</span>
-            <span>${escapeHtml(formatDate(run.created_at))}</span>
-          </div>
-          <div class="run-item-metrics">
-            <div class="run-metric">
-              <span>Score</span>
-              <b>${run.best_score == null ? "—" : escapeHtml(formatNumber(run.best_score, 3))}</b>
-            </div>
-            <div class="run-metric">
-              <span>Total return</span>
-              <b class="${tone(run.best_total_return)}">${escapeHtml(formatPct(run.best_total_return, 2, true))}</b>
-            </div>
-          </div>
-        </button>`;
+          <span class="v5-run-name"><b>${escapeHtml(run.id)}</b><small>${escapeHtml(SOURCE_LABELS[run.source] || run.source)}</small></span>
+          <span class="v5-run-strategy" title="${escapeAttr(run.best_strategy || "")}">${escapeHtml(run.source === "replay" ? `Top-N · winner #${run.best_run}` : (run.best_strategy || run.kind).replaceAll("Strategy", "").replaceAll("+", " · "))}</span>
+          <span class="v5-run-date">${escapeHtml(formatDate(run.created_at))}</span>
+          <span class="v5-run-return ${tone(run.best_total_return)}">${escapeHtml(formatPct(run.best_total_return, 2, true))}</span>
+          <span class="v5-run-drawdown">${escapeHtml(formatPct(run.best_max_drawdown))}</span>
+          <span class="v5-run-state status-dot ${escapeAttr(status)}">${escapeHtml(statusLabel(status))}</span>
+          <span class="run-favorite${run.metadata?.favorite ? " is-active" : ""}" data-favorite-run="${escapeAttr(`${run.source}|${run.id}`)}" title="Favorite">${run.metadata?.favorite ? "★" : "☆"}</span>
+        </button></div>`;
     }).join("");
   }
 
   async function loadRuns(selectNewest = false) {
     const payload = await api("/api/runs");
     state.runs = payload.runs || [];
+    const comparable = new Set(comparableRuns().map(compareKey));
+    for (const key of librarySelected) if (!comparable.has(key)) librarySelected.delete(key);
     renderRuns();
     renderHomeDashboard();
     renderComparePicker();
@@ -410,46 +421,47 @@
     return null;
   }
 
-  async function openRun(source, runId) {
-    showInspectorView();
-    $("#emptyState").hidden = true;
-    state.selectedRun = { source, id: runId };
-    state.candidate = null;
-    renderRuns();
-    $("#runTitle").textContent = "Loading run…";
-    $("#runSubtitle").textContent = "Reading saved metrics and curve.";
-    $("#inspector").hidden = false;
+  let runRequest = 0;
+  async function openRun(source, runId, candidate = null) {
+    const request = ++runRequest;
+    const inspector = $("#inspector");
+    inspector.setAttribute("aria-busy", "true");
+    inspector.inert = true;
     try {
-      const detail = await api(`/api/runs/${encodeURIComponent(source)}/${encodeURIComponent(runId)}`);
-      if (!state.selectedRun || state.selectedRun.source !== source || state.selectedRun.id !== runId) return;
+      const query = candidate == null ? "" : `?candidate=${encodeURIComponent(candidate)}`;
+      const url = `/api/runs/${encodeURIComponent(source)}/${encodeURIComponent(runId)}`;
+      const {detail, equity, operations, analytics} = await api(url + "/inspection" + query);
+      if (request !== runRequest) return;
+      state.selectedRun = {source, id: runId};
       state.detail = detail;
-      state.candidate = null;
-      const actualSource = detail.run?.source || source;
-      const candidate = actualSource === "search"
-        ? (detail.best_strategy?.record?.run ?? candidateForRow(source, detail.leaderboard?.rows?.[0]))
-        : null;
-      // Use the guaranteed best curve by default. A candidate is selected only
-      // when the saved curve selector is changed.
-      const candidateQuery = "";
-      const [equity, operations, analytics] = await Promise.all([
-        api(`/api/runs/${encodeURIComponent(actualSource)}/${encodeURIComponent(runId)}/equity${candidateQuery}`)
-          .catch(() => ({ dates: [], points: [] })),
-        api(`/api/runs/${encodeURIComponent(actualSource)}/${encodeURIComponent(runId)}/operations${candidateQuery}`)
-          .catch(() => []),
-        api(`/api/runs/${encodeURIComponent(actualSource)}/${encodeURIComponent(runId)}/analytics${candidateQuery}`)
-          .catch(() => ({ trades: [], derived_metrics: {}, replay: { timeline: [] } })),
-      ]);
+      state.candidate = detail.candidate ?? candidate;
       state.equity = equity;
-      state.operations = Array.isArray(operations) ? operations : [];
-      state.analytics = analytics || { trades: [], derived_metrics: {}, replay: { timeline: [] } };
+      state.operations = operations;
+      state.analytics = analytics;
       state.selectedTradeId = null;
+      state.fillsPage = 0;
+      $("#tradeDetail").hidden = true;
+      $("#runDetails").hidden = true;
+      $("#toggleRunDetails").setAttribute("aria-expanded", "false");
       resetReplay();
+      renderRuns();
       renderInspector();
+      if ($("#pane-analytics").classList.contains("is-active")) renderAnalyticsCharts(analytics);
     } catch (error) {
-      $("#inspector").hidden = true;
-      $("#emptyState").hidden = false;
+      if (request !== runRequest) return;
+      if (state.detail) renderCandidateSelector(state.detail);
       showToast(error.message, "error");
+    } finally {
+      if (request === runRequest) {
+        inspector.removeAttribute("aria-busy");
+        inspector.inert = false;
+      }
     }
+  }
+
+  function selectCandidate(value) {
+    const {source, id} = state.detail.run;
+    return openRun(source, id, value === "" ? null : Number(value));
   }
 
   function renderInspector() {
@@ -466,7 +478,18 @@
 
     $("#runSourceLabel").textContent = `${SOURCE_LABELS[run.source] || run.source} RUN`;
     $("#runStatusLabel").textContent = String(run.status || "unknown").toUpperCase();
-    $("#runTitle").textContent = strategyName;
+    $("#runTitle").textContent = strategyName.replaceAll("Strategy", "").replaceAll("+", " · ");
+    $("#runTitle").title = strategyName;
+    $("#replayThisRun").hidden = run.source !== "search";
+    $("#newQuickFromRun").hidden = run.source === "legacy";
+    $("#candidateIdentity").textContent = run.source === "replay"
+      ? `Replay #${metrics.custom_rank} · source #${metrics.source_run} · original rank ${metrics.source_rank}`
+      : run.source === "search" ? `Search candidate #${metrics.run}` : run.kind;
+    $("#candidateSlot").append($("#candidateControl"));
+    $("#derivedTradesEmpty").textContent = state.analytics.fills_unavailable
+      ? "Only the winning search candidate has saved fills. Replay this configuration to inspect trades."
+      : "No closed trades recorded.";
+    renderRisk();
     $("#runId").textContent = run.id;
     const candidateCount = detail.leaderboard?.total ?? run.total_candidates;
     $("#runSubtitle").textContent = [
@@ -486,6 +509,7 @@
     renderConfiguration(detail);
     renderFiles(detail);
     renderDossier(detail, metrics, strategyName);
+    panels.open();
     renderEquityCharts(state.equity);
     $("#tradeCount").textContent = String(state.operations.length);
     $("#derivedTradeCount").textContent = String(state.analytics?.trades?.length || 0);
@@ -550,51 +574,21 @@
       control.hidden = true;
       return;
     }
-    const options = ['<option value="">Saved best curve</option>'];
-    rows.slice(0, 80).forEach((row, index) => {
+    const options = source === "replay" ? [] : ['<option value="">Saved best curve</option>'];
+    rows.forEach((row, index) => {
       const candidate = candidateForRow(source, row);
       if (candidate == null) return;
       const score = row.score == null ? "—" : formatNumber(row.score, 3);
       const label = source === "search"
         ? `#${formatInteger(row.run)} · ${row.strategy || "candidate"} · ${score}`
         : `rank ${row.custom_rank || index + 1} · source #${row.source_run ?? "—"} · ${score}`;
-      options.push(`<option value="${escapeAttr(candidate)}">${escapeHtml(label)}</option>`);
+      const missing = source === "search" && !detail.files.includes("equity_curves/run_" + String(candidate).padStart(5, "0") + ".csv");
+      const unavailable = missing || Boolean(row.error);
+      options.push(`<option value="${escapeAttr(candidate)}" ${unavailable ? "disabled" : ""}>${escapeHtml(label)}${unavailable ? " · no curve" : ""}</option>`);
     });
     select.innerHTML = options.join("");
     select.value = state.candidate == null ? "" : String(state.candidate);
     control.hidden = false;
-  }
-
-  async function selectCandidate(candidate) {
-    if (!state.detail) return;
-    const source = state.detail.run.source;
-    const runId = state.detail.run.id;
-    state.candidate = candidate === "" ? null : Number(candidate);
-    try {
-      const query = state.candidate == null ? "" : `?candidate=${encodeURIComponent(state.candidate)}`;
-      const [equity, operations, analytics] = await Promise.all([
-        api(`/api/runs/${encodeURIComponent(source)}/${encodeURIComponent(runId)}/equity${query}`),
-        api(`/api/runs/${encodeURIComponent(source)}/${encodeURIComponent(runId)}/operations${query}`),
-        api(`/api/runs/${encodeURIComponent(source)}/${encodeURIComponent(runId)}/analytics${query}`),
-      ]);
-      state.equity = equity;
-      state.operations = Array.isArray(operations) ? operations : [];
-      state.analytics = analytics;
-      state.selectedTradeId = null;
-      resetReplay();
-      renderTrades();
-      renderDerivedTradeInspector();
-      renderDerivedMetrics();
-      renderEquityCharts(equity);
-      renderLeaderboard(state.detail);
-      if ($("#pane-analytics")?.classList.contains("is-active")) {
-        renderAnalyticsCharts(state.analytics);
-      }
-      $("#tradeCount").textContent = String(state.operations.length);
-      $("#derivedTradeCount").textContent = String(state.analytics?.trades?.length || 0);
-    } catch (error) {
-      showToast(error.message, "error");
-    }
   }
 
   function disposeCharts() {
@@ -636,11 +630,12 @@
   function chartOptions(container, showTime) {
     const background = state.preferences.chart_background || cssColor("--bg", "#080605");
     const gridColor = state.preferences.chart_grid
-      ? "rgba(126, 93, 72, .22)"
+      ? cssColor("--chart-grid-color", "rgba(126, 93, 72, .22)")
       : "rgba(0, 0, 0, 0)";
     const border = cssColor("--line", "#2b1f19");
     const muted = cssColor("--muted", "#8f7d72");
     const soft = cssColor("--text-soft", "#c7b9ae");
+    const crosshairLabel = cssColor("--chart-crosshair-label", soft);
     const fontSize = numberValue(state.preferences.chart_font_size, 11);
     return {
       width: Math.max(100, container.clientWidth),
@@ -648,7 +643,7 @@
       layout: {
         background: { color: background },
         textColor: muted,
-        fontFamily: '"Cascadia Mono", Consolas, monospace',
+        fontFamily: cssColor("--mono", '"Cascadia Mono", Consolas, monospace'),
         fontSize,
       },
       grid: {
@@ -657,8 +652,8 @@
       },
       crosshair: {
         mode: 1,
-        vertLine: { color: muted, width: 1, style: 3, labelBackgroundColor: soft },
-        horzLine: { color: muted, width: 1, style: 3, labelBackgroundColor: soft },
+        vertLine: { color: state.preferences.crosshair_color, width: 1, style: 3, labelBackgroundColor: crosshairLabel },
+        horzLine: { color: state.preferences.crosshair_color, width: 1, style: 3, labelBackgroundColor: crosshairLabel },
       },
       rightPriceScale: {
         borderColor: border,
@@ -669,7 +664,7 @@
         visible: showTime,
         timeVisible: false,
         rightOffset: 2,
-        minBarSpacing: 2,
+        minBarSpacing: 0.15,
       },
       handleScroll: { mouseWheel: true, pressedMouseMove: true },
       handleScale: { mouseWheel: true, pinch: true, axisPressedMouseMove: true },
@@ -746,6 +741,17 @@
       equityChart.timeScale().fitContent();
       drawdownChart.timeScale().fitContent();
 
+      let syncing = false;
+      function syncRange(source, target) {
+        source.timeScale().subscribeVisibleLogicalRangeChange(range => {
+          if (syncing || !range) return;
+          syncing = true;
+          try { target.timeScale().setVisibleLogicalRange(range); }
+          finally { syncing = false; }
+        });
+      }
+      syncRange(equityChart, drawdownChart);
+      syncRange(drawdownChart, equityChart);
       equityChart.subscribeCrosshairMove((param) => {
         const readout = $("#equityReadout b");
         if (!param.time || !param.point) {
@@ -764,10 +770,18 @@
         drawdownSeries,
       };
 
+      updateEquityChartAppearance();
+      let needsFit = true;
       if (window.ResizeObserver) {
         const resize = () => {
-          equityChart.applyOptions({ width: Math.max(100, equityElement.clientWidth) });
-          drawdownChart.applyOptions({ width: Math.max(100, drawdownElement.clientWidth) });
+          if (!equityElement.clientWidth) return;
+          equityChart.resize(equityElement.clientWidth, equityElement.clientHeight);
+          drawdownChart.resize(drawdownElement.clientWidth, drawdownElement.clientHeight);
+          if (needsFit) {
+            needsFit = false;
+            equityChart.timeScale().fitContent();
+            drawdownChart.timeScale().fitContent();
+          }
         };
         const observer = new ResizeObserver(resize);
         observer.observe(equityElement);
@@ -786,15 +800,19 @@
       if (state.equity) renderEquityCharts(state.equity);
       return;
     }
-    refs.equityChart.applyOptions(chartOptions(equityElement, false));
-    refs.drawdownChart.applyOptions(chartOptions(drawdownElement, true));
+    const {layout, grid, crosshair} = chartOptions(equityElement, false);
+    refs.equityChart.applyOptions({layout, grid, crosshair});
+    refs.drawdownChart.applyOptions({layout, grid, crosshair});
     const accent = cssColor("--cyan", "#35b8b0");
     const down = cssColor("--down", "#f0646c");
     refs.equitySeries.applyOptions({
       lineColor: accent,
+      topColor: state.preferences.area_fill ? accent + "35" : "transparent",
+      bottomColor: "transparent",
       lineWidth: numberValue(state.preferences.chart_line_width, 2),
     });
     refs.drawdownSeries.applyOptions({
+      topColor: "transparent", bottomColor: state.preferences.area_fill ? down + "45" : "transparent",
       lineColor: down,
     });
   }
@@ -831,8 +849,7 @@
       </tr>`).join("");
     $("#derivedTradesEmpty").hidden = rows.length !== 0;
     $("#derivedTradeCount").textContent = String(trades.length);
-    const selected = trades.find((trade) => trade.trade_id === Number(state.selectedTradeId));
-    if (selected) showTradeDetail(selected.trade_id);
+    if (state.selectedTradeId == null) $("#tradeDetail").hidden = true;
   }
 
   function showTradeDetail(tradeId) {
@@ -852,8 +869,11 @@
       row.classList.toggle("is-selected", Number(row.dataset.derivedTradeId) === trade.trade_id);
     });
     const detail = $("#tradeDetail");
+    detail.hidden = false;
+    panels.focusTrade(trade);
+    $("#tradeChartTitle").textContent = `${String(trade.symbol).toUpperCase()} · trade price`;
     detail.innerHTML = `
-      <div class="trade-detail-head"><div><span class="eyebrow">TRADE ${escapeHtml(trade.trade_id)}</span><h3>${escapeHtml(String(trade.symbol).toUpperCase())} · LONG</h3></div><div class="trade-nav"><button class="small-button" data-trade-nav="-1" type="button" ${index === 0 ? "disabled" : ""}>←</button><button class="small-button" data-trade-nav="1" type="button" ${index === trades.length - 1 ? "disabled" : ""}>→</button></div></div>
+      <div class="trade-detail-head"><div><span class="eyebrow">TRADE ${escapeHtml(trade.trade_id)} · ${escapeHtml($("#candidateIdentity").textContent)}</span><h3>${escapeHtml(String(trade.symbol).toUpperCase())} · LONG</h3></div><div class="trade-nav"><button class="small-button" data-close-trade type="button" aria-label="Close trade">×</button><button class="small-button" data-trade-nav="-1" type="button" ${index === 0 ? "disabled" : ""}>←</button><button class="small-button" data-trade-nav="1" type="button" ${index === trades.length - 1 ? "disabled" : ""}>→</button></div></div>
       <div class="trade-detail-price"><strong class="${tone(trade.net_pnl)}">${escapeHtml(formatMoney(trade.net_pnl, true))}</strong><span class="${tone(trade.return)}">${escapeHtml(formatPct(trade.return, 2, true))}</span></div>
       <dl class="trade-detail-facts">
         <div><dt>Entry</dt><dd>${escapeHtml(trade.entry_date)} · ${escapeHtml(formatNumber(trade.entry_price, 3))}</dd></div>
@@ -863,84 +883,28 @@
         <div><dt>Exit strategy</dt><dd title="${escapeAttr(exitAttribution)}">${escapeHtml(exitAttribution)}</dd></div>
         <div><dt>Exit execution</dt><dd>${escapeHtml(trade.exit_execution_id || "Unavailable")}</dd></div>
         <div><dt>Gross P&amp;L</dt><dd>${escapeHtml(formatMoney(trade.gross_pnl, true))}</dd></div>
+        <div><dt>Entry costs</dt><dd>${escapeHtml(formatMoney(trade.entry_fees))}</dd></div>
         <div><dt>Exit costs</dt><dd>${escapeHtml(formatMoney(trade.fees, true))}</dd></div>
         <div><dt>Holding</dt><dd>${escapeHtml(formatInteger(trade.holding_days))} calendar days</dd></div>
       </dl>
-      <div class="pane-caption"><span>Saved-price context</span><span>${state.preferences.show_trade_markers ? "Markers on" : "Markers off"}</span></div>
-      <div id="tradePriceChart" class="trade-price-chart"><div class="chart-empty">Loading cached prices…</div></div>
       <p class="derived-note">Average-cost closed trade derived from saved fills, run commission and stamp settings. Exit reason is unavailable in the current output schema.</p>`;
-    renderTradePriceChart(trade);
+    const fills = trade.entry_fills || [];
+    detail.insertAdjacentHTML("beforeend", `<h4>Entry fills · original quantities</h4>${fills.map(fill =>
+      `<p>${escapeHtml(fill.date)} · ${formatInteger(fill.volume)} × ${formatNumber(fill.price, 4)}<br>${escapeHtml(fill.strategy_name || "Unavailable")} · ${escapeHtml(fill.execution_id || "ID unavailable")}</p>`
+    ).join("")}`);
+    const selected = $(".derived-trade-row.is-selected");
+    if (selected) selected.closest(".table-scroll").scrollTop = Math.max(0, selected.offsetTop - 45);
+    $("#tradeChartPanel").scrollIntoView({block:"nearest"});
   }
 
-  async function renderTradePriceChart(trade) {
-    const host = $("#tradePriceChart");
-    if (!host) return;
-    try {
-      const payload = await api(`/api/market/series?key=${encodeURIComponent(trade.symbol)}&range=all`);
-      if (!state.selectedTradeId || Number(state.selectedTradeId) !== trade.trade_id) return;
-      const candles = payload.candles || [];
-      const entryIndex = candles.findIndex((item) => item.time >= trade.entry_date);
-      const exitIndex = candles.findIndex((item) => item.time >= trade.exit_date);
-      const start = Math.max(0, (entryIndex >= 0 ? entryIndex : 0) - 25);
-      const end = Math.min(candles.length, (exitIndex >= 0 ? exitIndex : candles.length - 1) + 20);
-      const visible = candles.slice(start, end);
-      host.innerHTML = "";
-      if (!visible.length) {
-        host.innerHTML = '<div class="chart-empty">No cached candles are available for this symbol.</div>';
-        return;
-      }
-      if (state.tradeCharts) state.tradeCharts.forEach((chart) => { try { chart.remove(); } catch { /* removed */ } });
-      const options = chartOptions(host, true);
-      options.height = Math.max(220, host.clientHeight);
-      const chart = LightweightCharts.createChart(host, options);
-      const up = cssColor("--up", "#39c98a");
-      const down = cssColor("--down", "#f0646c");
-      const series = chart.addCandlestickSeries({
-        upColor: up,
-        downColor: down,
-        wickUpColor: up,
-        wickDownColor: down,
-        borderVisible: false,
-        priceFormat: {
-          type: "price",
-          precision: numberValue(state.preferences.chart_precision, 2),
-          minMove: 10 ** -numberValue(state.preferences.chart_precision, 2),
-        },
-      });
-      series.setData(visible);
-      if (state.preferences.show_trade_markers) {
-        const markers = [];
-        if (visible.some((item) => item.time === trade.entry_date)) {
-          const entryLabel = trade.entry_strategy_name
-            ? `ENTRY · ${String(trade.entry_strategy_name).slice(0, 20)}`
-            : "ENTRY · attribution unavailable";
-          markers.push({
-            time: trade.entry_date,
-            position: "belowBar",
-            color: strategyColor(trade.entry_strategy_id),
-            shape: "arrowUp",
-            text: entryLabel,
-          });
-        }
-        if (visible.some((item) => item.time === trade.exit_date)) {
-          const exitLabel = trade.exit_strategy_name
-            ? `EXIT · ${String(trade.exit_strategy_name).slice(0, 20)}`
-            : "EXIT · attribution unavailable";
-          markers.push({
-            time: trade.exit_date,
-            position: "aboveBar",
-            color: strategyColor(trade.exit_strategy_id),
-            shape: "arrowDown",
-            text: exitLabel,
-          });
-        }
-        if (markers.length) series.setMarkers(markers);
-      }
-      chart.timeScale().fitContent();
-      state.tradeCharts = [chart];
-    } catch (error) {
-      if (host) host.innerHTML = `<div class="chart-empty">${escapeHtml(error.message)}</div>`;
-    }
+  function renderRisk() {
+    const episodes = state.analytics.drawdown_episodes || [];
+    const totals = state.analytics.symbol_pnl || [];
+    $("#pane-risk").innerHTML = `<div class="risk-layout"><section><h3>Drawdown episodes</h3>
+      <table class="data-table"><thead><tr><th>Peak</th><th>Trough</th><th>Depth</th><th>Recovery</th></tr></thead><tbody>
+      ${episodes.map(row => `<tr><td>${row.peak}</td><td>${row.trough}</td><td class="negative">${formatPct(row.depth,2)}</td><td>${row.recovery || "Open"}</td></tr>`).join("")}
+      </tbody></table></section><section><h3>Realized net P&amp;L by stock</h3>
+      ${totals.map(row => `<button class="v5-link-row" data-pnl-symbol="${escapeAttr(row.symbol)}"><span>${escapeHtml(row.symbol)}</span><span class="${tone(row.net_pnl)}">${formatMoney(row.net_pnl)}</span></button>`).join("") || "No saved closed trades."}</section></div>`;
   }
 
   function renderDerivedMetrics() {
@@ -1022,7 +986,7 @@
     });
     const years = [...byYear.keys()].sort();
     host.innerHTML = `<div class="heatmap-row heatmap-header"><span></span>${months.map((month) => `<i>${month}</i>`).join("")}<i>Year</i></div>${years.map((year) => {
-      const annual = [...byYear.get(year).values()].reduce((value, item) => value * (1 + (item || 0)), 1) - 1;
+      const annual = state.analytics.yearly_returns.find(row => row.year === year)?.return;
       return `<div class="heatmap-row"><b>${year}</b>${months.map((_, index) => {
         const value = byYear.get(year).get(index + 1);
         const strength = value == null ? 0 : Math.min(80, Math.abs(value) * 420 + 8);
@@ -1137,8 +1101,17 @@
       if (state.tradeSide === "sell" && row.buy) return false;
       return !query || String(row.name || "").toLowerCase().includes(query);
     });
+    const pageSize = 100;
+    const lastPage = Math.max(0, Math.ceil(rows.length / pageSize) - 1);
+    state.fillsPage = Math.min(lastPage, Math.max(0, state.fillsPage));
+    const first = state.fillsPage * pageSize;
+    const page = rows.slice(first, first + pageSize);
+    $("#fillsPagination").hidden = rows.length <= pageSize;
+    $("#fillsPrevious").disabled = state.fillsPage === 0;
+    $("#fillsNext").disabled = state.fillsPage === lastPage;
+    $("#fillsRange").textContent = page.length ? `${first + 1}–${first + page.length} of ${rows.length}` : "";
     const body = $("#tradesTable tbody");
-    body.innerHTML = rows.map((row) => `
+    body.innerHTML = page.map((row) => `
       <tr>
         <td>${escapeHtml(row.date || "—")}</td>
         <td><span class="${row.buy ? "side-buy" : "side-sell"}">${row.buy ? "BUY" : "SELL"}</span></td>
@@ -1213,14 +1186,14 @@
       <th class="${numeric.has(column.key) ? "num" : ""}">${escapeHtml(column.label)}</th>`).join("")}</tr>`;
     $("tbody", table).innerHTML = rows.map((row) => {
       const candidate = candidateForRow(detail.run.source, row);
-      const selected = state.candidate != null && String(candidate) === String(state.candidate);
+      const selected = String(candidate) === String(state.candidate ?? detail.run.best_run);
       const clickable = detail.run.source === "search" || detail.run.source === "replay";
       return `<tr class="leaderboard-row${selected ? " is-selected" : ""}" data-candidate="${escapeAttr(candidate ?? "")}" data-clickable="${clickable && candidate != null}">
         ${columns.map((column) => {
           const extra = column.key === "error"
             ? " secondary"
             : numeric.has(column.key) ? " num" : "";
-          return `<td class="${extra.trim()}">${leaderboardCell(column.key, row[column.key])}</td>`;
+          return `<td class="${extra.trim()}" title="${escapeAttr(row[column.key] ?? "")}">${leaderboardCell(column.key, row[column.key])}</td>`;
         }).join("")}
       </tr>`;
     }).join("");
@@ -1269,9 +1242,10 @@
       ["Candidates", formatInteger(detail.leaderboard?.total ?? run.total_candidates)],
       ["Best run", record.run ?? run.best_run ?? "—"],
       ["Saved artifacts", String(detail.files?.length || 0)],
+      ["Output folder", detail.directory || run.directory || "—"],
     ];
     $("#dossierFacts").innerHTML = facts.map(([label, value]) => `
-      <div><dt>${escapeHtml(label)}</dt><dd title="${escapeAttr(value)}">${escapeHtml(value)}</dd></div>`).join("");
+      <div><dt>${escapeHtml(label)}</dt><dd${label === "Output folder" ? ' class="storage-path"' : ""} title="${escapeAttr(value)}">${escapeHtml(value)}</dd></div>`).join("");
     const status = String(run.status || "unknown").toLowerCase();
     const chip = $("#dossierStatus");
     chip.textContent = status;
@@ -1316,6 +1290,8 @@
   function scoreDescription() {
     return state.defaults?.score_description || "Calculated by SCORE_FUNCTION in config.py.";
   }
+
+  const editor = createRunEditor({state, api, applyPresetToForm, showToast, escapeHtml, renderQuickSummary});
 
   function productSelector(kind, selectedAll = true) {
     const selected = new Set(selectedAll ? state.products.map((item) => item.key) : []);
@@ -1390,7 +1366,7 @@
       <div style="margin-top:10px">
         <label class="check-field">
           <input data-engine="refresh" type="checkbox"${engine.refresh ? " checked" : ""}>
-          <span>Refresh market data from the configured source before running <small>— normally leave off to use data/stocks.db.</small></span>
+          <span>Refresh market data <small>Fetch missing dates from the selected provider. Clear this to reuse its cached history.</small></span>
         </label>
       </div>`;
   }
@@ -1415,21 +1391,13 @@
       </div>`;
   }
 
-  function scoringPanel(kind, withAdvanced = false) {
+  function scoringPanel(kind) {
     return `
       <div class="field wide">
         <label for="${escapeAttr(kind)}-score" class="field-label">Score preset</label>
         <select id="${escapeAttr(kind)}-score" data-score-preset>${scoreOptions("config")}</select>
         <div class="score-description" data-score-description>${escapeHtml(scoreDescription())}</div>
       </div>
-      ${withAdvanced ? `
-        <div class="advanced-block">
-          <div class="field">
-            <span>Optional strategy parameter overrides (JSON)</span>
-            <textarea data-advanced-json spellcheck="false" placeholder='{"MACDStrategy":{"sizerparameter":{"buy_parameter":0.3}}}'></textarea>
-            <small>Only active strategies and existing parameter keys are accepted. Empty uses each strategy class default.</small>
-          </div>
-        </div>` : ""}
       <div class="notice" style="margin-top:12px;margin-bottom:0">
         <strong>${escapeHtml(kind === "replay" ? "Scoring only affects replay ranking." : "Scoring becomes the selection metric.")}</strong>
         The saved <code>config.py</code> score remains the default. No Python expression is entered or evaluated by the browser.
@@ -1441,6 +1409,7 @@
   }
 
   function renderDesk(kind) {
+    document.body.dataset.backtestView = "form";
     state.view = kind;
     showWorkspace("backtests", { preserveLab: true });
     if (location.hash !== `#${kind}`) {
@@ -1458,17 +1427,17 @@
     const meta = {
       quick: {
         eyebrow: "SINGLE BACKTEST",
-        title: "Quick backtest desk",
+        title: "Quick backtest",
         subtitle: "Run one explicit strategy configuration against a selected product universe and execution model.",
       },
       replay: {
         eyebrow: "SAVED CONFIGURATION REPLAY",
-        title: "Top-N replay desk",
+        title: "Top-N replay",
         subtitle: "Re-test saved high-scoring search configurations under new products, dates, costs or a different score.",
       },
       search: {
         eyebrow: "TWO-STAGE SEARCH",
-        title: "Strategy search desk",
+        title: "Strategy search",
         subtitle: "Run Stage 1 subset ranking followed by Stage 2 parameter tuning in a dedicated result directory.",
       },
     }[kind];
@@ -1480,13 +1449,10 @@
     const allFactors = state.defaults?.factor_strategies || [];
     if (kind === "quick") {
       $("#deskBody").innerHTML = `
-        <form id="deskForm" data-kind="quick" data-mode="basic">
+        <form id="deskForm" data-kind="quick">
           <div class="desk-config-tools">
-            <div class="form-mode-tabs" aria-label="Configuration detail level">
-              <button class="is-active" data-form-mode="basic" type="button">Basic</button>
-              <button data-form-mode="advanced" type="button">Advanced</button>
-              <button data-form-mode="expert" type="button">Expert</button>
-            </div>
+            <div class="previous-run"><select id="loadPastRun" aria-label="Load past configuration">
+              <option value="">Load a past run…</option></select><small id="configOrigin">Project defaults</small></div>
             <div class="preset-tools">
               <select data-preset-select aria-label="Saved configuration presets"><option value="">Load saved preset…</option>${presetOptions("quick")}</select>
               <input data-preset-name type="text" maxlength="80" placeholder="Preset name">
@@ -1525,14 +1491,14 @@
                 <div class="form-panel-head">
                   <div><span class="eyebrow">RANKING</span><h2>Score & parameters</h2></div>
                 </div>
-                <div class="form-panel-body"><div class="field-grid">${scoringPanel("quick", true)}</div></div>
+                <div class="form-panel-body"><div class="field-grid">${scoringPanel("quick")}</div></div>
               </section>
               <section class="form-panel config-summary-panel">
                 <div class="form-panel-head"><div><span class="eyebrow">PRE-FLIGHT</span><h2>Configuration summary</h2></div><p>Validated by the existing worker</p></div>
                 <div class="form-panel-body"><div id="deskSummary" class="config-summary"></div></div>
               </section>
               <div class="form-actions">
-                <p>A quick test saves to <code>backtest_results/studio_runs</code> and takes roughly one backtest after the shared data preparation.</p>
+                <p>Review the setup and output folder before starting.</p>
                 <div class="form-action-buttons">
                   <button class="button secondary" type="button" data-desk-cancel>Cancel</button>
                   <button class="button primary" type="submit">Run quick backtest</button>
@@ -1651,13 +1617,16 @@
                       <span>Random seed</span>
                       <input data-search="random_seed" type="number" min="0" step="1" value="${escapeAttr(state.defaults?.random_seed ?? 20110923)}">
                     </label>
-                    <label class="field wide" style="grid-column:span 2">
+                    <div class="field wide" style="grid-column:span 2">
                       <span>Stage 1 configuration mode</span>
-                      <span class="check-field">
+                      <label class="check-field">
+                        <input data-stage-one type="checkbox" ${state.defaults.stage1_activated ? "checked" : ""}>
+                        <span>Run stage 1 subset screening</span></label>
+                      <label class="check-field">
                         <input data-search="stage1_defaults" type="checkbox"${state.defaults?.stage1_use_default_configurations ? " checked" : ""}>
                         <span>Use strategy class defaults for each subset once</span>
-                      </span>
-                    </label>
+                      </label>
+                    </div>
                   </div>
                 </div>
               </section>
@@ -1694,10 +1663,31 @@
           </div>
         </form>`;
     }
+    executionSettings.mountRunOutput($("#deskForm"), kind);
     if (kind === "quick") {
-      applyFormMode("basic");
-      renderQuickSummary();
+      const form = $("#deskForm");
+      const [market, strategy, execution, scoring] = $$(".form-panel:not(.config-summary-panel)", form);
+      market.before(strategy);
+      for (const [panel, label] of [
+        [market, "Market and data"],
+        [execution, "Capital and execution"],
+        [scoring, "Selection score"],
+      ]) {
+        const disclosure = document.createElement("details");
+        disclosure.dataset.deskDisclosure = "";
+        disclosure.className = "v5-desk-disclosure";
+        const summary = document.createElement("summary");
+        summary.textContent = label;
+        panel.replaceWith(disclosure);
+        disclosure.append(summary, panel);
+      }
+      const parameterPanel = document.createElement("section");
+      parameterPanel.className = "form-panel param-panel";
+      parameterPanel.innerHTML = '<div class="form-panel-head"><h2>Strategy parameters</h2><small>Edited values are highlighted</small></div><div id="parameterEditor"></div>';
+      $(".desk-column:last-child", form).prepend(parameterPanel);
     }
+    editor.mount($("#deskForm"), kind);
+    renderQuickSummary();
   }
 
   function openDesk(kind) {
@@ -1736,27 +1726,21 @@
   function formPayload(form) {
     const kind = form.dataset.kind;
     if (kind === "quick") {
-      let advanced = {};
-      const raw = $("[data-advanced-json]", form)?.value.trim();
-      if (raw) {
-        try {
-          advanced = JSON.parse(raw);
-        } catch {
-          throw new Error("The optional strategy parameters are not valid JSON.");
-        }
-      }
       return {
+        ...editor.collect(form),
+        benchmark_index_weights: form.benchmark,
         products: selectedProducts(kind),
         strategies: selectedStrategies(kind),
         engine: collectEngine(form),
         score_preset: collectScore(form),
-        strategy_parameters: advanced,
+        strategy_parameters: editor.readParameters(form),
       };
     }
     if (kind === "replay") {
       const source = $("[data-replay-source]", form)?.value;
       if (!source) throw new Error("Select a completed source search.");
       return {
+        ...editor.collect(form),
         source_run: source,
         top_n: numberValue($('[data-replay="top_n"]', form)?.value, 10),
         unique: Boolean($('[data-replay="unique"]', form)?.checked),
@@ -1768,7 +1752,9 @@
     const confirmed = Boolean($("[data-search-confirm]", form)?.checked);
     if (!confirmed) throw new Error("Confirm the full-search warning before starting.");
     return {
+      ...editor.collect(form),
       confirmed,
+      stage1_activated: $("[data-stage-one]", form).checked,
       products: selectedProducts(kind),
       strategies: selectedStrategies(kind),
       engine: collectEngine(form),
@@ -1786,6 +1772,7 @@
     let options;
     try {
       options = formPayload(form);
+      options.output_directory = $("[data-output-kind]", form)?.value.trim() || "";
       if (!options.products?.length) throw new Error("Select at least one product.");
       if (kind !== "replay" && !options.strategies?.length) {
         throw new Error("Select at least one entry strategy.");
@@ -1798,20 +1785,23 @@
     submitButton.disabled = true;
     submitButton.textContent = "Starting worker…";
     try {
+      if (!(await executionSettings.ensureDirectory(options.output_directory))) return;
       const payload = await api(`/api/jobs/${kind}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ options }),
       });
       state.jobs.unshift(payload.job);
+      state.knownJobStates.set(payload.job.job_id, payload.job.status);
       state.selectedJobId = payload.job.job_id;
       openActivity(true);
       renderActivity();
       await loadSelectedLog();
-      showToast(`${payload.job.label} started.`, "success");
+      showToast(`${payload.job.label} submitted.`, "success");
       await refreshJobs();
     } catch (error) {
       showToast(error.message, "error");
+    } finally {
       submitButton.disabled = false;
       submitButton.textContent = originalText;
     }
@@ -1845,7 +1835,8 @@
     drawer.classList.toggle("is-open", state.drawerOpen);
     drawer.setAttribute("aria-hidden", String(!state.drawerOpen));
     $("#activityButton").setAttribute("aria-expanded", String(state.drawerOpen));
-    if (state.drawerOpen) loadSelectedLog();
+    drawer.inert = !state.drawerOpen;
+    if (state.drawerOpen && $("#logConsole").open) loadSelectedLog();
   }
 
   function openActivity(force = false) {
@@ -1857,16 +1848,19 @@
     const started = job.started_at || job.created_at;
     const date = started ? new Date(started) : null;
     if (!date || Number.isNaN(date.getTime())) return "";
-    if (!["running", "queued"].includes(job.status)) return "";
+    if (!activeJob(job)) return "";
     return `${Math.max(0, Math.round((Date.now() - date.getTime()) / 1000))} s elapsed`;
   }
 
+  const pendingStops = new Set();
+
   function renderActivity() {
     const list = $("#activityList");
-    const active = state.jobs.filter((job) => ["queued", "running"].includes(job.status)).length;
+    const active = state.jobs.filter((job) => activeJob(job)).length;
     const badge = $("#activeJobCount");
     badge.hidden = active === 0;
     badge.textContent = String(active);
+    $("#activityButton > span").textContent = active ? "Active jobs" : "Jobs";
     if (!state.jobs.length) {
       list.innerHTML = '<div class="activity-empty">No studio jobs yet. Configure a backtest from one of the desks above.</div>';
       renderLogEmpty();
@@ -1876,13 +1870,16 @@
       state.selectedJobId = state.jobs[0].job_id;
     }
     list.innerHTML = state.jobs.map((job) => `
-      <button class="job-item${job.job_id === state.selectedJobId ? " is-selected" : ""}" type="button" data-job-id="${escapeAttr(job.job_id)}">
+      <div class="v5-job-row"><button class="job-item${job.job_id === state.selectedJobId ? " is-selected" : ""}" type="button" data-job-id="${escapeAttr(job.job_id)}">
         <div class="job-item-top">
           <span class="job-kind">${escapeHtml(job.label || job.kind)}</span>
-          <span class="job-state ${escapeAttr(job.status)}">${escapeHtml(job.status)}</span>
+          <span class="job-state ${escapeAttr(job.status)}">${escapeHtml(job.status.replaceAll("_", " "))}</span>
         </div>
-        <div class="job-item-meta">${escapeHtml(job.job_id)} · ${escapeHtml(jobElapsed(job))}${job.run_id ? ` · run ${escapeHtml(job.run_id)}` : ""}</div>
-      </button>`).join("");
+        <div class="job-item-meta">${escapeHtml([job.stage, jobElapsed(job)].filter(Boolean).join(" · ") || formatDate(job.created_at))}${job.run_id ? ` · run ${escapeHtml(job.run_id)}` : ""}</div>
+      </button>
+      ${job.cancellable ? `<button type="button" class="button v5-stop" data-cancel-job="${escapeAttr(job.job_id)}" aria-label="Stop ${escapeAttr(job.label)} ${escapeAttr(job.job_id)}" ${pendingStops.has(job.job_id) ? "disabled" : ""}>Stop</button>` : ""}
+      ${job.status === "completed" && job.run_id ? `<button type="button" class="text-button" data-run-source="${job.kind === "quick" ? "studio" : escapeAttr(job.kind)}" data-run-id="${escapeAttr(job.run_id)}">Open result</button>` : ""}
+      </div>`).join("");
   }
 
   function renderLogEmpty() {
@@ -1890,6 +1887,7 @@
     $("#logStatus").textContent = "";
     $("#logStage").textContent = "No active stage";
     $("#logOutput").textContent = "";
+    $("#logDirectory").textContent = "";
     const retry = $("#retryJob");
     if (retry) retry.hidden = true;
   }
@@ -1915,11 +1913,16 @@
     $("#logStatus").textContent = job.status;
     try {
       const payload = await api(`/api/jobs/${encodeURIComponent(job.job_id)}/log`);
+      if (state.selectedJobId !== job.job_id) return;
       const latest = payload.job || job;
+      $("#logDirectory").textContent = [
+        latest.output_directory && `Run output: ${latest.output_directory}`,
+        latest.log_file && `Log: ${latest.log_file}`,
+      ].filter(Boolean).join("\n");
       $("#logStatus").textContent = latest.status;
       const retry = $("#retryJob");
-      if (retry) retry.hidden = latest.status !== "failed";
-      $("#logStage").textContent = latest.error || extractStage(payload.log);
+      if (retry) retry.hidden = !["failed", "cancelled", "interrupted"].includes(latest.status);
+      $("#logStage").textContent = latest.error || latest.stage || extractStage(payload.log);
       const output = $("#logOutput");
       const atBottom = output.scrollHeight - output.scrollTop - output.clientHeight < 35;
       output.textContent = payload.log || (
@@ -1936,7 +1939,10 @@
     }
   }
 
+  let jobsPolling = false;
   async function refreshJobs() {
+    if (jobsPolling) return;
+    jobsPolling = true;
     try {
       const payload = await api("/api/jobs");
       const previous = state.knownJobStates;
@@ -1948,8 +1954,10 @@
           if (job.status === "completed") {
             showToast(`${job.label} completed${job.run_id ? ` · ${job.run_id}` : ""}.`, "success");
             completedNew = true;
-            completedJob = job;
-          } else if (job.status === "failed") {
+            if (job.job_id === state.selectedJobId) completedJob = job;
+          } else if (job.status === "cancelled") {
+            showToast(`${job.label} cancelled.`, "success");
+          } else if (["failed", "interrupted"].includes(job.status)) {
             showToast(`${job.label} failed: ${job.error || "check Activity log"}`, "error");
           }
         }
@@ -1958,22 +1966,22 @@
       state.jobs = payload.jobs || [];
       renderActivity();
       renderHomeDashboard();
-      if (state.drawerOpen) await loadSelectedLog();
+      if (state.drawerOpen && $("#logConsole").open) await loadSelectedLog();
       if (completedNew) {
         await loadRuns();
-        if (completedJob?.run_id) {
+        if (completedJob?.run_id && state.activeWorkspace === "backtests" && ["quick", "replay", "search"].includes(state.view) && completedJob.job_id === state.selectedJobId) {
           const source = completedJob.kind === "quick"
             ? "studio"
             : completedJob.kind === "replay"
               ? "replay"
               : "search";
           await openRun(source, completedJob.run_id);
-        } else if (state.view !== "inspector") {
-          showInspectorView();
         }
       }
     } catch {
       // The connection indicator already reports server failures.
+    } finally {
+      jobsPolling = false;
     }
   }
 
@@ -2009,8 +2017,20 @@
 
   function preferencesFromForm(form) {
     const data = new FormData(form);
+    const additional = {};
+    for (const [key, value] of Object.entries(state.preferenceDefaults)) {
+      const input = form.elements[key];
+      if (!input) continue;
+      additional[key] = typeof value === "boolean" ? input.checked
+        : typeof value === "number" ? Number(input.value) : input.value;
+    }
     return {
+      ...additional,
+      style_version: 2,
       theme: String(data.get("theme") || "ember"),
+      interface_font: String(data.get("interface_font") || DEFAULT_PREFERENCES.interface_font),
+      data_font: String(data.get("data_font") || DEFAULT_PREFERENCES.data_font),
+      workspace_backdrop: String(data.get("workspace_backdrop") || DEFAULT_PREFERENCES.workspace_backdrop),
       text_scale: Number(data.get("text_scale") || 1.24),
       density: String(data.get("density") || "comfortable"),
       gain_loss_colors: String(data.get("gain_loss_colors") || "international"),
@@ -2055,10 +2075,10 @@
   function fillSettingsForm(preferences) {
     const form = $("#settingsForm");
     if (!form) return;
-    Object.keys(DEFAULT_PREFERENCES).forEach((name) => {
+    Object.keys(state.preferenceDefaults).forEach((name) => {
       const inputs = $$(`[name="${name}"]`, form);
       if (!inputs.length) return;
-      const value = preferences[name];
+      const value = preferences[name] ?? DEFAULT_PREFERENCES[name];
       inputs.forEach((input) => {
         if (input.type === "radio") input.checked = input.value === String(value);
         else if (input.type === "checkbox") input.checked = Boolean(value);
@@ -2069,14 +2089,62 @@
     if (current) current.textContent = "Custom";
   }
 
+  const SYSTEM_FONT = '"Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif';
+  const INTERFACE_FONTS = {
+    system: SYSTEM_FONT,
+    segoe: '"Segoe UI", system-ui, sans-serif',
+    bahnschrift: 'Bahnschrift, "Segoe UI", system-ui, sans-serif',
+    arial: "Arial, Helvetica, sans-serif",
+    verdana: "Verdana, Geneva, sans-serif",
+    calibri: 'Calibri, "Segoe UI", system-ui, sans-serif',
+    corbel: 'Corbel, Calibri, system-ui, sans-serif',
+    tahoma: 'Tahoma, "Segoe UI", system-ui, sans-serif',
+    trebuchet: '"Trebuchet MS", "Segoe UI", system-ui, sans-serif',
+    "century-gothic": '"Century Gothic", "Segoe UI", system-ui, sans-serif',
+    georgia: 'Georgia, "Times New Roman", serif',
+    cambria: 'Cambria, Georgia, serif',
+    palatino: '"Palatino Linotype", Palatino, Georgia, serif',
+    "noto-sans-sc": '"Noto Sans SC", "Microsoft YaHei UI", system-ui, sans-serif',
+    yahei: '"Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif',
+    dengxian: 'DengXian, "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif',
+    simsun: 'SimSun, "Noto Serif SC", serif',
+  };
+  const DATA_FONTS = {
+    cascadia: '"Cascadia Mono", "JetBrains Mono", Consolas, monospace',
+    "cascadia-code": '"Cascadia Code", "Cascadia Mono", Consolas, monospace',
+    consolas: "Consolas, monospace",
+    courier: '"Courier New", Courier, monospace',
+    "lucida-console": '"Lucida Console", Consolas, monospace',
+    "lucida-typewriter": '"Lucida Sans Typewriter", "Courier New", monospace',
+    "ms-gothic": '"MS Gothic", Consolas, monospace',
+    system: SYSTEM_FONT,
+    calibri: INTERFACE_FONTS.calibri,
+    "noto-sans-sc": INTERFACE_FONTS["noto-sans-sc"],
+  };
+
   function applyPreferences(preferences, persistLocal = true) {
-    state.preferences = { ...DEFAULT_PREFERENCES, ...preferences };
+    state.preferences = { ...state.preferenceDefaults, ...preferences };
+    const p = state.preferences;
+    const colors = {
+      bg: p.background, "bg-raised": p.surface, panel: p.surface, "panel-3": p.selection_color,
+      line: p.border_color, text: p.text_color, "chart-grid-color": p.grid_color,
+      "studio-radius": p.radius + "px", "studio-nav-width": p.nav_width + "px",
+      "row-height": p.row_height + "px",
+    };
+    for (const [key, value] of Object.entries(colors)) document.documentElement.style.setProperty("--" + key, value);
     const root = document.documentElement;
     root.dataset.theme = state.preferences.theme;
     root.dataset.gainColors = state.preferences.gain_loss_colors;
     root.dataset.density = state.preferences.density;
     root.dataset.reduceMotion = String(Boolean(state.preferences.reduce_motion));
+    root.dataset.backdrop = state.preferences.workspace_backdrop;
+    const uiFont = INTERFACE_FONTS[state.preferences.interface_font] || SYSTEM_FONT;
+    const dataFont = DATA_FONTS[state.preferences.data_font] || DATA_FONTS.cascadia;
+    root.style.setProperty("--studio-font", uiFont);
+    root.style.setProperty("--sans", uiFont);
+    root.style.setProperty("--mono", dataFont);
     root.style.setProperty("--text-scale", String(state.preferences.text_scale));
+    root.style.setProperty("--reading-scale", String(state.preferences.text_scale));
     root.style.setProperty("--chart-font-size", `${state.preferences.chart_font_size}px`);
     root.style.setProperty("--table-font-size", `${state.preferences.table_font_size}px`);
     root.style.setProperty("--number-size", `${state.preferences.number_size}px`);
@@ -2096,24 +2164,33 @@
     root.style.setProperty("--down", negativeColor);
     root.style.setProperty("--profit-color", positiveColor);
     root.style.setProperty("--loss-color", negativeColor);
-    const hints = $("#onboardingStrip");
-    if (hints) hints.hidden = !state.preferences.show_hints;
+    $$(".workspace-note").forEach((hint) => { hint.hidden = !state.preferences.show_hints; });
     if (persistLocal) {
       try {
         localStorage.setItem("quantStudioPreferences", JSON.stringify(state.preferences));
       } catch { /* Local persistence is optional. */ }
     }
-    if (state.equity && $("#equityChart")?.clientWidth) {
+    if (state.equity && state.equityChartRefs) {
       updateEquityChartAppearance();
     }
     if (state.marketSeries && state.activeWorkspace === "market") {
       updateMarketChartAppearance();
     }
-    if (state.compareData && state.activeWorkspace === "compare") {
-      renderCompareResults(state.compareData);
+    const chartSurfaces = [
+      ...((state.tradeCharts || []).map((chart) => [chart, "#tradePriceChart"])),
+      ...state.compareCharts.map((chart, index) => [chart, index ? "#compareDrawdownChart" : "#compareChart"]),
+    ];
+    for (const [chart, selector] of chartSurfaces) {
+      const host = $(selector);
+      if (host?.clientWidth) {
+        const { layout, grid, crosshair } = chartOptions(host, true);
+        chart.applyOptions({ layout, grid, crosshair });
+      }
     }
-    if (state.analytics && $("#pane-analytics")?.classList.contains("is-active")) {
-      renderAnalyticsCharts(state.analytics);
+    panels.appearance();
+    for (const chart of state.analyticsCharts || []) {
+      const {layout, grid, crosshair} = chartOptions($("#benchmarkChart"), true);
+      chart.applyOptions({layout, grid, crosshair});
     }
   }
 
@@ -2146,7 +2223,7 @@
   function renderSavedLayouts() {
     const select = $("#savedLayouts");
     if (!select) return;
-    select.innerHTML = `<option value="">Restore saved layout…</option>${state.savedLayouts.map((layout) => `<option value="${escapeAttr(layout.id)}">${escapeHtml(layout.name)}</option>`).join("")}`;
+    select.innerHTML = `<option value="">Load saved theme…</option>${state.savedLayouts.map((layout) => `<option value="${escapeAttr(layout.id)}">${escapeHtml(layout.name)}</option>`).join("")}`;
   }
 
   function persistSavedLayouts() {
@@ -2154,6 +2231,61 @@
       localStorage.setItem("quantStudioLayouts", JSON.stringify(state.savedLayouts));
     } catch { /* Browser storage is optional. */ }
     renderSavedLayouts();
+  }
+
+  function applyPalette(name) {
+    const palettes = {
+      navy: ["#080e1c","#111b2e","#1c2940","#24344d","#38bdf8"],
+      obsidian: ["#09090b","#131316","#27272e","#303038","#a699ff"],
+      modern: ["#131517","#1a1d21","#2b3037","#30353c","#35b8b0"],
+      ember: ["#100d0b","#1b1613","#30231d","#40302a","#f47a3d"],
+      midnight: ["#030609","#0e151f","#1a2832","#223546","#32c5de"],
+      graphite: ["#151618","#202124","#323438","#383b40","#d8dee9"],
+    };
+    const [background, surface, selection_color, border_color, accent_color] = palettes[name];
+    fillSettingsForm({...preferencesFromForm($("#settingsForm")), background, surface, selection_color,
+      border_color, accent_color, chart_background:background, grid_color:border_color, text_color:"#e2e8f0"});
+  }
+
+  function installThemes() {
+    const select = $("#savedLayouts");
+    const form = $("#settingsForm");
+    select.onchange = () => {
+      const theme = state.savedLayouts.find(item => item.id === select.value);
+      if (theme) {
+        fillSettingsForm(theme.preferences);
+        previewSettingsForm();
+      }
+    };
+    $("#renameTheme").onclick = () => {
+      const theme = state.savedLayouts.find(item => item.id === select.value);
+      if (!theme) return showToast("Select a saved theme first.", "error");
+      const name = prompt("Theme name", theme.name)?.trim();
+      if (name) { theme.name = name; persistSavedLayouts(); select.value = theme.id; }
+    };
+    $("#exportTheme").onclick = () => {
+      const link = document.createElement("a");
+      link.download = "studio-theme.json";
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(preferencesFromForm(form), null, 2)], {type:"application/json"}));
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    };
+    $("#importTheme").onclick = () => $("#themeFile").click();
+    $("#themeFile").onchange = async event => {
+      try {
+        const file = event.target.files[0];
+        if (!file) return;
+        const values = JSON.parse(await file.text());
+        if (!values?.theme || Object.keys(values).some(key => !Object.hasOwn(state.preferenceDefaults, key))) throw new Error("Invalid Studio theme.");
+        fillSettingsForm(values);
+        previewSettingsForm();
+        $("#layoutName").value = file.name.replace(/\.json$/i, "");
+      } catch (error) { showToast(error.message, "error"); }
+      finally { event.target.value = ""; }
+    };
+    form.addEventListener("input", event => {
+      if (event.target.matches("input[type=color],input[type=range]")) previewSettingsForm();
+    });
   }
 
   function openSettings() {
@@ -2174,12 +2306,20 @@
       ].map(([label, value]) => `<div><span>${escapeHtml(label)}</span><code>${escapeHtml(value)}</code></div>`).join("");
     }
     renderSavedLayouts();
+    executionSettings.selectPage("personal");
     openModal("settingsModal");
   }
+
+  const forwardWorkspace = createForwardWorkspace({
+    api, escapeHtml, formatMoney, formatNumber, formatInteger,
+    ensureDirectory: executionSettings.ensureDirectory,
+    executionDefaults: editor.defaults,
+  });
 
   function showWorkspace(name, options = {}) {
     if (!WORKSPACE_LABELS[name]) name = "home";
     if (name === "backtests" && !options.preserveLab) {
+      document.body.dataset.backtestView = "library";
       state.view = "inspector";
       setActiveNav("inspector");
       const form = $("#formView");
@@ -2192,7 +2332,10 @@
     state.activeWorkspace = name;
     document.body.dataset.workspace = name;
     $$(".rail-item[data-workspace]").forEach((button) => {
-      button.classList.toggle("is-active", button.dataset.workspace === name);
+      const primary = ["market", "strategies", "datasets"].includes(name) ? "library" : name === "compare" ? "research" : name;
+      button.classList.toggle("is-active", button.dataset.workspace === primary);
+      if (button.dataset.workspace === primary) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
     });
     $$(".workspace-page").forEach((page) => {
       page.hidden = page.id !== `${name}Page`;
@@ -2202,58 +2345,42 @@
       const hash = name === "home" ? "" : `#${name}`;
       history.replaceState(null, "", `${location.pathname}${location.search}${hash}`);
     }
-    if (name === "home") renderHomeDashboard();
+    if (name === "home") {
+      renderHomeDashboard();
+      void loadHomeForward();
+    }
     if (name === "market") openMarketWorkspace();
     if (name === "compare") openCompareWorkspace();
     if (name === "strategies") renderStrategyLibrary();
     if (name === "datasets") openDatasetsWorkspace();
     if (name === "research") openResearchWorkspace();
+    if (name === "forward") {
+      forwardWorkspace.open(state.strategies, state.products);
+    }
   }
 
   function renderHomeDashboard() {
-    const completed = state.runs.filter((run) => run.status === "completed");
-    const activeJobs = state.jobs.filter((job) => ["queued", "running"].includes(job.status));
-    if ($("#homeRunCount")) {
-      $("#homeRunCount").textContent = String(state.runs.length);
-      $("#homeUniverseCount").textContent = state.products.length
-        ? `${state.products.length} stocks`
-        : "—";
-      $("#homeMarketDate").textContent = state.market?.snapshot_date || "—";
-      $("#homeActiveJobs").textContent = String(activeJobs.length);
-      $("#homeCacheStatus").textContent = state.market
-        ? `data/stocks.db · ${state.market.stock_count} instruments · ${state.market.snapshot_date}`
-        : "data/stocks.db available";
-      $("#homeWorkerStatus").textContent = activeJobs.length
-        ? `${activeJobs[0].label} · ${activeJobs[0].status}`
-        : "No studio job running";
-    }
-    const recent = $("#homeRecentRuns");
-    if (recent) {
-      const rows = (completed.length ? completed : state.runs).slice(0, 3);
-      recent.innerHTML = rows.length
-        ? rows.map((run) => `
-          <button class="recent-item" type="button" data-run-source="${escapeAttr(run.source)}" data-run-id="${escapeAttr(run.id)}">
-            <span><strong>${escapeHtml(run.best_strategy || run.kind || run.id)}</strong><small>${escapeHtml(SOURCE_LABELS[run.source] || run.source)} · ${escapeHtml(run.id)} · ${escapeHtml(formatDate(run.created_at))}</small></span>
-            <span class="recent-score">${escapeHtml(formatNumber(run.best_score, 3))}</span>
-            <span class="recent-return ${tone(run.best_total_return)}">${escapeHtml(formatPct(run.best_total_return, 2, true))}</span>
-          </button>`).join("")
-        : '<div class="panel-skeleton">No completed runs yet.</div>';
-    }
-    const pulse = $("#homeMarketPulse");
-    if (pulse && state.market) {
-      const breadth = state.market.breadth;
-      const strong = state.market.sectors.find((row) => row.sector === state.market.strongest_sector);
-      const weak = state.market.sectors.find((row) => row.sector === state.market.weakest_sector);
-      pulse.innerHTML = `
-        <div class="pulse-breadth">
-          <div><small>Advancing</small><strong class="positive">${escapeHtml(formatInteger(breadth.advances))}</strong></div>
-          <div><small>Declining</small><strong class="negative">${escapeHtml(formatInteger(breadth.declines))}</strong></div>
-          <div><small>Average 1D</small><strong class="${tone(breadth.average_change)}">${escapeHtml(formatPct(breadth.average_change, 2, true))}</strong></div>
-        </div>
-        <div class="pulse-sector">
-          <div><small>Strongest industry · 20D</small><strong>${escapeHtml(strong?.sector || "—")}</strong><span class="${tone(strong?.average_20d)}">${escapeHtml(formatPct(strong?.average_20d, 2, true))}</span></div>
-          <div><small>Weakest industry · 20D</small><strong>${escapeHtml(weak?.sector || "—")}</strong><span class="${tone(weak?.average_20d)}">${escapeHtml(formatPct(weak?.average_20d, 2, true))}</span></div>
-        </div>`;
+    if (state.activeWorkspace !== "home") return;
+    const completed = state.runs.filter((run) => run.status === "completed" && !run.metadata?.archived);
+    const active = state.jobs.filter(activeJob);
+    const work = active;
+    $("#homeWork").innerHTML = work.map((job) => `<button type="button" class="v5-link-row" data-home-job="${escapeAttr(job.job_id)}"><span>${escapeHtml(job.label)}</span><small>${escapeHtml(job.status.replaceAll("_", " "))}</small><span aria-hidden="true">→</span></button>`).join("")
+      || '<p class="muted">No active jobs</p>';
+    $("#homeRecentRuns").innerHTML = completed.slice(0, 7).map((run) => `
+      <button class="recent-item" type="button" data-run-source="${escapeAttr(run.source)}" data-run-id="${escapeAttr(run.id)}">
+        <span><strong>${escapeHtml(run.source === "replay" ? `Top-N replay · winner #${run.best_run}` : (run.best_strategy || run.kind || run.id).replaceAll("Strategy", "").replaceAll("+", " · "))}</strong><small>${escapeHtml(run.id)} · ${escapeHtml(formatDate(run.created_at))}</small></span>
+        <span class="recent-return ${tone(run.best_total_return)}">${escapeHtml(formatPct(run.best_total_return, 2, true))}</span>
+      </button>`).join("") || '<p class="muted">No completed runs yet</p>';
+  }
+
+  async function loadHomeForward() {
+    const status = $("#homeForwardStatus");
+    try {
+      const { instances } = await api("/api/forward-tests");
+      const active = instances.filter((instance) => instance.status === "active").length;
+      status.textContent = active ? `${active} active` : "None active";
+    } catch {
+      status.textContent = "Unavailable";
     }
   }
 
@@ -2274,10 +2401,11 @@
   }
 
   async function openMarketWorkspace() {
-    if (!state.market) {
-      $("#marketSnapshot").textContent = "Reading data/stocks.db…";
+    const provider = editor.defaults().data_provider;
+    if (state.market?.provider !== provider) {
+      $("#marketSnapshot").textContent = `Reading ${provider} cache…`;
       try {
-        state.market = await api("/api/market/overview");
+        state.market = {...await api(`/api/market/overview?provider=${provider}`), provider};
       } catch (error) {
         showToast(error.message, "error");
         return;
@@ -2286,7 +2414,7 @@
     renderMarketOverview();
     const known = state.market.stocks.some((item) => item.key === state.marketKey)
       || state.market.benchmarks.some((item) => item.key === state.marketKey);
-    if (!known) state.marketKey = state.market.stocks[0]?.key || "gyfl";
+    if (!known) state.marketKey = state.market.stocks[0]?.key || "工业富联";
     await loadMarketSeries(state.marketKey, state.marketRange);
   }
 
@@ -2384,7 +2512,7 @@
     state.marketKey = key;
     state.marketRange = rangeName;
     try {
-      const payload = await api(`/api/market/series?key=${encodeURIComponent(key)}&range=${encodeURIComponent(rangeName)}`);
+      const payload = await api(`/api/market/series?key=${encodeURIComponent(key)}&range=${encodeURIComponent(rangeName)}&provider=${state.market.provider}`);
       if (state.marketKey !== key || state.marketRange !== rangeName) return;
       state.marketSeries = payload;
       renderMarketSeries(payload);
@@ -2509,9 +2637,9 @@
     state.marketCharts = [chart];
     state.marketChartRefs = {
       chart,
-      candleSeries,
-      volumeSeries,
+      candleSeries, volumeSeries, sma20Series, sma50Series,
     };
+    updateMarketChartAppearance();
     if (window.ResizeObserver) {
       const observer = new ResizeObserver(() => {
         chart.applyOptions({ width: Math.max(140, host.clientWidth) });
@@ -2525,22 +2653,21 @@
     const refs = state.marketChartRefs;
     const host = $("#marketChart");
     if (!refs || !host || !host.clientWidth) {
-      if (state.marketSeries) renderMarketChart(state.marketSeries);
       return;
     }
     const options = chartOptions(host, true);
     options.height = Math.max(300, host.clientHeight);
     options.timeScale.timeVisible = false;
     options.rightPriceScale.scaleMargins = { top: 0.08, bottom: 0.26 };
-    refs.chart.applyOptions(options);
+    refs.chart.applyOptions({layout:options.layout, grid:options.grid, crosshair:options.crosshair});
     const up = cssColor("--up", "#39c98a");
     const down = cssColor("--down", "#f0646c");
     const precision = numberValue(state.preferences.chart_precision, 2);
+    refs.sma20Series.applyOptions({visible:state.preferences.indicators});
+    refs.sma50Series.applyOptions({visible:state.preferences.indicators});
     refs.candleSeries.applyOptions({
-      upColor: up,
-      downColor: down,
-      wickUpColor: up,
-      wickDownColor: down,
+      upColor: state.preferences.candle_up, downColor: state.preferences.candle_down,
+      wickUpColor: state.preferences.wick_up, wickDownColor: state.preferences.wick_down,
       priceFormat: {
         type: "price",
         precision,
@@ -2804,10 +2931,11 @@
   }
 
   async function openDatasetsWorkspace() {
-    if (!state.datasets) {
-      $("#datasetSummary").textContent = "Auditing data/stocks.db…";
+    const provider = editor.defaults().data_provider;
+    if (state.datasets?.provider !== provider) {
+      $("#datasetSummary").textContent = `Auditing ${provider} cache…`;
       try {
-        state.datasets = await api("/api/datasets");
+        state.datasets = {...await api(`/api/datasets?provider=${provider}`), provider};
       } catch (error) {
         showToast(error.message, "error");
         return;
@@ -2890,9 +3018,8 @@
     });
     const score = $("[data-score-preset]", form);
     if (score && options.score_preset) score.value = options.score_preset;
-    if (options.strategy_parameters && $("[data-advanced-json]", form)) {
-      $("[data-advanced-json]", form).value = JSON.stringify(options.strategy_parameters, null, 2);
-    }
+    editor.apply(form, options);
+    score?.dispatchEvent(new Event("change", {bubbles:true}));
     if (options.source_run) {
       const source = $("[data-replay-source]", form);
       if (source) source.value = options.source_run;
@@ -2904,7 +3031,17 @@
     renderQuickSummary();
   }
 
-  function downloadFile(filename, content, type = "application/json") {
+  async function exportFile(filename, content, type = "application/json") {
+    try {
+      const saved = await api("/api/storage/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename, content }),
+      });
+      showToast(`Saved to ${saved.path}`, "success");
+    } catch (error) {
+      showToast(`Download available. Studio could not save a copy: ${error.message}`, "error");
+    }
     const blob = new Blob([content], { type });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -2921,38 +3058,21 @@
     return [columns.map(escape).join(","), ...rows.map((row) => columns.map((column) => escape(row[column])).join(","))].join("\n");
   }
 
-  function applyFormMode(mode) {
-    const form = $("#deskForm");
-    if (!form) return;
-    state.formMode = ["basic", "advanced", "expert"].includes(mode) ? mode : "basic";
-    form.dataset.mode = state.formMode;
-    $$("[data-form-mode]", form).forEach((button) => button.classList.toggle("is-active", button.dataset.formMode === state.formMode));
-    const basicHidden = ["commission", "stamp", "slippage", "timespan", "refresh"];
-    basicHidden.forEach((key) => {
-      const input = $(`[data-engine="${key}"]`, form);
-      const field = input?.closest(".field") || input?.closest("div");
-      if (field) field.hidden = state.formMode === "basic";
-      if (input?.type === "checkbox") input.closest("label").hidden = state.formMode === "basic";
-    });
-    const advanced = $("[data-advanced-json]", form)?.closest(".advanced-block");
-    if (advanced) advanced.hidden = state.formMode !== "expert";
-  }
-
   function renderQuickSummary() {
     const form = $("#deskForm");
     const host = $("#deskSummary");
     if (!form || !host || form.dataset.kind !== "quick") return;
+    editor.update(form);
     let payload;
     try { payload = formPayload(form); } catch { return; }
     const engine = payload.engine || {};
     host.innerHTML = `
       <dl class="compact-facts">
-        <div><dt>Mode</dt><dd>${escapeHtml(state.formMode)}</dd></div>
         <div><dt>Products</dt><dd>${escapeHtml(payload.products.length)} / ${escapeHtml(state.products.length)}</dd></div>
         <div><dt>Entry factors</dt><dd>${escapeHtml(payload.strategies.length)} + 2 mandatory exits</dd></div>
         <div><dt>Score</dt><dd>${escapeHtml(payload.score_preset)}</dd></div>
         <div><dt>Capital</dt><dd>${escapeHtml(formatMoney(engine.cash, true))}</dd></div>
-        <div><dt>Mode</dt><dd>${escapeHtml(engine.mode || "—")}</dd></div>
+        <div><dt>Settlement</dt><dd>${escapeHtml(engine.mode || "—")}</dd></div>
         <div><dt>Window</dt><dd>${escapeHtml(engine.start_date || engine.end_date ? `${engine.start_date || "…"} → ${engine.end_date || "…"}` : engine.timespan || "—")}</dd></div>
         <div><dt>Costs</dt><dd>${escapeHtml(formatPct(engine.commission || 0, 3))} / ${escapeHtml(formatPct(engine.stamp || 0, 3))}</dd></div>
       </dl>`;
@@ -3277,6 +3397,8 @@
       { group: "Workspace", icon: "{ }", title: "Open Strategy library", subtitle: "Read strategy logic and ranges", action: "workspace", value: "strategies" },
       { group: "Workspace", icon: "DB", title: "Open Dataset explorer", subtitle: "Inspect database coverage and quality", action: "workspace", value: "datasets" },
       { group: "Workspace", icon: "R", title: "Open Research Lab", subtitle: "Robustness, regimes, notebook and reproducibility", action: "workspace", value: "research" },
+      { group: "Workspace", icon: "L", title: "Open Library", subtitle: "Strategies, datasets and Market Lab", action: "workspace", value: "library" },
+      { group: "Workspace", icon: "F", title: "Open Forward testing", subtitle: "Paper accounts, sessions and fills", action: "workspace", value: "forward" },
       { group: "Action", icon: "01", title: "New quick backtest", subtitle: "Run one explicit setup", action: "desk", value: "quick" },
       { group: "Action", icon: "02", title: "New top-N replay", subtitle: "Retest saved configurations", action: "desk", value: "replay" },
       { group: "Action", icon: "03", title: "New full strategy search", subtitle: "Two-stage search with confirmation", action: "desk", value: "search" },
@@ -3379,6 +3501,10 @@
     }
   }
 
+  const panels = createPanels({state, api, openRun, showToast, chartOptions, strategyColor,
+    formatMoney, formatNumber, escapeHtml, loadRuns, librarySelected, compareKey, showWorkspace,
+    showTradeDetail, openActivity});
+
   function bindEvents() {
     document.addEventListener("click", async (event) => {
       const target = event.target;
@@ -3416,6 +3542,12 @@
       const workspaceButton = target.closest(
         "button[data-workspace], a[data-workspace]",
       );
+      if (target.closest("#compareSelectedRuns") && librarySelected.size >= 2) {
+        state.compareSelected = new Set(librarySelected);
+        state.compareData = null;
+        showWorkspace("compare");
+        return;
+      }
       if (workspaceButton) {
         showWorkspace(workspaceButton.dataset.workspace);
         return;
@@ -3449,8 +3581,7 @@
           metric,
           ...Object.fromEntries(state.compareData.runs.map((run) => [`${run.source}_${run.id}`, run.metrics?.[metric]])),
         }));
-        downloadFile("quant-comparison.csv", rowsToCsv(rows, ["metric", ...state.compareData.runs.map((run) => `${run.source}_${run.id}`)]), "text/csv;charset=utf-8");
-        showToast("Comparison exported as CSV.", "success");
+        await exportFile("quant-comparison.csv", rowsToCsv(rows, ["metric", ...state.compareData.runs.map((run) => `${run.source}_${run.id}`)]), "text/csv;charset=utf-8");
         return;
       }
       if (target.closest("#researchAnalyze")) {
@@ -3550,11 +3681,10 @@
             unsupported: state.research.unsupported,
           },
         };
-        downloadFile(
+        await exportFile(
           `quant-reproducibility-${state.research.source}-${state.research.run_id}.json`,
           JSON.stringify(manifest, null, 2),
         );
-        showToast("Reproducibility manifest exported.", "success");
         return;
       }
       if (target.closest("#resetSettings")) {
@@ -3565,12 +3695,12 @@
       if (target.closest("#saveLayout")) {
         const name = $("#layoutName").value.trim();
         if (!name) {
-          showToast("Enter a layout name first.", "error");
+          showToast("Enter a theme name first.", "error");
           return;
         }
         const existing = state.savedLayouts.find((layout) => layout.name.toLowerCase() === name.toLowerCase());
         const layout = {
-          id: existing?.id || `layout_${Date.now()}`,
+          id: existing?.id || `theme_${Date.now()}`,
           name,
           preferences: preferencesFromForm($("#settingsForm")),
         };
@@ -3578,7 +3708,7 @@
         else state.savedLayouts.push(layout);
         persistSavedLayouts();
         $("#layoutName").value = "";
-        showToast(`Layout “${name}” saved in this browser.`, "success");
+        showToast(`Theme “${name}” saved in this browser.`, "success");
         return;
       }
       if (target.closest("#deleteLayout")) {
@@ -3586,7 +3716,7 @@
         if (!id) return;
         state.savedLayouts = state.savedLayouts.filter((layout) => layout.id !== id);
         persistSavedLayouts();
-        showToast("Saved layout removed. Active appearance was not changed.", "success");
+        showToast("Saved theme removed.", "success");
         return;
       }
       const settingsPreset = target.closest("[data-settings-preset]");
@@ -3600,12 +3730,6 @@
         applyPreferences(values, false);
         const current = $(".preset-current", form);
         if (current) current.textContent = settingsPreset.textContent;
-        return;
-      }
-      const formMode = target.closest("[data-form-mode]");
-      if (formMode) {
-        applyFormMode(formMode.dataset.formMode);
-        renderQuickSummary();
         return;
       }
       if (target.closest("[data-save-preset]")) {
@@ -3634,8 +3758,7 @@
       if (target.closest("[data-export-preset]")) {
         const form = $("#deskForm");
         try {
-          downloadFile(`quant-backtest-${form.dataset.kind}-preset.json`, JSON.stringify({ version: 1, kind: form.dataset.kind, options: formPayload(form) }, null, 2));
-          showToast("Configuration preset exported.", "success");
+          await exportFile(`quant-backtest-${form.dataset.kind}-preset.json`, JSON.stringify({ version: 1, kind: form.dataset.kind, options: formPayload(form) }, null, 2));
         } catch (error) {
           showToast(error.message, "error");
         }
@@ -3650,6 +3773,8 @@
         const report = {
           exported_at: new Date().toISOString(),
           run: state.detail.run,
+          candidate: state.candidate,
+          equity_file: state.equity.file,
           metrics: state.detail.metrics,
           configuration: state.detail.best_strategy?.configuration || {},
           run_config: state.detail.run_config,
@@ -3657,8 +3782,7 @@
           trades: state.analytics?.trades || [],
           operations: state.operations || [],
         };
-        downloadFile(`quant-run-${state.detail.run.source}-${state.detail.run.id}.json`, JSON.stringify(report, null, 2));
-        showToast("Run report exported as JSON.", "success");
+        await exportFile(`quant-run-${state.detail.run.source}-${state.detail.run.id}-${state.candidate ?? "best"}.json`, JSON.stringify(report, null, 2));
         return;
       }
       if (target.closest("#exportTradesCsv")) {
@@ -3667,9 +3791,9 @@
           showToast("No derived closed trades are available to export.", "error");
           return;
         }
-        const columns = ["trade_id", "symbol", "direction", "entry_date", "exit_date", "entry_price", "exit_price", "quantity", "entry_strategy_id", "entry_strategy_name", "entry_strategy_version", "exit_strategy_id", "exit_strategy_name", "exit_strategy_version", "exit_signal_id", "exit_order_id", "exit_execution_id", "gross_pnl", "net_pnl", "return", "fees", "holding_days"];
-        downloadFile(`quant-trades-${state.detail?.run?.id || "run"}.csv`, rowsToCsv(trades, columns), "text/csv;charset=utf-8");
-        showToast("Derived trades exported as CSV.", "success");
+        const columns = ["run_id", "candidate", "source_run", "trade_id", "symbol", "direction", "entry_date", "exit_date", "entry_price", "exit_price", "quantity", "entry_strategy_id", "entry_strategy_name", "entry_strategy_version", "exit_strategy_id", "exit_strategy_name", "exit_strategy_version", "exit_signal_id", "exit_order_id", "exit_execution_id", "gross_pnl", "net_pnl", "return", "entry_fees", "fees", "holding_days"];
+        const rows = trades.map(trade => ({...trade, run_id: state.detail.run.id, candidate: state.candidate, source_run: state.detail.metrics.source_run}));
+        await exportFile(`quant-trades-${state.detail.run.id}-${state.candidate ?? "best"}.csv`, rowsToCsv(rows, columns), "text/csv;charset=utf-8");
         return;
       }
       if (target.closest("#retryJob")) {
@@ -3699,6 +3823,45 @@
           input.checked = true;
           input.closest(".strategy-option")?.classList.add("is-selected");
         }
+        return;
+      }
+      const stop = target.closest("[data-cancel-job]");
+      if (stop) {
+        const id = stop.dataset.cancelJob;
+        const job = state.jobs.find((item) => item.job_id === id);
+        if (!job?.cancellable || pendingStops.has(id)) return;
+        if (!window.confirm(`Stop ${job.label} (${id}) at its next safe checkpoint?`)) return;
+        pendingStops.add(id);
+        stop.disabled = true;
+        try {
+          const result = await api(`/api/jobs/${encodeURIComponent(id)}/cancel`, { method: "POST" });
+          state.jobs = state.jobs.map((item) => item.job_id === id ? result.job : item);
+        } catch (error) {
+          showToast(error.message, "error");
+        } finally {
+          pendingStops.delete(id);
+          renderActivity();
+        }
+        return;
+      }
+      const homeJob = target.closest("[data-home-job]");
+      if (homeJob || target.closest("#homeJobs")) {
+        if (homeJob) state.selectedJobId = homeJob.dataset.homeJob;
+        renderActivity();
+        openActivity(true);
+        return;
+      }
+      if (target.closest("#toggleRunDetails, [data-close-run-details]")) {
+        const details = $("#runDetails");
+        details.hidden = !details.hidden;
+        $("#toggleRunDetails").setAttribute("aria-expanded", String(!details.hidden));
+        return;
+      }
+      if (target.closest("[data-close-trade]")) {
+        state.selectedTradeId = null;
+        panels.clearTrade();
+        $("#tradeDetail").hidden = true;
+        renderDerivedTradeInspector();
         return;
       }
       const favorite = target.closest("[data-favorite-run]");
@@ -3799,8 +3962,17 @@
         renderStrategyLibrary();
         return;
       }
-      const tabButton = target.closest("#dataTabs button");
+      const symbol = target.closest("[data-pnl-symbol]");
+      if (symbol) {
+        $("#derivedTradeSearch").value = symbol.dataset.pnlSymbol;
+        $("#derivedTradeSearch").dispatchEvent(new Event("input", {bubbles:true}));
+        $('[data-derived-trade="all"]').click();
+        $('[data-tab="trades"]').click();
+        return;
+      }
+      const tabButton = target.closest("#dataTabs [data-tab]");
       if (tabButton) {
+        panels.expand("Blotter");
         $$("#dataTabs button").forEach((button) => button.classList.toggle("is-active", button === tabButton));
         $$(".tab-pane").forEach((pane) => pane.classList.toggle("is-active", pane.id === `pane-${tabButton.dataset.tab}`));
         if (tabButton.dataset.tab === "analytics") renderAnalyticsCharts(state.analytics);
@@ -3834,9 +4006,16 @@
       if (target.closest("#replayJumpEnd")) { toggleReplay(false); setReplayIndex((state.analytics?.replay?.timeline?.length || 1) - 1); return; }
       if (target.closest("#replayStepBack")) { toggleReplay(false); setReplayIndex(state.replayIndex - 1); return; }
       if (target.closest("#replayStepForward")) { toggleReplay(false); setReplayIndex(state.replayIndex + 1); return; }
+      const fillsPageButton = target.closest("[data-fills-page]");
+      if (fillsPageButton) {
+        state.fillsPage += Number(fillsPageButton.dataset.fillsPage);
+        renderTrades();
+        return;
+      }
       const sideButton = target.closest("#tradeSideFilter button");
       if (sideButton) {
         state.tradeSide = sideButton.dataset.side;
+        state.fillsPage = 0;
         $$("#tradeSideFilter button").forEach((button) => button.classList.toggle("is-active", button === sideButton));
         renderTrades();
         return;
@@ -3864,7 +4043,8 @@
       }
       const cancel = target.closest("[data-desk-cancel], #deskCancel");
       if (cancel) {
-        showInspectorView();
+        if (state.detail) showInspectorView();
+        else showWorkspace("backtests");
         return;
       }
       const productAction = target.closest("[data-products]");
@@ -3875,6 +4055,7 @@
       const jobItem = target.closest(".job-item");
       if (jobItem) {
         state.selectedJobId = jobItem.dataset.jobId;
+        $("#logConsole").open = true;
         renderActivity();
         await loadSelectedLog();
       }
@@ -3882,7 +4063,20 @@
 
     document.addEventListener("change", (event) => {
       const target = event.target;
+      if (target.matches("[data-library-select]")) {
+        const key = target.dataset.librarySelect;
+        if (!target.checked) librarySelected.delete(key);
+        else if (librarySelected.size < 6) librarySelected.add(key);
+        else {
+          target.checked = false;
+          showToast("Select up to six runs.", "error");
+        }
+        refreshCompareSelection();
+        return;
+      }
+      if (target.id === "savedLayouts" || target.id === "themeFile") return;
       if (target.closest("#settingsForm")) {
+        if (target.name === "theme") applyPalette(target.value);
         previewSettingsForm();
         return;
       }
@@ -3906,17 +4100,6 @@
           const name = $("[data-preset-name]", form);
           if (name) name.value = preset.name;
           showToast(`Loaded preset “${preset.name}”.`, "success");
-        }
-        return;
-      }
-      if (target.id === "savedLayouts") {
-        const layout = state.savedLayouts.find((item) => item.id === target.value);
-        if (layout) {
-          fillSettingsForm(layout.preferences);
-          applyPreferences(layout.preferences, false);
-          const current = $(".preset-current", $("#settingsForm"));
-          if (current) current.textContent = layout.name;
-          showToast(`Previewing saved layout “${layout.name}”.`, "success");
         }
         return;
       }
@@ -3988,6 +4171,7 @@
       }
       if (target.id === "tradeSearch") {
         state.tradeQuery = target.value;
+        state.fillsPage = 0;
         renderTrades();
         return;
       }
@@ -4180,6 +4364,15 @@
 
     $("#activityButton").addEventListener("click", () => setDrawer(!state.drawerOpen));
     $("#closeActivity").addEventListener("click", () => setDrawer(false));
+    installThemes();
+    $("#settingsSearch").addEventListener("input", (event) => {
+      const query = event.target.value.trim().toLowerCase();
+      $$("#appearanceSettings .setting-section").forEach((section) => {
+        section.hidden = !section.textContent.toLowerCase().includes(query);
+      });
+      if (query) $(".settings-advanced").open = true;
+    });
+    $("#logConsole").addEventListener("toggle", () => { if ($("#logConsole").open) void loadSelectedLog(); });
     const sidebarResizer = $("#sidebarResizer");
     let resizingSidebar = false;
     sidebarResizer?.addEventListener("pointerdown", (event) => {
@@ -4218,9 +4411,18 @@
       }
     });
     $("#replayThisRun").addEventListener("click", () => openDesk("replay"));
-    $("#newQuickFromRun").addEventListener("click", () => openDesk("quick"));
+    $("#newQuickFromRun").addEventListener("click", () => {
+      const detail = state.detail;
+      openDesk("quick");
+      try { editor.fromRun($("#deskForm"), detail); }
+      catch (error) { showToast(error.message, "error"); }
+    });
     window.addEventListener("hashchange", () => {
-      const [view, subview = ""] = location.hash.slice(1).split("/");
+      const [view, subview = "", id = ""] = location.hash.slice(1).split("/");
+      if (view === "run" && SOURCE_LABELS[subview] && id) {
+        void openRun(subview, decodeURIComponent(id));
+        return;
+      }
       if (["quick", "replay", "search"].includes(view)) openDesk(view);
       else if (WORKSPACE_LABELS[view]) {
         if (
@@ -4338,27 +4540,24 @@
     updateClock();
     window.setInterval(updateClock, 1000);
     try {
-      const [runs, products, strategies, defaults, jobs, savedPreferences, marketOverview, presetData, datasetData, researchStore] = await Promise.all([
+      const [runs, products, strategies, defaults, jobs, savedPreferences, presetData, researchStore] = await Promise.all([
         api("/api/runs"),
         api("/api/products"),
         api("/api/strategies"),
         api("/api/defaults"),
         api("/api/jobs"),
         api("/api/preferences"),
-        api("/api/market/overview"),
         api("/api/presets"),
-        api("/api/datasets"),
         api("/api/research-store"),
       ]);
       state.runs = runs.runs || [];
       state.products = products.products || [];
       state.strategies = strategies.strategies || [];
       state.defaults = defaults;
+      editor.installSettings();
       state.jobs = jobs.jobs || [];
       state.preferenceDefaults = savedPreferences.defaults || { ...DEFAULT_PREFERENCES };
-      state.market = marketOverview;
       state.presets = presetData.presets || [];
-      state.datasets = datasetData;
       state.researchStore = researchStore;
       try {
         const savedLayouts = JSON.parse(localStorage.getItem("quantStudioLayouts") || "[]");
@@ -4367,9 +4566,18 @@
         state.savedLayouts = [];
       }
       state.jobs.forEach((job) => state.knownJobStates.set(job.job_id, job.status));
-      applyPreferences(savedPreferences.preferences || state.preferenceDefaults, true);
+      let appearance = savedPreferences.preferences || state.preferenceDefaults;
+      if (appearance.style_version < 2) {
+        if (!state.savedLayouts.some(t => t.id === "previous")) {
+          state.savedLayouts.push({id:"previous", name:"Previous appearance", preferences:appearance});
+          persistSavedLayouts();
+        }
+        appearance = {...state.preferenceDefaults, start_workspace:appearance.start_workspace,
+          reduce_motion:appearance.reduce_motion, date_format:appearance.date_format};
+      }
+      applyPreferences(appearance, true);
       state.marketRange = state.preferences.default_timeframe || "6m";
-      const [requestedView, requestedHashTab = ""] = location.hash.slice(1).split("/");
+      const [requestedView, requestedHashTab = "", requestedRun = ""] = location.hash.slice(1).split("/");
       if (
         requestedView === "research"
         && [
@@ -4389,16 +4597,16 @@
       renderHomeDashboard();
       renderComparePicker();
       renderStrategyLibrary();
-      if (["quick", "replay", "search"].includes(requestedView)) {
+      if (requestedView === "run" && SOURCE_LABELS[requestedHashTab] && requestedRun) {
+        await openRun(requestedHashTab, decodeURIComponent(requestedRun));
+      } else if (["quick", "replay", "search"].includes(requestedView)) {
         openDesk(requestedView);
       } else {
         const initialWorkspace = WORKSPACE_LABELS[requestedView]
           ? requestedView
           : state.preferences.start_workspace;
         showWorkspace(initialWorkspace);
-        if (initialWorkspace === "backtests" && state.runs.length) {
-          await openRun(state.runs[0].source, state.runs[0].id);
-        }
+
         if (requestedView === "settings") openSettings();
         if (requestedView === "guide") openModal("helpModal");
         if (requestedView === "commands") openCommandPalette();
@@ -4413,11 +4621,10 @@
           $(`#dataTabs [data-tab="${requestedTab}"]`)?.click();
         }, 50);
       }
-      const active = state.jobs.find((job) => ["queued", "running"].includes(job.status));
+      const active = state.jobs.find((job) => activeJob(job));
       if (active) {
         state.selectedJobId = active.job_id;
         renderActivity();
-        openActivity(true);
       }
       window.setInterval(refreshJobs, 2400);
     } catch (error) {

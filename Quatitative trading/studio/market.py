@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from quant_trading import config
+from fool.core.Stock import cache_path, validate_ohlcv
 from studio import catalog
 
 
@@ -61,11 +62,7 @@ def _read_table(connection, table):
         f'SELECT Date, Open, High, Low, Close, Volume FROM "{safe}" ORDER BY Date',
         connection,
     )
-    frame["Date"] = pd.to_datetime(frame["Date"], errors="coerce")
-    frame = frame.dropna(subset=["Date"]).set_index("Date").sort_index()
-    numeric = ["Open", "High", "Low", "Close", "Volume"]
-    frame[numeric] = frame[numeric].apply(pd.to_numeric, errors="coerce")
-    return frame.dropna(subset=["Open", "High", "Low", "Close"])
+    return validate_ohlcv(frame.set_index("Date")).frame
 
 
 def _sparkline(closes, points=30):
@@ -225,8 +222,8 @@ def _mean(values):
     return sum(valid) / len(valid) if valid else None
 
 
-def overview():
-    database_path = Path(config.DATABASE_PATH).resolve()
+def overview(provider="yfinance"):
+    database_path = cache_path(config.DATABASE_PATH, provider).resolve()
     try:
         stat = database_path.stat()
         signature = (str(database_path), stat.st_mtime_ns, stat.st_size)
@@ -302,7 +299,7 @@ def overview():
     return payload
 
 
-def series(key: str, range_name: str = "6mo"):
+def series(key: str, range_name: str = "6mo", provider="yfinance"):
     key = str(key or "")
     known_stocks = config.STOCK_DICTIONARY
     known_indexes = config.INDEX_DICTIONARY
@@ -313,7 +310,10 @@ def series(key: str, range_name: str = "6mo"):
         range_name = "6m"
     if range_name not in RANGE_POINTS:
         raise ValueError(f"Unsupported range: {range_name}")
-    database_path = Path(config.DATABASE_PATH)
+
+    database_path = cache_path(config.DATABASE_PATH, provider)
+    if not database_path.is_file():
+        raise ValueError(f"No {provider} data cache available")
     connection = sqlite3.connect(str(database_path))
     try:
         frame = _read_table(connection, key)
@@ -400,9 +400,9 @@ def series(key: str, range_name: str = "6mo"):
     )
 
 
-def datasets():
+def datasets(provider="yfinance"):
     """Describe the existing SQLite cache without modifying it."""
-    database_path = Path(config.DATABASE_PATH).resolve()
+    database_path = cache_path(config.DATABASE_PATH, provider).resolve()
     try:
         stat = database_path.stat()
         signature = (str(database_path), stat.st_mtime_ns, stat.st_size)
@@ -508,7 +508,7 @@ def datasets():
                 ),
                 "columns": column_map.get(table, []),
                 "timeframe": "1d",
-                "source": "local SQLite cache",
+                "source": f"{provider} SQLite cache",
                 "quality": (
                     "ok"
                     if not missing_ohlcv and not duplicate_dates and not invalid_price
@@ -523,7 +523,7 @@ def datasets():
         "stock_count": sum(item["kind"] == "stock" for item in items),
         "benchmark_count": sum(item["kind"] == "benchmark" for item in items),
         "timeframe": "1d",
-        "source": "local SQLite cache",
+        "source": f"{provider} SQLite cache",
         "items": items,
     }
     payload = catalog._json_safe(payload)

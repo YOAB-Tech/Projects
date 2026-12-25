@@ -7,6 +7,8 @@ dependencies = [
     "matplotlib==3.11.2",
     "numpy==2.5.4",
     "pandas==3.1.0",
+    "six==1.17.0",  # Imported by Tushare 1.4.30 and missing from its package metadata.
+    "tushare==1.4.30",
     "yfinance==1.8.0",
 ]
 

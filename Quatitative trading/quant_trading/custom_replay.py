@@ -16,28 +16,28 @@ import fool.utils.Helper as helper
 SOURCE_RUN_ID = None
 
 # Number of top rows to load. Duplicate identical configurations are skipped.
-TOP_N = 10
+TOP_N = 3
 UNIQUE_CONFIGURATIONS = True
 
 # ---------------------------------------------------------------------------
 # Custom product set
 # ---------------------------------------------------------------------------
-# PRODUCT_KEYS=None means use all 78 configured stocks.
+# PRODUCT_KEYS=None means use all configured stocks.
 # Example subset:
-# PRODUCT_KEYS = ["gyfl", "lxjm", "zghx", "sddq", "cjdl", "zsyh"]
+# PRODUCT_KEYS = ["工业富联", "立讯精密", "中国化学", "时代电气", "长江电力", "招商银行"]
 # PRODUCT_KEYS = [
-#     "gyfl",  # 工业富联
-#     "zgly",  # 中国铝业
-#     "lxjm",  # 立讯精密
-#     "hgkj",  # 华工科技
-#     "sydl",  # 世运电路
-#     "jjwc",  # 捷佳伟创
-#     "wehc",  # 沃尔核材
-#     "zjky",  # 紫金矿业
-#     "gsyh",  # 工商银行
-#     "jhgf",  # 巨化股份
-#     "dzsk",  # 大族数控
-#     "zgrs",  # 中国人寿
+#     "工业富联",  # 工业富联
+#     "中国铝业",  # 中国铝业
+#     "立讯精密",  # 立讯精密
+#     "华工科技",  # 华工科技
+#     "世运电路",  # 世运电路
+#     "捷佳伟创",  # 捷佳伟创
+#     "沃尔核材",  # 沃尔核材
+#     "紫金矿业",  # 紫金矿业
+#     "工商银行",  # 工商银行
+#     "巨化股份",  # 巨化股份
+#     "大族数控",  # 大族数控
+#     "中国人寿",  # 中国人寿
 # ]
 PRODUCT_KEYS = None
 
@@ -65,8 +65,8 @@ CUSTOM_INDEXES = None
 #     "end_date": None,
 #     "refresh": False,
 # }
-startdate, enddate = helper.generateseasondate([3], [2026])
-ENGINE_OVERRIDES = {"refresh": False, "timespan":None,'start_date':startdate,'end_date':enddate}
+startdate, enddate = helper.generateseasondate([3,4], [2026])
+ENGINE_OVERRIDES = {"refresh": True, "timespan":None,'start_date':startdate,'end_date':enddate}
 
 BENCHMARK_INDEX_WEIGHTS = dict(config.BENCHMARK_INDEX_WEIGHTS)
 

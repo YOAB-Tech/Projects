@@ -10,9 +10,9 @@ import argparse
 import json
 from pathlib import Path
 
-from . import config
-from .execute import run_strategy_search
-from .plots import (
+from quant_trading import config
+from quant_trading.execute import run_strategy_search
+from quant_trading.plots import (
     SearchProgressPrinter,
     plot_best_strategy,
     print_strategy_statistics,
@@ -22,7 +22,7 @@ from .plots import (
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
         description=(
-            "Run the two-stage strategy search. Every run is saved in its own "
+            "Run the configured strategy search. Every run is saved in its own "
             "timestamped folder under backtest_results/runs/."
         )
     )
@@ -41,6 +41,8 @@ def parse_args(argv=None):
 
 def main(argv=None):
     args = parse_args(argv)
+    if not config.STAGE1_ACTIVATED:
+        print("Stage 1 disabled. Running Stage 2 with all configured strategies as one subset.", flush=True)
     result = run_strategy_search(progress=SearchProgressPrinter())
     results_dir = result.results_dir
 
@@ -64,19 +66,13 @@ def main(argv=None):
     print("\nTop configurations")
     print(result.leaderboard.head(10)[available].to_string(index=False))
 
-    print("\nTop strategy combinations (average of 3 holistic random trials)")
-    print(
-        result.subset_summary.head(10)[
-            [
-                "rank",
-                "subset",
-                "trials_valid",
-                "mean_score",
-                "mean_total_return",
-                "mean_max_drawdown",
-            ]
-        ].to_string(index=False)
-    )
+    if result.subset_summary["trials_requested"].any():
+        print("\nTop strategy combinations from Stage 1")
+        print(
+            result.subset_summary.head(10)[
+                ["rank", "subset", "trials_valid", "mean_score", "mean_total_return", "mean_max_drawdown"]
+            ].to_string(index=False)
+        )
 
     best_payload = json.loads(
         (results_dir / "best_strategy.json").read_text(encoding="utf-8")

@@ -16,11 +16,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from fool.core.Stock import cache_path
 from quant_trading import config
+from quant_trading.analyze import TRADING_DAYS, YEAR_DAYS
 from studio import catalog
 
-
-TRADING_DAYS = 252
 
 
 def _number(value, digits=8):
@@ -75,6 +75,8 @@ def derive_trades(operations, settings):
                 "entry_date": None,
                 "entry_sequence": None,
                 "entry_contributions": [],
+                "entries": [],
+                "buy_fees": 0.0,
             },
         )
         if side == "BUY":
@@ -87,6 +89,10 @@ def derive_trades(operations, settings):
                 position["average_price"] * old_volume + gross + fee
             ) / new_volume
             position["volume"] = new_volume
+            position["entries"].append({key: operation.get(key) for key in (
+                "date", "price", "volume", "strategy_id", "strategy_name", "execution_id"
+            )})
+            position["buy_fees"] += fee
             strategy_id = operation.get("strategy_id")
             if strategy_id or operation.get("strategy_name"):
                 contribution = next(
@@ -124,8 +130,10 @@ def derive_trades(operations, settings):
         sell_fee = sell_gross * (commission_rate + stamp_rate)
         total_costs += sell_fee
         entry_price = float(position["average_price"])
-        gross_pnl = (price - entry_price) * volume
-        net_pnl = gross_pnl - sell_fee
+        buy_fee = position["buy_fees"] * volume / position["volume"]
+        position["buy_fees"] -= buy_fee
+        net_pnl = (price - entry_price) * volume - sell_fee
+        gross_pnl = net_pnl + buy_fee + sell_fee
         entry_date = position["entry_date"] or day
         held_before_sale = position["volume"]
         entry_contributions = []
@@ -174,6 +182,8 @@ def derive_trades(operations, settings):
                 "symbol": name,
                 "direction": "LONG",
                 "entry_date": entry_date,
+                "entry_fills": list(position["entries"]),
+                "entry_fees": _number(buy_fee, 6),
                 "exit_date": day,
                 "entry_price": _number(entry_price, 6),
                 "exit_price": _number(price, 6),
@@ -224,6 +234,7 @@ def derive_trades(operations, settings):
                 contribution["quantity"] *= remaining_ratio
         elif position["volume"] == 0:
             position["entry_contributions"] = []
+            position["entries"] = []
         sequence += 1
         if position["volume"] == 0:
             position["average_price"] = 0.0
@@ -253,7 +264,7 @@ def _rolling_stats(points, window=60):
     )
     returns = values.pct_change(fill_method=None)
     rolling_mean = returns.rolling(window).mean()
-    rolling_std = returns.rolling(window).std()
+    rolling_std = returns.rolling(window).std(ddof=0)
     rolling_sharpe = (
         rolling_mean / rolling_std.replace(0, np.nan)
     ) * math.sqrt(TRADING_DAYS)
@@ -272,13 +283,13 @@ def _rolling_stats(points, window=60):
     ]
 
 
-def _period_returns(values, frequency):
+def _period_returns(values, frequency, initial=None):
     if frequency == "M":
         periods = values.groupby(
             [values.index.year, values.index.month]
         ).last()
         output = []
-        previous = values.iloc[0]
+        previous = values.iloc[0] if initial is None else initial
         for (year, month), value in periods.items():
             output.append(
                 {
@@ -293,7 +304,7 @@ def _period_returns(values, frequency):
         return output
     periods = values.groupby(values.index.year).last()
     output = []
-    previous = values.iloc[0]
+    previous = values.iloc[0] if initial is None else initial
     for year, value in periods.items():
         output.append(
             {
@@ -355,7 +366,11 @@ def _benchmark_curve(points, detail):
     weights = {key: weight / total_weight for key, weight in weights.items()}
     dates = pd.to_datetime([point["date"] for point in points])
     curves = {}
-    connection = sqlite3.connect(str(config.DATABASE_PATH))
+    provider = run_config.get("settings", run_config).get("data_provider", "yfinance")
+    database = cache_path(config.DATABASE_PATH, provider)
+    if not database.is_file():
+        return []
+    connection = sqlite3.connect(str(database))
     try:
         for key in weights:
             safe = key.replace('"', '""')
@@ -367,29 +382,49 @@ def _benchmark_curve(points, detail):
                 pd.to_numeric(frame["Close"], errors="coerce").to_numpy(),
                 index=pd.to_datetime(frame["Date"], errors="coerce"),
             ).dropna()
-            aligned = series.reindex(dates, method="ffill").ffill().bfill()
-            if not aligned.empty and float(aligned.iloc[0]) != 0:
-                curves[key] = aligned / float(aligned.iloc[0]) * 100.0
+            series = series.loc[dates[0]:dates[-1]]
+            if series.empty or (series <= 0).any():
+                return []
+            # Match the engine's calendar-year rebalance, using all index sessions.
+            aligned = series.reindex(series.index.union(dates)).ffill()
+            if aligned.empty:
+                return []
+            curves[key] = aligned
+    except (pd.errors.DatabaseError, sqlite3.Error):
+        return []
     finally:
         connection.close()
-    if not curves:
-        return []
-    combined = pd.DataFrame(curves)
-    weighted = sum(
-        combined[key] * weight
-        for key, weight in weights.items()
-        if key in combined
-    )
+    combined = pd.DataFrame(curves).ffill()
+    relatives = combined.pct_change(fill_method=None).fillna(0).add(1)
+    cumulative = relatives.groupby(relatives.index.year).cumprod()
+    levels = cumulative.mul(pd.Series(weights)).sum(axis=1)
+    bases = levels.groupby(levels.index.year).last().cumprod().shift(1, fill_value=1)
+    weighted = (levels * levels.index.year.map(bases) * 100).reindex(dates)
     return [
         {"date": date.strftime("%Y-%m-%d"), "value": _number(value, 6)}
         for date, value in weighted.items()
     ]
 
 
+def inspect_run(source, run_id, candidate=None):
+    detail = catalog.run_detail(source, run_id, candidate)
+    selected = detail.get("candidate", candidate)
+    equity = catalog.run_equity(source, run_id, candidate_run=selected)
+    operations = catalog.run_operations(source, run_id, candidate_run=selected)
+    analysis = analyze_records(detail, equity, operations, selected)
+    if source == "search" and selected is not None and selected != detail["run"].get("best_run"):
+        analysis["fills_unavailable"] = True
+        analysis["derived_metrics"] = {k: v for k, v in analysis["derived_metrics"].items()
+                                       if k in {"volatility", "annualized_return", "initial_cash"}}
+    return {"detail": detail, "equity": equity, "operations": operations, "analytics": analysis}
+
+
 def analyze_run(source, run_id, candidate=None):
-    detail = catalog.run_detail(source, run_id)
-    equity = catalog.run_equity(source, run_id, candidate_run=candidate)
-    operations = catalog.run_operations(source, run_id, candidate_run=candidate)
+    return inspect_run(source, run_id, candidate)["analytics"]
+
+
+def analyze_records(detail, equity, operations, candidate=None):
+    source, run_id = detail["run"]["source"], detail["run"]["id"]
     points = equity.get("points") or []
     settings = _engine_settings(detail)
     trades, derived_costs, positions = derive_trades(operations, settings)
@@ -408,16 +443,17 @@ def analyze_run(source, run_id, candidate=None):
         dtype=float,
     )
     returns = values.pct_change(fill_method=None).dropna()
-    initial = float(points[0].get("profit") and values.iloc[0] - points[0]["profit"] or values.iloc[0])
+    initial = float(detail.get("metrics", {}).get("initial_cash")
+                    or values.iloc[0] - (points[0].get("profit") or 0))
     final = float(values.iloc[-1])
-    elapsed_days = max((values.index[-1] - values.index[0]).days, 1)
+    elapsed_days = (values.index[-1] - values.index[0]).days
     total_return = final / initial - 1 if initial else None
     annualized = (
-        (final / initial) ** (365.25 / elapsed_days) - 1
-        if initial and final > 0
-        else None
+        (final / initial) ** (YEAR_DAYS / elapsed_days) - 1
+        if initial and final > 0 and elapsed_days > 0
+        else total_return
     )
-    volatility = float(returns.std() * math.sqrt(TRADING_DAYS)) if len(returns) > 1 else None
+    volatility = float(returns.std(ddof=0) * math.sqrt(TRADING_DAYS)) if len(returns) else 0.0
     winners = [trade for trade in trades if (trade.get("net_pnl") or 0) > 0]
     losers = [trade for trade in trades if (trade.get("net_pnl") or 0) < 0]
     holdings = [trade["holding_days"] for trade in trades if trade.get("holding_days") is not None]
@@ -431,6 +467,7 @@ def analyze_run(source, run_id, candidate=None):
         "average_losing_trade": _number(np.mean([trade["net_pnl"] for trade in losers]), 4) if losers else None,
         "expectancy": _number(np.mean([trade["net_pnl"] for trade in trades]), 4) if trades else None,
         "average_holding_days": _number(np.mean(holdings), 2) if holdings else None,
+        "initial_cash": _number(initial, 8),
         "volatility": _number(volatility, 8),
         "annualized_return": _number(annualized, 8),
         "transaction_costs": _number(derived_costs, 4),
@@ -441,8 +478,8 @@ def analyze_run(source, run_id, candidate=None):
         ),
     }
     daily_returns = [float(value) for value in returns.dropna()]
-    monthly = _period_returns(values, "M")
-    yearly = _period_returns(values, "Y")
+    monthly = _period_returns(values, "M", initial)
+    yearly = _period_returns(values, "Y", initial)
     rolling = _rolling_stats(points)
     exposure = [
         {
@@ -478,6 +515,8 @@ def analyze_run(source, run_id, candidate=None):
             "derived_metrics": derived_metrics,
             "has_daily_snapshots": True,
             "rolling": rolling,
+            "drawdown_episodes": drawdown_episodes(values),
+            "symbol_pnl": symbol_pnl(trades),
             "monthly_returns": monthly,
             "yearly_returns": yearly,
             "daily_return_histogram": _histogram(
@@ -533,3 +572,33 @@ def analyze_run(source, run_id, candidate=None):
             },
         }
     )
+
+
+def drawdown_episodes(values):
+    peak = values.iloc[0]
+    peak_date = values.index[0]
+    episodes = []
+    current = None
+    for day, value in values.items():
+        if value >= peak:
+            if current:
+                current["recovery"] = str(day.date())
+                current = None
+            peak, peak_date = value, day
+        elif peak > 0:
+            depth = value / peak - 1
+            if current is None:
+                current = {"peak": str(peak_date.date()), "depth": 0, "recovery": None}
+                episodes.append(current)
+            if depth < current["depth"]:
+                current.update(depth=depth, trough=str(day.date()))
+            current["underwater_days"] = (day - peak_date).days
+    return sorted(episodes, key=lambda row: row["depth"])
+
+
+def symbol_pnl(trades):
+    totals = defaultdict(float)
+    for trade in trades:
+        totals[trade["symbol"]] += trade["net_pnl"]
+    return [{"symbol": key, "net_pnl": value}
+            for key, value in sorted(totals.items(), key=lambda item: -item[1])]

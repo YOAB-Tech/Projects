@@ -100,6 +100,10 @@ Persistent simulated accounts, immutable market snapshots, daily catch-up,
 corporate/data-correction audit policy, reports, export, scheduling and the
 existing-engine compatibility notes are documented in
 [`FORWARD_TESTING.md`](FORWARD_TESTING.md).
+For a guided source-code walkthrough, start with
+[`FORWARD_READING_GUIDE.md`](FORWARD_READING_GUIDE.md).
+For the complete new-account handoff and migration checklist, see
+[`PROJECT_HANDOFF.md`](PROJECT_HANDOFF.md).
 
 ## Configuration
 

@@ -16,12 +16,15 @@ import sys
 import threading
 
 from quant_trading import config
+from studio import storage
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 JOBS_ROOT = Path(config.RESULTS_ROOT) / "studio_jobs"
 ALLOWED_JOB_KINDS = {"quick", "replay", "search"}
+ACTIVE_STATUSES = {"queued", "running", "cancellation_requested"}
 _CREATE_LOCK = threading.Lock()
+_PROCESSES = {}
 
 
 def _now() -> str:
@@ -54,6 +57,23 @@ def _pid_is_running(pid) -> bool:
         return False
     if pid <= 0:
         return False
+    if os.name == "nt":
+        import ctypes
+        from ctypes import wintypes
+
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+        kernel.OpenProcess.restype = wintypes.HANDLE
+        kernel.WaitForSingleObject.argtypes = (wintypes.HANDLE, wintypes.DWORD)
+        kernel.WaitForSingleObject.restype = wintypes.DWORD
+        kernel.CloseHandle.argtypes = (wintypes.HANDLE,)
+        handle = kernel.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE
+        if not handle:
+            return ctypes.get_last_error() == 5
+        try:
+            return kernel.WaitForSingleObject(handle, 0) == 258  # WAIT_TIMEOUT
+        finally:
+            kernel.CloseHandle(handle)
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
@@ -87,31 +107,64 @@ def get_job(job_id: str):
     job = _read_job_file(job_path)
     if not isinstance(job, dict):
         raise KeyError(f"Job not found: {job_id}")
-    status = job.get("status")
-    if status in {"queued", "running"} and job.get("pid") and not _pid_is_running(job["pid"]):
-        # A normal worker writes its own terminal status. Reaching this branch
-        # means it was terminated externally or crashed before recording that.
-        if status == "running":
-            job = update_job(
-                job_id,
-                status="failed",
-                error="The worker process exited before writing a final status.",
-                completed_at=_now(),
-            )
+    if job.get("status") in ACTIVE_STATUSES:
+        process = _PROCESSES.get(job_id)
+        if process is not None:
+            alive = process.poll() is None
+        elif job.get("pid"):
+            alive = _pid_is_running(job["pid"])
+        else:
+            created = datetime.fromisoformat(job["created_at"])
+            alive = (datetime.now().astimezone() - created).total_seconds() < 30
+        if not alive:
+            # The worker may have committed its terminal record since our first read.
+            job = _read_job_file(job_path) or job
+            if job.get("status") in ACTIVE_STATUSES:
+                job = {**job, "status": "interrupted",
+                       "error": "The worker exited before writing a final status."}
+        elif cancellation_requested(job_id):
+            job["status"] = "cancellation_requested"
+    job["cancellable"] = bool(
+        job.get("worker_protocol") == 1 and job.get("status") in {"queued", "running"}
+    )
     return job
 
 
+def cancellation_requested(job_id):
+    job_path, _, _ = _job_paths(job_id)
+    return job_path.with_name("cancel.requested").is_dir()
+
+
+def cancel_job(job_id):
+    job = get_job(job_id)
+    if job["status"] in {"cancellation_requested", "cancelled"}:
+        return job
+    if not job["cancellable"]:
+        raise RuntimeError("This job cannot be stopped in its current state")
+    job_path, _, _ = _job_paths(job_id)
+    # A separate marker leaves job.json with a single writer, even after a restart.
+    job_path.with_name("cancel.requested").mkdir(exist_ok=True)
+    return get_job(job_id)
+
+
+def job_records():
+    if JOBS_ROOT.exists():
+        for path in JOBS_ROOT.glob("*/job.json"):
+            record = _read_job_file(path)
+            if isinstance(record, dict):
+                yield record
+
+
 def list_jobs(limit: int = 30):
-    if not JOBS_ROOT.exists():
-        return []
     items = []
-    for directory in sorted(
-        (item for item in JOBS_ROOT.iterdir() if item.is_dir()),
-        key=lambda item: item.name,
+    records = sorted(
+        job_records(),
+        key=lambda job: (job.get("status") in ACTIVE_STATUSES, job.get("job_id", "")),
         reverse=True,
-    )[:limit]:
+    )
+    for record in records[:limit]:
         try:
-            items.append(get_job(directory.name))
+            items.append(get_job(record["job_id"]))
         except KeyError:
             continue
     return items
@@ -119,7 +172,12 @@ def list_jobs(limit: int = 30):
 
 def read_log(job_id: str, tail_bytes: int = 48_000) -> str:
     _, _, log_path = _job_paths(job_id)
-    get_job(job_id)
+    job = get_job(job_id)
+    if job.get("log_file"):
+        stored = Path(job["log_file"])
+        # Older job records can contain an absolute path from a previous checkout.
+        if not log_path.is_file() or stored.parent.parent.name == "studio-logs":
+            log_path = stored
     try:
         size = log_path.stat().st_size
         with log_path.open("rb") as handle:
@@ -140,6 +198,8 @@ def get_request(job_id: str):
 
 
 def retry_job(job_id: str):
+    if get_job(job_id)["status"] in ACTIVE_STATUSES:
+        raise RuntimeError("Wait for the active job to finish before retrying")
     request = get_request(job_id)
     options = request.get("options")
     if not isinstance(options, dict):
@@ -151,7 +211,7 @@ def _active_jobs():
     return [
         job
         for job in list_jobs(limit=200)
-        if job.get("status") in {"queued", "running"}
+        if job.get("status") in ACTIVE_STATUSES
     ]
 
 
@@ -162,12 +222,17 @@ def create_job(kind: str, options: dict):
             raise ValueError(f"Unsupported job kind: {kind}")
 
         active = _active_jobs()
-        if active:
+        engine = options.get("engine")
+        refresh = engine.get("refresh") if isinstance(engine, dict) else False
+        if len(active) >= 2 or (active and refresh) or any(job.get("refresh") for job in active):
             current = active[0]
             raise RuntimeError(
-                f"Job {current['job_id']} is already running. "
-                "Finish it before starting another execution job."
+                f"Worker capacity is in use by {current['job_id']}. "
+                "Studio runs up to two cached jobs or one cache-refresh job at a time."
             )
+        override = options.get("output_directory", "")
+        if not isinstance(override, str):
+            raise ValueError("Output directory must be a path string")
 
         now = datetime.now()
         base = now.strftime("%Y%m%d_%H%M%S_%f")
@@ -181,6 +246,13 @@ def create_job(kind: str, options: dict):
                 continue
         else:
             raise RuntimeError("Could not allocate a job directory")
+        try:
+            defaults = storage.load()
+            log_path = storage.allocate_log(job_id, log_path, defaults=defaults)
+            output_directory = storage.allocate(kind, override.strip(), job_id, defaults=defaults)
+        except (ValueError, OSError):
+            job_path.parent.rmdir()
+            raise
 
         labels = {
             "quick": "Quick backtest",
@@ -200,12 +272,16 @@ def create_job(kind: str, options: dict):
             "run_id": None,
             "error": None,
             "log_file": str(log_path.resolve()),
+            "output_directory": str(output_directory),
+            "worker_protocol": 1,
+            "refresh": bool(refresh),
         }
         request = {
             "job_id": job_id,
             "kind": kind,
             "options": options,
             "project_root": str(PROJECT_ROOT),
+            "output_directory": str(output_directory),
         }
         _atomic_json(job_path, job)
         _atomic_json(request_path, request)
@@ -220,7 +296,7 @@ def create_job(kind: str, options: dict):
         environment["PYTHONUNBUFFERED"] = "1"
         environment["PYTHONIOENCODING"] = "utf-8"
         try:
-            with log_path.open("wb") as output, open(os.devnull, "rb") as input_stream:
+            with log_path.open("xb") as output, open(os.devnull, "rb") as input_stream:
                 process = subprocess.Popen(
                     [sys.executable, "-u", "-m", "studio.worker", str(request_path)],
                     cwd=str(PROJECT_ROOT),
@@ -240,15 +316,11 @@ def create_job(kind: str, options: dict):
             )
             raise RuntimeError(f"Could not start the background worker: {error}") from error
 
-        current = _read_job_file(job_path) or job
-        if current.get("status") == "queued":
-            current.update(
-                {
-                    "status": "running",
-                    "pid": process.pid,
-                    "started_at": current.get("started_at") or _now(),
-                    "updated_at": _now(),
-                }
-            )
-            _atomic_json(job_path, current)
-        return current
+        _PROCESSES[job_id] = process
+
+        def reap():
+            process.wait()
+            _PROCESSES.pop(job_id, None)
+
+        threading.Thread(target=reap, daemon=True).start()
+        return get_job(job_id)

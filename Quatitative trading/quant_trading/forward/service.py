@@ -32,8 +32,8 @@ from quant_trading.forward.execution import (
     rebuild_account,
     snapshot_positions,
 )
+from fool.core.Stock import ProviderUnavailable, cache_path
 from quant_trading.forward.market import (
-    CachedProvider,
     MarketProfile,
     bars_to_frame,
     canonical_rows,
@@ -137,6 +137,9 @@ class ForwardTradingService:
         self,
         *,
         strategy_ids: list[str] | None = None,
+        data_provider: str | None = None,
+        stock_tags: dict | None = None,
+        strategy_scopes: dict | None = None,
         parameter_overrides: dict | None = None,
         symbols: list[str] | None = None,
         market: str = "cn_a",
@@ -252,6 +255,15 @@ class ForwardTradingService:
             parameter_overrides,
             self.settings,
         )
+        from ..universe import eligibility
+
+        data_provider = data_provider or getattr(self.settings, "DATA_PROVIDER", "yfinance")
+        database = cache_path(self.market_database_path, data_provider)
+        if not database.is_file():
+            raise ValueError(f"No {data_provider} cache. Download the selected products before creating an account.")
+        tags, scopes = eligibility(self.settings, stock_tags, strategy_scopes, product_keys=self.catalog)
+        for spec in strategy_specs:
+            spec["scope"] = scopes.get(spec["strategy_id"])
         local_now = parse_as_of(None, profile)
         start_value = (
             local_now.date().isoformat()
@@ -272,7 +284,7 @@ class ForwardTradingService:
             for key in keys:
                 item = self.catalog[key]
                 frame = load_canonical_frame(
-                    self.market_database_path,
+                    database,
                     item["table_name"],
                 )
                 validation = validate_ohlcv(frame)
@@ -315,6 +327,8 @@ class ForwardTradingService:
             else None
         )
         assumptions = {
+            "data_provider": data_provider,
+            "stock_tags": {key: tags.get(key, []) for key in selected_symbols},
             "initial_capital": initial_capital,
             "commission": commission,
             "stamp_duty": stamp_duty,
@@ -508,7 +522,7 @@ class ForwardTradingService:
         products = self._catalog_products(product_keys)
         return self.store.sync_from_canonical(
             instance_id,
-            self.market_database_path,
+            cache_path(self.market_database_path, instance["assumptions"].get("data_provider", "yfinance")),
             products,
             as_of_date=local_now.date().isoformat(),
         )
@@ -520,9 +534,13 @@ class ForwardTradingService:
         product_keys: list[str] | None = None,
         as_of=None,
         market_overrides: dict | None = None,
+        cached_provider: str = "yfinance",
     ):
         profile = get_market_profile(market, market_overrides)
-        provider = get_provider(provider_name)
+        provider = get_provider(provider_name, index_keys=self.settings.INDEX_DICTIONARY)
+        database = self.market_database_path
+        if provider.name == "cached":
+            database = cache_path(database, cached_provider)
         keys = (
             list(self.catalog)
             if product_keys is None
@@ -536,6 +554,7 @@ class ForwardTradingService:
         updated = 0
         rows_added = 0
         latest_dates = []
+        completed = 0
         for key in keys:
             if key not in self.catalog:
                 error = f"Unknown product: {key}"
@@ -556,9 +575,10 @@ class ForwardTradingService:
                 result = provider.update(
                     product_key=key,
                     symbol=item["symbol"],
-                    database_path=self.market_database_path,
+                    database_path=database,
                     target_end=target_end,
                 )
+                completed += 1
                 updated += int(bool(result.get("updated")))
                 rows_added += int(result.get("rows_added") or 0)
                 if result.get("latest_date"):
@@ -588,9 +608,11 @@ class ForwardTradingService:
                     row_count=0,
                     error=message,
                 )
+                if isinstance(error, ProviderUnavailable):
+                    break
         if not errors:
             status = "completed_with_warnings" if warnings else "completed"
-        elif len(errors) == len(keys):
+        elif not completed:
             status = "failed"
         else:
             status = "partial"
@@ -657,11 +679,14 @@ class ForwardTradingService:
         if instance["status"] == "archived":
             raise ValueError("Archived instances are read-only")
         if provider_name and provider_name not in {"cached", "cache", "offline"}:
+            pinned = instance["assumptions"].get("data_provider", "yfinance")
+            if get_provider(provider_name).name != pinned:
+                raise ValueError(f"This account uses {pinned}. Create a new account to switch provider.")
             product_keys = [
                 item["product_key"]
                 for item in self.store.get_products(instance_id)
             ]
-            self.ingest_market(
+            ingestion = self.ingest_market(
                 instance["market"],
                 provider_name,
                 product_keys=product_keys,
@@ -669,6 +694,8 @@ class ForwardTradingService:
                 market_overrides=market_overrides
                 or instance.get("config", {}).get("market_profile"),
             )
+            if ingestion["errors"]:
+                raise ValueError("Refresh failed. " + "; ".join(ingestion["errors"][:3]))
         self.sync_instance_data(instance_id, as_of=as_of)
         instance = self._get_instance(instance_id)
         remaining = self._remaining_session_dates(instance, as_of)
@@ -1023,15 +1050,20 @@ class ForwardTradingService:
             if item["status"] == "active"
         ]
         ingestion = []
-        by_market: dict[str, set[str]] = {}
+        requested = get_provider(provider_name).name
+        if requested != "cached":
+            active = [item for item in active
+                      if item["assumptions"].get("data_provider", "yfinance") == requested]
+        by_market: dict[tuple[str, str], set[str]] = {}
         for instance in active:
-            keys = by_market.setdefault(instance["market"], set())
+            pinned = instance["assumptions"].get("data_provider", "yfinance")
+            keys = by_market.setdefault((instance["market"], pinned), set())
             for product in self.store.get_products(instance["instance_id"]):
                 keys.add(product["product_key"])
-        for market, keys in by_market.items():
+        for (market, pinned), keys in by_market.items():
             overrides = None
             for instance in active:
-                if instance["market"] == market:
+                if instance["market"] == market and instance["assumptions"].get("data_provider", "yfinance") == pinned:
                     overrides = instance.get("config", {}).get("market_profile")
                     break
             ingestion.append(
@@ -1039,6 +1071,7 @@ class ForwardTradingService:
                     market,
                     provider_name,
                     product_keys=sorted(keys),
+                    cached_provider=pinned,
                     as_of=as_of,
                     market_overrides=overrides,
                 )
@@ -1196,6 +1229,9 @@ class ForwardTradingService:
                 strategy_ids=[spec["strategy_id"] for spec in specs],
                 parameter_overrides=parameter_overrides,
                 symbols=list(source["symbols"]),
+                data_provider=assumptions.get("data_provider", "yfinance"),
+                stock_tags={key: assumptions.get("stock_tags", {}).get(key, []) for key in source["symbols"]},
+                strategy_scopes={spec["strategy_id"]: spec.get("scope") for spec in specs},
                 market=source["market"],
                 market_overrides=source["config"].get("market_profile"),
                 benchmark_key=(

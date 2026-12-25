@@ -2,16 +2,76 @@
 
 from __future__ import annotations
 
+from contextlib import closing
+import sqlite3
+import threading
+
 from quant_trading.forward import ForwardTradingService
 from quant_trading.forward.service import AUTO_BENCHMARK
+from studio import storage
 
 
-def _service():
-    return ForwardTradingService()
+_ACCOUNT_CREATION = threading.Lock()
+
+
+def _service(database=None):
+    return ForwardTradingService(database_path=database)
+
+
+def _validate_database(path):
+    if not path.exists():
+        return
+    try:
+        with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as connection:
+            row = connection.execute(
+                "SELECT value FROM schema_metadata WHERE key = 'schema_version' "
+                "AND EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'instances')"
+            ).fetchone()
+        if row is None:
+            raise ValueError(f"Missing forward schema version in {path}")
+    except sqlite3.Error as error:
+        raise ValueError(f"Cannot open {path} as a forward-testing database: {error}") from error
+
+
+def _database_services():
+    for database in storage.forward_databases():
+        if database.is_file():
+            _validate_database(database)
+            yield _service(database)
+
+
+def _find_service(instance_id):
+    matches = [
+        service for service in _database_services()
+        if service.store.get_instance(instance_id) is not None
+    ]
+    if len(matches) > 1:
+        raise ValueError(f"Account {instance_id} exists in more than one forward database")
+    return matches[0] if matches else None
+
+
+def _require_service(instance_id):
+    service = _find_service(instance_id)
+    if service is None:
+        raise KeyError(f"Forward-testing instance not found in registered databases: {instance_id}")
+    return service
+
+
+def _new_service(override=""):
+    database = storage.new_forward_database(override)
+    _validate_database(database)
+    storage.register_forward_database(database)
+    return _service(database)
 
 
 def list_instances():
-    return {"instances": _service().list_instances()}
+    instances = [
+        {**item, "database_path": str(service.store.database_path)}
+        for service in _database_services()
+        for item in service.list_instances()
+    ]
+    instances.sort(key=lambda item: item["created_at"], reverse=True)
+    return {"instances": instances}
 
 
 def create_instance(payload: dict):
@@ -28,6 +88,9 @@ def create_instance(payload: dict):
         "start_date",
         "initial_capital",
         "cash",
+        "data_provider",
+        "stock_tags",
+        "strategy_scopes",
         "commission",
         "stamp_duty",
         "slippage",
@@ -35,6 +98,7 @@ def create_instance(payload: dict):
         "mode",
         "risk",
         "instance_id",
+        "output_directory",
     }
     unknown = set(payload) - allowed
     if unknown:
@@ -48,16 +112,25 @@ def create_instance(payload: dict):
         values["settlement_mode"] = values.pop("mode")
     if "benchmark_key" not in values:
         values["benchmark_key"] = AUTO_BENCHMARK
-    return _service().create_instance(**values)
+    override = values.pop("output_directory", "")
+    if not isinstance(override, str):
+        raise ValueError("Output directory must be a path string")
+    with _ACCOUNT_CREATION:
+        instance_id = values.get("instance_id")
+        if instance_id and _find_service(instance_id):
+            raise ValueError(f"Instance ID already exists: {instance_id}")
+        service = _new_service(override.strip())
+        return {**service.create_instance(**values), "database_path": str(service.store.database_path)}
 
 
 def instance_get(instance_id: str, action: str | None, query: dict):
-    service = _service()
+    service = _require_service(instance_id)
     if action is None or action == "inspect":
-        return service.inspect_instance(
+        result = service.inspect_instance(
             instance_id,
             as_of=(query.get("as_of") or [None])[0],
         )
+        return {**result, "database_path": str(service.store.database_path)}
     date_value = (query.get("date") or [None])[0]
     if action == "positions":
         return {"positions": service.positions(instance_id, date_value)}
@@ -85,7 +158,7 @@ def instance_get(instance_id: str, action: str | None, query: dict):
         instance = service._get_instance(instance_id)
         return {"corrections": service.store.list_corrections(instance["instance_id"])}
     if action == "export":
-        return service.export_instance(instance_id)
+        return service.export_instance(instance_id, storage.allocate_export())
     raise ValueError(f"Unsupported forward-test action: {action}")
 
 
@@ -93,7 +166,7 @@ def instance_post(instance_id: str, action: str, payload):
     body = {} if payload is None else payload
     if not isinstance(body, dict):
         raise ValueError("Request body must be a JSON object")
-    service = _service()
+    service = _require_service(instance_id)
     if action == "start":
         return service.start_instance(instance_id)
     if action == "pause":
@@ -104,6 +177,8 @@ def instance_post(instance_id: str, action: str, payload):
         return service.stop_instance(instance_id)
     if action == "archive":
         return service.archive_instance(instance_id)
+    if action == "export":
+        return service.export_instance(instance_id, storage.allocate_export(body.get("output_directory", "")))
     if action == "run":
         provider = body.get("provider_name", body.get("provider"))
         as_of = body.get("as_of")
@@ -121,29 +196,47 @@ def instance_post(instance_id: str, action: str, payload):
             )
         }
     if action == "clone":
-        return service.clone_instance(
-            instance_id,
-            config_only=bool(body.get("config_only", False)),
-            new_start_date=body.get("start_date"),
-            instance_id_override=body.get("instance_id"),
-        )
+        with _ACCOUNT_CREATION:
+            target = body.get("instance_id")
+            if target and _find_service(target):
+                raise ValueError(f"Instance ID already exists: {target}")
+            return service.clone_instance(
+                instance_id,
+                config_only=bool(body.get("config_only", False)),
+                new_start_date=body.get("start_date"),
+                instance_id_override=target,
+            )
     raise ValueError(f"Unsupported forward-test action: {action}")
 
 
 def ingest(payload: dict):
     body = payload if isinstance(payload, dict) else {}
-    return _service().ingest_market(
-        body.get("market", "cn_a"),
-        body.get("provider", "cached"),
-        product_keys=body.get("symbols"),
-        as_of=body.get("as_of"),
-    )
+    services = list(_database_services()) or [_new_service()]
+    results = []
+    for index, service in enumerate(services):
+        result = service.ingest_market(
+            body.get("market", "cn_a"),
+            body.get("provider", "cached") if index == 0 else "cached",
+            product_keys=body.get("symbols"),
+            as_of=body.get("as_of"),
+        )
+        results.append({**result, "database_path": str(service.store.database_path)})
+    return results[0] if len(results) == 1 else {**results[0], "databases": results}
 
 
 def run_due(payload: dict):
     body = payload if isinstance(payload, dict) else {}
-    return _service().run_due(
-        provider_name=body.get("provider", "cached"),
-        as_of=body.get("as_of"),
-    )
+    combined = {"ingestion": [], "instances": []}
+    for service in _database_services():
+        result = service.run_due(provider_name=body.get("provider", "cached"), as_of=body.get("as_of"))
+        for key in combined:
+            combined[key].extend(result[key])
+    return combined
+
+
+def ingestion_history():
+    return {
+        "runs": [row for service in _database_services() for row in service.store.list_ingestion_runs()],
+        "products": [row for service in _database_services() for row in service.store.list_ingestion_products()],
+    }
 

@@ -18,11 +18,11 @@ def make_custom(tmp_path):
         SOURCE_RUN_ID=None,
         TOP_N=10,
         UNIQUE_CONFIGURATIONS=True,
-        PRODUCT_KEYS=["gyfl", "jhgf"],
+        PRODUCT_KEYS=["工业富联", "巨化股份"],
         CUSTOM_PRODUCTS=None,
         INDEX_KEYS=None,
         CUSTOM_INDEXES=None,
-        ENGINE_OVERRIDES={"cash": 50_000, "commission": 0.0003},
+        ENGINE_OVERRIDES={"refresh": False, "cash": 50_000, "commission": 0.0003},
         BENCHMARK_INDEX_WEIGHTS={"szzs": 1.0},
         SCORE_FUNCTION=None,
         SCORE_DESCRIPTION=None,
@@ -118,7 +118,7 @@ class ReplayLoaderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             custom = make_custom(Path(temporary))
             settings = replay.build_replay_settings(custom)
-            self.assertEqual(list(settings.STOCK_DICTIONARY), ["gyfl", "jhgf"])
+            self.assertEqual(list(settings.STOCK_DICTIONARY), ["工业富联", "巨化股份"])
             self.assertEqual(settings.ENGINE_SETTINGS["cash"], 50_000)
             self.assertEqual(settings.ENGINE_SETTINGS["commission"], 0.0003)
             self.assertEqual(settings.ENGINE_SETTINGS["mode"], config.ENGINE_SETTINGS["mode"])

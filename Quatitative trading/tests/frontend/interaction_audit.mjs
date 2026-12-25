@@ -68,7 +68,7 @@ await page.waitForSelector("#runList .run-item", {
 });
 
 await check("Overview module opens Market Lab", async () => {
-  await page.click('.module-card[data-workspace="market"]');
+  await page.click('#homePage [data-workspace="market"]');
   await page.waitForSelector("#marketPage:not([hidden])");
   await page.waitForSelector("#marketChart canvas");
 });
@@ -76,19 +76,18 @@ await check("Overview module opens Market Lab", async () => {
 await check("Rail navigation opens every workspace", async () => {
   for (const workspace of [
     "backtests",
-    "compare",
-    "strategies",
-    "datasets",
-    "market",
+    "forward",
+    "research",
+    "library",
     "home",
   ]) {
     await page.click(`.rail-item[data-workspace="${workspace}"]`);
-    await page.waitForSelector(`#${workspace}Page:not([hidden])`);
+    await page.waitForSelector(workspace === "backtests" ? "#runSidebar .run-item" : `#${workspace}Page:not([hidden])`);
   }
 });
 
 await check("Guide opens and closes", async () => {
-  await page.click('[data-open-help].top-action');
+  await page.click('.rail-item[data-open-help]');
   await page.waitForSelector("#helpModal:not([hidden])");
   await page.click('#helpModal [data-close-modal="helpModal"]');
   await page.waitForSelector("#helpModal", { state: "hidden" });
@@ -106,7 +105,8 @@ await check("Command palette opens, searches and closes", async () => {
 });
 
 await check("Market range, symbol and search controls respond", async () => {
-  await page.click('.rail-item[data-workspace="market"]');
+  await page.click('.rail-item[data-workspace="library"]');
+  await page.click('#libraryPage [data-workspace="market"]');
   await page.waitForSelector("#marketChart canvas");
   await page.click('[data-market-range="1y"]');
   await page.waitForFunction(
@@ -136,7 +136,8 @@ await check("Market range, symbol and search controls respond", async () => {
 });
 
 await check("Dataset search, filters and chart launch work", async () => {
-  await page.click('.rail-item[data-workspace="datasets"]');
+  await page.click('.rail-item[data-workspace="library"]');
+  await page.click('#libraryPage [data-workspace="datasets"]');
   await page.waitForSelector("#datasetsPage:not([hidden])");
   await page.waitForSelector("#datasetTable tbody tr");
   const initial = await page.locator("#datasetTable tbody tr").count();
@@ -152,7 +153,8 @@ await check("Dataset search, filters and chart launch work", async () => {
 });
 
 await check("Strategy search and use-in-quick-test work", async () => {
-  await page.click('.rail-item[data-workspace="strategies"]');
+  await page.click('.rail-item[data-workspace="library"]');
+  await page.click('#libraryPage [data-workspace="strategies"]');
   await page.fill("#strategyLibrarySearch", "MACDStrategy");
   await page.waitForFunction(
     () => document.querySelectorAll("#strategyCards .strategy-card").length === 1,
@@ -165,17 +167,11 @@ await check("Strategy search and use-in-quick-test work", async () => {
   );
 });
 
-await check("Quick form modes and live summary work", async () => {
-  await page.click('[data-form-mode="basic"]');
-  assert(
-    await page.locator('[data-engine="commission"]').isHidden(),
-    "basic mode did not hide commission",
-  );
-  await page.click('[data-form-mode="advanced"]');
-  assert(
-    await page.locator('[data-engine="commission"]').isVisible(),
-    "advanced mode did not show commission",
-  );
+await check("Quick editor, parameters and live summary work", async () => {
+  assert(await page.locator("#loadPastRun").isVisible(), "history selector missing");
+  assert(await page.locator("#parameterEditor [data-param]:visible").count() > 0, "no parameters");
+  await page.locator("[data-desk-disclosure] summary", {hasText:"Capital and execution"}).click();
+  await page.locator("[data-desk-disclosure] summary", {hasText:"Market and data"}).click();
   await page.fill('[data-engine="cash"]', "250000");
   const summary = await page.locator("#deskSummary").innerText();
   assert(summary.includes("250.0k"), "summary did not update capital");
@@ -260,11 +256,18 @@ await check("Trade inspector filters, selection and navigation work", async () =
 await check("Fill filters and all analysis tabs render", async () => {
   await page.click('#dataTabs [data-tab="fills"]');
   await page.waitForSelector("#tradesTable tbody tr");
-  await page.fill("#tradeSearch", "smgf");
+  assert((await page.locator("#tradesTable tbody tr").count()) <= 100, "fills exceed the page size");
+  if (await page.locator("#fillsPagination").isVisible()) {
+    await page.click("#fillsNext");
+    assert((await page.locator("#fillsRange").innerText()).startsWith("101"), "next fill page did not load");
+    await page.click("#fillsPrevious");
+    assert((await page.locator("#fillsRange").innerText()).startsWith("1–"), "previous fill page did not load");
+  }
+  await page.fill("#tradeSearch", "三美股份");
   await page.click('#tradeSideFilter [data-side="buy"]');
   assert(
     (await page.locator("#tradesTable tbody tr").count()) > 0,
-    "fill filters removed all SMGF buys",
+    "fill filters removed all 三美股份 buys",
   );
   for (const tab of [
     "analytics",
@@ -344,8 +347,11 @@ await check("Run exports generate real downloads", async () => {
 });
 
 await check("Favorites, notes and reversible archive work", async () => {
+  await page.click('.rail-item[data-workspace="backtests"]');
   await page.click("#runList .run-item .run-favorite");
   await page.waitForSelector("#runList .run-item .run-favorite.is-active");
+  await page.click("#runList .run-item");
+  await page.click("#toggleRunDetails");
   await page.fill("#runTagsInput", "audit, quality");
   await page.fill("#runNotesInput", "interaction audit");
   await page.click("#saveRunMetadata");
@@ -363,7 +369,8 @@ await check("Favorites, notes and reversible archive work", async () => {
 });
 
 await check("Compare, configuration diff and CSV export work", async () => {
-  await page.click('.rail-item[data-workspace="compare"]');
+  await page.click('.rail-item[data-workspace="backtests"]');
+  await page.click('#runSidebar [data-workspace="compare"]');
   await page.waitForSelector("#comparePage:not([hidden])");
   await page.waitForFunction(
     () => document.querySelectorAll("#compareMetrics tbody tr").length >= 8,
@@ -441,10 +448,10 @@ await check("Activity drawer opens and closes", async () => {
 if (runBacktest) {
   await check("Quick backtest launches real worker and opens completed result", async () => {
     await page.click('.rail-item[data-workspace="backtests"]');
-    await page.click('#labTabs [data-nav="quick"], .lab-tabs [data-nav="quick"]');
+    await page.click('#runSidebar [data-nav="quick"]');
     await page.click('[data-form-mode="advanced"]');
     await page.click('[data-product-tools="quick"] [data-products="none"]');
-    await page.check('[data-product-grid="quick"] [data-product="gyfl"]');
+    await page.check('[data-product-grid="quick"] [data-product="工业富联"]');
     const strategies = page.locator('[data-strategy-grid="quick"] [data-strategy]');
     for (let index = 0; index < await strategies.count(); index += 1) {
       const input = strategies.nth(index);

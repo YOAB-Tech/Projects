@@ -40,7 +40,7 @@ ENGINE_SETTINGS = {
     "stamp": 0.0,
     "slippage": 0.0,
     "mode": "t+1",
-    "refresh": False,
+    "refresh": True,
 }
 
 # The ordinary single backtest (instance.py) runs these entry/managed
@@ -57,103 +57,123 @@ BASIC_BACKTEST_STRATEGIES = (
 # second-wave industry leaders from cars, oil, solar, metals, magnets,
 # cameras, networks, cloud and banks).
 # ---------------------------------------------------------------------------
-STOCK_DICTIONARY = { ##todo: add stock categorizing feature
+# Historical data source. Tushare uses TUSHARE_TOKEN from the environment.
+DATA_PROVIDER = "yfinance"  # or "tushare"
+STOCK_TAGS = {}  # e.g. {"工业富联": ["technology", "large-cap"]}
+# One matching tag permits a trade. None = all, [] = no stocks.
+STRATEGY_SCOPES = {}  # e.g. {"MACDStrategy": ["technology"]}
+
+STOCK_DICTIONARY = {
     # Existing watchlist
-    "gyfl": "601138.SS",  # 工业富联
-    "zgly": "601600.SS",  # 中国铝业
-    "lxjm": "002475.SZ",  # 立讯精密
-    "hgkj": "000988.SZ",  # 华工科技
-    "sydl": "603920.SS",  # 世运电路
-    "jjwc": "300724.SZ",  # 捷佳伟创
-    "wehc": "002130.SZ",  # 沃尔核材
-    "zjky": "601899.SS",  # 紫金矿业
-    "gsyh": "601398.SS",  # 工商银行
-    "jhgf": "600160.SS",  # 巨化股份
-    "dzsk": "301200.SZ",  # 大族数控
-    "zgrs": "601628.SS",  # 中国人寿
+    "工业富联": "601138.SS",
+    "中国铝业": "601600.SS",
+    "立讯精密": "002475.SZ",
+    "华工科技": "000988.SZ",
+    "世运电路": "603920.SS",
+    "捷佳伟创": "300724.SZ",
+    "沃尔核材": "002130.SZ",
+    "紫金矿业": "601899.SS",
+    "工商银行": "601398.SS",
+    "巨化股份": "600160.SS",
+    "大族数控": "301200.SZ",
+    "中国人寿": "601628.SS",
     # Infrastructure / grid / rail equipment
-    "zghx": "601117.SS",  # 中国化学
-    "syzg": "600031.SS",  # 三一重工
-    "sydq": "002028.SZ",  # 思源电气
-    "trd": "300001.SZ",  # 特锐德
-    "sddq": "688187.SS",  # 时代电气
-    "zgzc": "601766.SS",  # 中国中车
+    "中国化学": "601117.SS",
+    "三一重工": "600031.SS",
+    "思源电气": "002028.SZ",
+    "特锐德": "300001.SZ",
+    "时代电气": "688187.SS",
+    "中国中车": "601766.SS",
     # Electricity / power generation
-    "cjdl": "600900.SS",  # 长江电力
-    "hnsd": "600025.SS",  # 华能水电
+    "长江电力": "600900.SS",
+    "华能水电": "600025.SS",
     # Consumer electronics
-    "gegf": "002241.SZ",  # 歌尔股份
-    "pdkg": "002938.SZ",  # 鹏鼎控股
-    "sjgd": "002273.SZ",  # 水晶光电
-    "hqjs": "603296.SS",  # 华勤技术
+    "歌尔股份": "002241.SZ",
+    "鹏鼎控股": "002938.SZ",
+    "水晶光电": "002273.SZ",
+    "华勤技术": "603296.SS",
     # AI infrastructure: optical modules, PCB and high-speed materials
-    "zjxc": "300308.SZ",  # 中际旭创
-    "xys": "300502.SZ",  # 新易盛
-    "hdgf": "002463.SZ",  # 沪电股份
-    "sykj": "600183.SS",  # 生益科技
+    "中际旭创": "300308.SZ",
+    "新易盛": "300502.SZ",
+    "沪电股份": "002463.SZ",
+    "生益科技": "600183.SS",
     # Chemicals
-    "smgf": "603379.SS",  # 三美股份
-    "bfny": "600989.SS",  # 宝丰能源
-    "xhc": "002001.SZ",  # 新和成
-    "yhgf": "605020.SS",  # 永和股份
+    "三美股份": "603379.SS",
+    "宝丰能源": "600989.SS",
+    "新和成": "002001.SZ",
+    "永和股份": "605020.SS",
     # Semiconductors
-    "yjkj": "300373.SZ",  # 扬杰科技
-    "zycx": "603986.SS",  # 兆易创新
-    "tfwd": "002156.SZ",  # 通富微电
-    "htkj": "002185.SZ",  # 华天科技
+    "扬杰科技": "300373.SZ",
+    "兆易创新": "603986.SS",
+    "通富微电": "002156.SZ",
+    "华天科技": "002185.SZ",
     # Business / commerce / services
-    "xspc": "600415.SS",  # 小商品城
-    "smd": "600710.SS",  # 苏美达
-    "sfkg": "002352.SZ",  # 顺丰控股
-    "sljd": "600258.SS",  # 首旅酒店
-    "zsyh": "600036.SS",  # 招商银行
+    "小商品城": "600415.SS",
+    "苏美达": "600710.SS",
+    "顺丰控股": "002352.SZ",
+    "首旅酒店": "600258.SS",
+    "招商银行": "600036.SS",
     # Cars and intelligent auto supply chain
-    "zgqz": "000951.SZ",  # 中国重汽
-    "dsxw": "002920.SZ",  # 德赛西威
-    "xingyu": "601799.SS",  # 星宇股份
-    "btl": "603596.SS",  # 伯特利
-    "shcd": "002472.SZ",  # 双环传动
-    "zgqy": "601965.SS",  # 中国汽研
-    "hyjt": "002906.SZ",  # 华阳集团
+    "中国重汽": "000951.SZ",
+    "德赛西威": "002920.SZ",
+    "星宇股份": "601799.SS",
+    "伯特利": "603596.SS",
+    "双环传动": "002472.SZ",
+    "中国汽研": "601965.SS",
+    "华阳集团": "002906.SZ",
     # Oil services and refining/polyester chain
-    "zhyf": "601808.SS",  # 中海油服
-    "hyfz": "600968.SS",  # 海油发展
-    "tkgf": "601233.SS",  # 桐昆股份
+    "中海油服": "601808.SS",
+    "海油发展": "600968.SS",
+    "桐昆股份": "601233.SS",
     # Photovoltaic / energy storage inverter
-    "dygf": "605117.SS",  # 德业股份
+    "德业股份": "605117.SS",
     # Metals: industrial, gold and tin
-    "lymy": "603993.SS",  # 洛阳钼业
-    "jxty": "600362.SS",  # 江西铜业
-    "ylgf": "000807.SZ",  # 云铝股份
-    "tsly": "002532.SZ",  # 天山铝业
-    "jcx": "603979.SS",  # 金诚信
-    "xbky": "601168.SS",  # 西部矿业
-    "sdhj": "600547.SS",  # 山东黄金
-    "cfhj": "600988.SS",  # 赤峰黄金
-    "zjhj": "600489.SS",  # 中金黄金
-    "xiye": "000960.SZ",  # 锡业股份
+    "洛阳钼业": "603993.SS",
+    "江西铜业": "600362.SS",
+    "云铝股份": "000807.SZ",
+    "天山铝业": "002532.SZ",
+    "金诚信": "603979.SS",
+    "西部矿业": "601168.SS",
+    "山东黄金": "600547.SS",
+    "赤峰黄金": "600988.SS",
+    "中金黄金": "600489.SS",
+    "锡业股份": "000960.SZ",
     # Rare earth / tungsten / magnetic materials
-    "xmwy": "600549.SS",  # 厦门钨业
-    "bkkj": "600980.SS",  # 北矿科技
-    "ylh": "000795.SZ",  # 英洛华
+    "厦门钨业": "600549.SS",
+    "北矿科技": "600980.SS",
+    "英洛华": "000795.SZ",
     # Cameras and machine-vision optics
-    "stw": "688213.SS",  # 思特威-W
-    "ltgx": "688127.SS",  # 蓝特光学
-    "ytgx": "300790.SZ",  # 宇瞳光学
+    "思特威-W": "688213.SS",
+    "蓝特光学": "688127.SS",
+    "宇瞳光学": "300790.SZ",
     # Networks / IoT modules
-    "yytx": "603236.SS",  # 移远通信
+    "移远通信": "603236.SS",
     # Cloud servers and online/cloud software infrastructure
-    "lcxx": "000977.SZ",  # 浪潮信息
-    "jsbg": "688111.SS",  # 金山办公
-    "fwwl": "603039.SS",  # 泛微网络
+    "浪潮信息": "000977.SZ",
+    "金山办公": "688111.SS",
+    "泛微网络": "603039.SS",
     # Banks: strong regional growth and quality
-    "hzyh": "600926.SS",  # 杭州银行
-    "jsyh": "600919.SS",  # 江苏银行
-    "cdyh": "601838.SS",  # 成都银行
-    "csyh": "601128.SS",  # 常熟银行
+    "杭州银行": "600926.SS",
+    "江苏银行": "600919.SS",
+    "成都银行": "601838.SS",
+    "常熟银行": "601128.SS",
+    "中信银行": "601998.SS",
+    "建设银行": "601939.SS",
+    "中国银行": "601988.SS",
+    "农业银行": "601288.SS",
+    "交通银行": "601328.SS",
+    # Brokerage securities
+    "中国银河": "601881.SS",
+    "中信证券": "600030.SS",
+    "招商证券": "600999.SS",
+    "国信证券": "002736.SZ",
+    "华泰证券": "601688.SS",
+    "东方财富": "300059.SZ",
+    "国泰海通": "601211.SS",
+
     # Low-risk defensive leaders
-    "mdjt": "000333.SZ",  # 美的集团
-    "htwy": "603288.SS",  # 海天味业
+    "美的集团": "000333.SZ",
+    "海天味业": "603288.SS",
 }
 
 INDEX_DICTIONARY = {
@@ -300,11 +320,13 @@ SEARCH_RANGES = {
 # Search and result settings
 # ---------------------------------------------------------------------------
 TOP_SUBSET_COUNT = 3
-RANDOM_CONFIGURATIONS_PER_SUBSET = 3
+RANDOM_CONFIGURATIONS_PER_SUBSET = 4
+# False sends all configured strategies directly to Stage 2 as one subset.
+STAGE1_ACTIVATED = False
 # When True, Stage 1 tests every factor subset once with strategy class
 # defaults (both mandatory exits are still attached). Stage 2 is unchanged.
 # Setting RANDOM_CONFIGURATIONS_PER_SUBSET=0 also enables this default mode.
-STAGE1_USE_DEFAULT_CONFIGURATIONS = False
+STAGE1_USE_DEFAULT_CONFIGURATIONS = True
 RANDOM_SEED = 20110923
 SAVED_EQUITY_COUNT = 10
 

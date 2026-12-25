@@ -10,13 +10,13 @@ from pathlib import Path
 import sqlite3
 from zoneinfo import ZoneInfo
 
-import numpy as np
 import pandas as pd
 
 from fool.core import Stock
 
 
-REQUIRED_COLUMNS = ("Open", "High", "Low", "Close", "Volume")
+from fool.core.Stock import OHLCV as REQUIRED_COLUMNS
+from fool.core.Stock import validate_ohlcv
 
 
 @dataclass(frozen=True)
@@ -104,109 +104,6 @@ def get_market_profile(
     )
 
 
-@dataclass
-class ValidationResult:
-    frame: pd.DataFrame
-    errors: list[str]
-    warnings: list[str]
-    duplicate_dates: int
-    missing_rows: int
-    invalid_rows: int
-
-    @property
-    def valid(self) -> bool:
-        return not self.errors
-
-
-def _normalized_market_frame(frame: pd.DataFrame) -> pd.DataFrame:
-    if frame is None:
-        return pd.DataFrame(columns=REQUIRED_COLUMNS)
-    output = frame.copy()
-    missing = [column for column in REQUIRED_COLUMNS if column not in output.columns]
-    if missing:
-        raise ValueError(f"Missing market-data columns: {missing}")
-    index = pd.to_datetime(output.index, errors="coerce")
-    output.index = index
-    output = output.loc[~output.index.isna(), list(REQUIRED_COLUMNS)].copy()
-    output.index = pd.DatetimeIndex(output.index).normalize()
-    for column in REQUIRED_COLUMNS:
-        output[column] = pd.to_numeric(output[column], errors="coerce")
-    return output.sort_index()
-
-
-def validate_ohlcv(frame: pd.DataFrame) -> ValidationResult:
-    """Validate one symbol's daily OHLCV history without repairing values."""
-    try:
-        data = _normalized_market_frame(frame)
-    except ValueError as error:
-        return ValidationResult(
-            frame=pd.DataFrame(columns=REQUIRED_COLUMNS),
-            errors=[str(error)],
-            warnings=[],
-            duplicate_dates=0,
-            missing_rows=0,
-            invalid_rows=0,
-        )
-
-    errors: list[str] = []
-    warnings: list[str] = []
-    if data.empty:
-        errors.append("No market-data rows")
-        return ValidationResult(data, errors, warnings, 0, 0, 0)
-
-    duplicate_dates = int(data.index.duplicated(keep=False).sum())
-    if duplicate_dates:
-        duplicates = [
-            value.strftime("%Y-%m-%d")
-            for value in data.index[data.index.duplicated()].unique()[:5]
-        ]
-        errors.append(f"Duplicate market dates: {duplicates}")
-
-    values = data.to_numpy(dtype=float)
-    finite_mask = np.isfinite(values)
-    missing_rows = int((~finite_mask).any(axis=1).sum())
-    if missing_rows:
-        errors.append(f"{missing_rows} row(s) contain missing or non-finite OHLCV values")
-
-    open_price = data["Open"].to_numpy(dtype=float)
-    high = data["High"].to_numpy(dtype=float)
-    low = data["Low"].to_numpy(dtype=float)
-    close = data["Close"].to_numpy(dtype=float)
-    volume = data["Volume"].to_numpy(dtype=float)
-    with np.errstate(invalid="ignore"):
-        invalid = (
-            (open_price <= 0)
-            | (high <= 0)
-            | (low <= 0)
-            | (close <= 0)
-            | (volume < 0)
-            | (high + 1e-12 < np.maximum(open_price, close))
-            | (low - 1e-12 > np.minimum(open_price, close))
-            | (high + 1e-12 < low)
-        )
-    range_invalid = invalid & finite_mask.all(axis=1)
-    mapping_invalid = ~finite_mask.all(axis=1)
-    invalid = range_invalid | mapping_invalid
-    invalid_rows = int(invalid.sum())
-    if range_invalid.any():
-        examples = [
-            timestamp.strftime("%Y-%m-%d")
-            for timestamp in data.index[range_invalid][:5]
-        ]
-        errors.append(
-            "Invalid OHLC/volume relationships or non-positive prices on "
-            f"{examples}"
-        )
-    return ValidationResult(
-        frame=data.loc[~invalid].copy() if invalid_rows else data.copy(),
-        errors=errors,
-        warnings=warnings,
-        duplicate_dates=duplicate_dates,
-        missing_rows=missing_rows,
-        invalid_rows=invalid_rows,
-    )
-
-
 def load_canonical_frame(database_path, table_name: str) -> pd.DataFrame:
     database_path = Path(database_path)
     if not database_path.exists():
@@ -227,12 +124,11 @@ def load_canonical_frame(database_path, table_name: str) -> pd.DataFrame:
             ORDER BY Date
             """,
             connection,
-            parse_dates=["Date"],
             index_col="Date",
         )
     finally:
         connection.close()
-    return _normalized_market_frame(frame)
+    return frame
 
 
 def bar_fingerprint(values: dict) -> str:
@@ -422,83 +318,38 @@ class CachedProvider(MarketProvider):
         }
 
 
-class YFinanceProvider(MarketProvider):
-    """Incremental refresh through the project's existing ``Stock`` wrapper."""
+class HistoricalProvider(MarketProvider):
+    """Adapt the Stock refresh result to the forward ingestion receipt."""
 
-    name = "yfinance"
+    def __init__(self, name, index_keys):
+        self.name = name
+        self.index_keys = set(index_keys)
 
-    def update(
-        self,
-        *,
-        product_key: str,
-        symbol: str,
-        database_path,
-        target_end: str,
-    ) -> dict:
-        stock = Stock.Stock(
-            name=product_key,
-            index=symbol,
-            databasename=str(database_path),
-            database_activation=True,
-        )
+    def update(self, *, product_key, symbol, database_path, target_end):
+        stock = Stock.Stock(name=product_key, index=symbol, databasename=database_path,
+                            provider=self.name, is_index=product_key in self.index_keys)
         try:
             loaded = stock.loadfromdatabase()
-            rows_before = 0
-            prior_latest = None
-            if not loaded:
-                stock.download_range(
-                    start_date=pd.Timestamp(target_end) - pd.Timedelta(days=365 * 10),
-                    end_date=pd.Timestamp(target_end),
-                )
-            else:
-                rows_before = len(stock.data)
-                prior_latest = stock.data.index.max()
-                stock.update(stock.data.index.min(), target_end)
-            result = validate_ohlcv(stock.data)
-            if prior_latest is None:
-                if not result.valid:
-                    raise ValueError("; ".join(result.errors))
-            else:
-                new_rows = stock.data.loc[stock.data.index > prior_latest]
-                if not new_rows.empty:
-                    new_validation = validate_ohlcv(new_rows)
-                    if not new_validation.valid:
-                        raise ValueError(
-                            "New provider rows failed validation: "
-                            + "; ".join(new_validation.errors)
-                        )
-                if result.frame.empty:
-                    raise ValueError("; ".join(result.errors))
-            rows_after = len(stock.data)
-            updated = rows_after != rows_before
-            if updated:
-                # Keep previously cached rows untouched. Any old invalid row is
-                # surfaced as a warning rather than silently repaired/deleted,
-                # while only strictly validated new rows can trigger a commit.
-                stock.committodatabase()
-            return {
-                "updated": updated,
-                "rows_before": rows_before,
-                "rows_after": rows_after,
-                "rows_added": max(0, rows_after - rows_before),
-                "latest_date": (
-                    stock.data.index.max().strftime("%Y-%m-%d")
-                    if not stock.data.empty
-                    else None
-                ),
-                "warning": (
-                    "; ".join(result.errors) if result.errors else None
-                ),
-            }
+            before = len(stock.data) if loaded else 0
+            end = pd.Timestamp(target_end)
+            start = stock.data.index.min() if loaded else end - pd.DateOffset(years=10)
+            updated = stock.update(start, end)
+            if stock.data is None or stock.data.empty:
+                raise ValueError(f"No usable {self.name} daily bars for {product_key} in the requested range")
+            after = len(stock.data)
+            return {"updated": updated, "rows_before": before, "rows_after": after,
+                    "rows_added": sum(item["rows"] for item in stock.downloads),
+                    "latest_date": str(stock.data.index.max().date()), "warning": stock.cache_warning}
         finally:
-            if stock.conn is not None:
-                stock.conn.close()
+            stock.conn.close()
 
 
-def get_provider(name: str) -> MarketProvider:
+def get_provider(name: str, *, index_keys=()) -> MarketProvider:
     normalized = str(name or "").strip().lower()
     if normalized in {"cached", "cache", "offline"}:
         return CachedProvider()
-    if normalized in {"yfinance", "yahoo"}:
-        return YFinanceProvider()
+    if normalized == "yahoo":
+        normalized = "yfinance"
+    if normalized in {"tushare", "yfinance"}:
+        return HistoricalProvider(normalized, index_keys)
     raise ValueError(f"Unsupported market-data provider: {name}")

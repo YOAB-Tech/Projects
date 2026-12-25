@@ -88,6 +88,12 @@ class Engine:
             )
         # pyrefly: ignore [bad-argument-type]
         self.portfolio.settimespan(self.timespan)
+        if self.timespan is not None and (self.start_date is not None or self.end_date is not None):
+            # Explicit dates take effect even when a relative period supplies the other bound.
+            if self.start_date is None:
+                self.start_date = self.start_date_timespan
+            if self.end_date is None:
+                self.end_date = pd.Timestamp.today().normalize()
         self.portfolio.setperiod(self.start_date, self.end_date)
 
 
@@ -126,7 +132,14 @@ class Engine:
         )
         if self.timespan is None and not has_dates:
             raise ValueError("Timespan or date range is required")
-        self.portfolio.initialize(refresh = refresh)
+        if refresh:
+            stocks = self.portfolio.stocks
+            products = list(dict.fromkeys([*stocks, *(index for stock in stocks for index in stock.related_index)]))
+            Stock.Stock.initialize_group(
+                products, timespan=self.timespan, start_date=self.start_date,
+                end_date=self.end_date, refresh=True,
+            )
+        self.portfolio.initialize(refresh=False)
         self.sizer = Sizer.Sizer()
         self.sizer.initialize(self.portfolio)
         for strategy in self.portfolio.strategy:

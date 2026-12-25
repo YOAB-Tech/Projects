@@ -203,7 +203,7 @@ class MovingAverageCrossoverStrategy(Strategy.Strategy):
     juncture = "open"
     name = "Moving Average Crossover"
     param = ("single", "signal")
-    sizerparameter = {"buy_parameter": 0.3, "sell_parameter": 1}
+    sizerparameter = {"buy_parameter": 0.1, "sell_parameter": 1}
     functionparameter = {}
 
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
@@ -355,7 +355,7 @@ class TakeProfitStrategy(Strategy.Strategy):
             targetprice = st.getattribute("target_price")
         openprice = st.openprice(realindex)
         highprice = st.highprice(realindex)
-        if highprice < targetprice:
+        if highprice <= targetprice:
             return
         sell_volume = int(
             heldvolume * self.sizerparameter["selllimit"] // 100 * 100
@@ -387,7 +387,7 @@ class OutsideBarReversalStrategy(Strategy.Strategy):
     name = "Outside Bar Reversal"
     juncture = "open"
     param = ("single", "signal")
-    sizerparameter = {"sell_parameter": 1, "buy_parameter": 0.5}
+    sizerparameter = {"sell_parameter": 1, "buy_parameter": 0.35}
     functionparameter = {}
 
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):

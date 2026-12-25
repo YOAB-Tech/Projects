@@ -18,6 +18,7 @@ import threading
 import numpy as np
 import pandas as pd
 
+from fool.core.Stock import cache_path
 from quant_trading import __version__, config
 from quant_trading.strategies import normalize_strategy_configuration
 from studio import analytics, catalog, market
@@ -76,7 +77,7 @@ def _daily_returns(values):
 def _sharpe(returns):
     if len(returns) < 2:
         return None
-    std = float(returns.std())
+    std = float(returns.std(ddof=0))
     if not math.isfinite(std) or std == 0:
         return None
     return _num(float(returns.mean()) / std * math.sqrt(TRADING_DAYS))
@@ -86,17 +87,10 @@ def _drawdown(values):
     return values / values.cummax() - 1.0
 
 
-def _subperiod_rows(values, trades, frequency):
+def _subperiod_rows(values, trades, frequency, initial=None):
     if values.empty:
         return []
-    returns = _daily_returns(values)
     buckets = defaultdict(list)
-    if frequency == "month":
-        keys = values.index.to_period("M")
-    elif frequency == "quarter":
-        keys = values.index.to_period("Q")
-    else:
-        keys = values.index.year
     for date, value in values.items():
         bucket = date.to_period("M") if frequency == "month" else (
             date.to_period("Q") if frequency == "quarter" else date.year
@@ -110,7 +104,7 @@ def _subperiod_rows(values, trades, frequency):
             index=pd.to_datetime([date for date, _ in entries]),
         )
         prior = values.loc[values.index < period_values.index[0]]
-        start_value = float(prior.iloc[-1]) if len(prior) else float(period_values.iloc[0])
+        start_value = float(prior.iloc[-1]) if len(prior) else float(initial or period_values.iloc[0])
         end_value = float(period_values.iloc[-1])
         period_dates = set(period_values.index.strftime("%Y-%m-%d"))
         period_trades = [
@@ -119,18 +113,13 @@ def _subperiod_rows(values, trades, frequency):
             if str(trade.get("exit_date")) in period_dates
         ]
         winners = [trade for trade in period_trades if (trade.get("net_pnl") or 0) > 0]
-        period_returns = period_values.pct_change(fill_method=None).dropna()
+        first_return = period_values.iloc[0] / start_value - 1 if start_value else None
+        period_returns = period_values.pct_change(fill_method=None)
         if len(prior):
-            first_return = end_value and start_value and period_values.iloc[0] / start_value - 1
-        else:
-            first_return = None
+            period_returns.iloc[0] = first_return
+        period_returns = period_returns.dropna()
         drawdown = _drawdown(period_values)
-        if frequency == "month":
-            label = str(bucket)
-        elif frequency == "quarter":
-            label = str(bucket)
-        else:
-            label = str(bucket)
+        label = str(bucket)
         rows.append(
             {
                 "label": label,
@@ -141,7 +130,7 @@ def _subperiod_rows(values, trades, frequency):
                 "win_rate": _num(len(winners) / len(period_trades) if period_trades else None),
                 "max_drawdown": _num(drawdown.min()),
                 "sharpe": _sharpe(period_returns),
-                "period_return": _num(first_return),
+                "period_return": _num(end_value / start_value - 1 if start_value else None),
                 "observations": len(period_values),
             }
         )
@@ -263,15 +252,19 @@ def _trade_analytics(trades, equity_values):
     }
 
 
-def _mae_mfe(trades):
+def _mae_mfe(trades, provider="yfinance"):
     symbols = sorted({str(trade["symbol"]) for trade in trades if trade.get("symbol")})
     if not symbols:
         return {"available": False, "reason": "No trade symbols are available."}
-    connection = sqlite3.connect(str(config.DATABASE_PATH))
+    database = cache_path(config.DATABASE_PATH, provider)
+    if not database.is_file():
+        return {"available": False, "reason": f"No local {provider} prices."}
+    connection = sqlite3.connect(str(database))
     prices = {}
     try:
+        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         for symbol in symbols:
-            if symbol not in config.STOCK_DICTIONARY:
+            if symbol not in config.STOCK_DICTIONARY or symbol not in tables:
                 continue
             safe = symbol.replace('"', '""')
             frame = pd.read_sql_query(
@@ -362,7 +355,7 @@ def _risk_metrics(values, benchmark_points, exposure):
                 running_recovery = None
             current = 0
     downside = returns[returns < 0]
-    rolling_vol = returns.rolling(20).std() * math.sqrt(TRADING_DAYS)
+    rolling_vol = returns.rolling(20).std(ddof=0) * math.sqrt(TRADING_DAYS)
     quantile = float(returns.quantile(0.05)) if len(returns) else None
     tail = returns[returns <= quantile] if quantile is not None else pd.Series(dtype=float)
     benchmark = {}
@@ -386,7 +379,7 @@ def _risk_metrics(values, benchmark_points, exposure):
                 "observations": len(aligned),
                 "beta": _num(beta),
                 "correlation": _num(correlation),
-                "tracking_error": _num(active.std() * math.sqrt(TRADING_DAYS)),
+                "tracking_error": _num(active.std(ddof=0) * math.sqrt(TRADING_DAYS)),
                 "alpha_annualized": _num(
                     (
                         aligned["portfolio"].mean()
@@ -405,7 +398,7 @@ def _risk_metrics(values, benchmark_points, exposure):
         "longest_underwater_observations": longest,
         "longest_underwater_days": int(longest),
         "maximum_recovery_days": recovery_days,
-        "annualized_volatility": _num(returns.std() * math.sqrt(TRADING_DAYS))
+        "annualized_volatility": _num(returns.std(ddof=0) * math.sqrt(TRADING_DAYS))
         if len(returns) > 1
         else None,
         "downside_deviation": _num(
@@ -458,7 +451,7 @@ def _regime_rows(values, benchmark_points, exposure):
             "reason": "Fewer than 25 common benchmark/portfolio daily returns.",
         }
     trailing_return = bench_values.pct_change(20, fill_method=None)
-    trailing_vol = benchmark_returns.rolling(20).std() * math.sqrt(TRADING_DAYS)
+    trailing_vol = benchmark_returns.rolling(20).std(ddof=0) * math.sqrt(TRADING_DAYS)
     vol_median = trailing_vol.dropna().median()
     rows = []
     categories = [
@@ -700,8 +693,15 @@ def _warnings(derived, yearly, monthly, trades, concentration, dataset_review):
     return warnings
 
 
-def _dataset_fingerprint():
-    path = Path(config.DATABASE_PATH)
+def _provider(detail):
+    run = detail.get("run_config") or {}
+    return (run.get("settings") or run).get("data_provider", "yfinance")
+
+
+def _dataset_fingerprint(provider="yfinance"):
+    path = cache_path(config.DATABASE_PATH, provider)
+    if not path.is_file():
+        return {"identifier": str(path.resolve()), "sha256": None, "available": False}
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
@@ -729,7 +729,7 @@ def reproducibility(detail):
         missing.append("best strategy configuration")
     if not engine:
         missing.append("engine settings")
-    dataset = _dataset_fingerprint()
+    dataset = _dataset_fingerprint(_provider(detail))
     return {
         "engine_version": __version__,
         "package": "quant_trading",
@@ -787,14 +787,17 @@ def cost_scenarios(detail):
 
 
 def _analyze_uncached(source, run_id, candidate=None, start_date=None, end_date=None):
-    detail = catalog.run_detail(source, run_id)
-    equity = catalog.run_equity(source, run_id, candidate_run=candidate)
-    base = analytics.analyze_run(source, run_id, candidate=candidate)
+    inspected = analytics.inspect_run(source, run_id, candidate)
+    detail = inspected["detail"]
+    equity = inspected["equity"]
+    base = inspected["analytics"]
+    initial = base["derived_metrics"].get("initial_cash")
+    provider = _provider(detail)
     trades = base.get("trades") or []
     values = _equity_series(equity)
-    monthly = _subperiod_rows(values, trades, "month")
-    quarterly = _subperiod_rows(values, trades, "quarter")
-    yearly = _subperiod_rows(values, trades, "year")
+    monthly = _subperiod_rows(values, trades, "month", initial)
+    quarterly = _subperiod_rows(values, trades, "quarter", initial)
+    yearly = _subperiod_rows(values, trades, "year", initial)
     custom = _custom_period(values, trades, start_date, end_date)
     concentration = _profit_concentration(trades, monthly)
     derived_risk = _risk_metrics(
@@ -807,7 +810,7 @@ def _analyze_uncached(source, run_id, candidate=None, start_date=None, end_date=
         base.get("benchmark") or [],
         base.get("exposure") or [],
     )
-    mae_mfe = _mae_mfe(trades)
+    mae_mfe = _mae_mfe(trades, provider)
     trade_analysis = _trade_analytics(trades, values)
     parameter_sensitivity = _parameter_sensitivity(detail)
     diagnostics = _warnings(
@@ -818,9 +821,9 @@ def _analyze_uncached(source, run_id, candidate=None, start_date=None, end_date=
         concentration,
         sum(
             1
-            for item in market.datasets()["items"]
+            for item in market.datasets(provider)["items"]
             if item["quality"] == "review"
-        ),
+        ) if cache_path(config.DATABASE_PATH, provider).is_file() else 0,
     )
     return catalog._json_safe(
         {
@@ -879,19 +882,20 @@ def _cache_key(source, run_id, candidate, start_date, end_date):
         except OSError:
             continue
         file_state.append((str(path.relative_to(directory)), stat.st_mtime_ns, stat.st_size))
-    database = Path(config.DATABASE_PATH)
-    try:
-        database_stat = database.stat()
-        database_state = (database.stat().st_mtime_ns, database_stat.st_size)
-    except OSError:
-        database_state = (0, 0)
+    database_state = []
+    for provider in ("yfinance", "tushare"):
+        try:
+            stat = cache_path(config.DATABASE_PATH, provider).stat()
+            database_state.append((stat.st_mtime_ns, stat.st_size))
+        except OSError:
+            database_state.append((0, 0))
     return (
         source,
         run_id,
         candidate,
         start_date,
         end_date,
-        database_state,
+        tuple(database_state),
         tuple(sorted(file_state)),
     )
 

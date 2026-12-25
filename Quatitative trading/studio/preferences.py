@@ -12,22 +12,47 @@ from quant_trading import config
 
 PREFERENCES_PATH = Path(config.RESULTS_ROOT) / "studio_preferences.json"
 DEFAULTS = {
-    "theme": "modern",
-    "text_scale": 1.36,
-    "style_version": 1,
-    "density": "comfortable",
+    "theme": "navy",
+    "background": "#080e1c",
+    "surface": "#111b2e",
+    "selection_color": "#1c2940",
+    "text_color": "#e2e8f0",
+    "border_color": "#24344d",
+    "grid_color": "#162238",
+    "crosshair_color": "#8d9eb8",
+    "candle_up": "#26c281",
+    "candle_down": "#f05d68",
+    "wick_up": "#26c281",
+    "wick_down": "#f05d68",
+    "entry_color": "#38bdf8",
+    "exit_color": "#e6ac54",
+    "entry_shape": "arrowUp",
+    "exit_shape": "arrowDown",
+    "marker_labels": True,
+    "strategy_colors": True,
+    "indicators": True,
+    "area_fill": True,
+    "radius": 4,
+    "row_height": 36,
+    "nav_width": 200,
+    "interface_font": "system",
+    "data_font": "cascadia",
+    "workspace_backdrop": "solid",
+    "text_scale": 1.0,
+    "style_version": 2,
+    "density": "balanced",
     "gain_loss_colors": "international",
     "start_workspace": "home",
     "chart_grid": True,
     "reduce_motion": False,
     "show_hints": True,
-    "chart_font_size": 11,
-    "table_font_size": 11,
+    "chart_font_size": 12,
+    "table_font_size": 13,
     "number_size": 18,
-    "accent_color": "#35b8b0",
-    "profit_color": "#39c98a",
-    "loss_color": "#f0646c",
-    "chart_background": "#11151d",
+    "accent_color": "#38bdf8",
+    "profit_color": "#26c281",
+    "loss_color": "#f05d68",
+    "chart_background": "#080e1c",
     "chart_line_width": 2.0,
     "panel_spacing": 12,
     "sidebar_width": 278,
@@ -40,8 +65,20 @@ DEFAULTS = {
     "chart_precision": 2,
 }
 ALLOWED = {
-    "theme": {"modern", "ember", "midnight", "graphite"},
-    "density": {"comfortable", "compact"},
+    "interface_font": {
+        "system", "segoe", "bahnschrift", "arial", "verdana", "calibri", "corbel",
+        "tahoma", "trebuchet", "century-gothic", "georgia", "cambria", "palatino",
+        "noto-sans-sc", "yahei", "dengxian", "simsun",
+    },
+    "data_font": {
+        "cascadia", "cascadia-code", "consolas", "courier", "lucida-console",
+        "lucida-typewriter", "ms-gothic", "system", "calibri", "noto-sans-sc",
+    },
+    "workspace_backdrop": {"solid", "profit_loss"},
+    "entry_shape": {"arrowUp", "circle", "square"},
+    "exit_shape": {"arrowDown", "circle", "square"},
+    "theme": {"navy", "obsidian", "modern", "ember", "midnight", "graphite"},
+    "density": {"comfortable", "compact", "balanced"},
     "gain_loss_colors": {"international", "china"},
     "start_workspace": {"home", "market", "backtests", "research", "compare", "strategies", "datasets"},
     "date_format": {"iso", "locale", "us"},
@@ -86,7 +123,7 @@ def validate(values: dict, base=None):
             if value not in {1.0, 1.24, 1.36, 1.4}:
                 raise ValueError("text_scale must be 1.0, 1.24, 1.36 or 1.4")
             current[key] = value
-        elif key in {"accent_color", "profit_color", "loss_color", "chart_background"}:
+        elif isinstance(DEFAULTS[key], str) and DEFAULTS[key].startswith("#"):
             color = str(value).strip().upper()
             if len(color) != 7 or not color.startswith("#") or any(
                 char not in "0123456789ABCDEF" for char in color[1:]
@@ -101,12 +138,15 @@ def validate(values: dict, base=None):
             if not 9 <= number <= 20:
                 raise ValueError(f"{key} must be between 9 and 20")
             current[key] = number
-        elif key in {"number_size", "panel_spacing", "sidebar_width"}:
+        elif key in {"number_size", "panel_spacing", "sidebar_width", "nav_width", "radius", "row_height"}:
             try:
                 number = int(value)
             except (TypeError, ValueError) as error:
                 raise ValueError(f"{key} must be an integer") from error
             limits = {
+                "radius": (0, 12),
+                "row_height": (24, 56),
+                "nav_width": (175, 300),
                 "number_size": (13, 28),
                 "panel_spacing": (6, 24),
                 "sidebar_width": (220, 380),

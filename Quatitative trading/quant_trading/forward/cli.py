@@ -63,6 +63,7 @@ def build_parser():
         help="Create an independent simulated account.",
     )
     create.add_argument("--instance-id")
+    create.add_argument("--data-provider", choices=("yfinance", "tushare"))
     create.add_argument("--strategies", nargs="+", help="Strategy IDs/class names")
     create.add_argument("--symbols", nargs="+", help="Product keys; omitted means configured universe")
     create.add_argument("--market", default="cn_a")
@@ -92,16 +93,16 @@ def build_parser():
     run.add_argument("instance_id")
     run.add_argument("--next", action="store_true", help="Process only the next available session")
     run.add_argument("--as-of", help="Aware timestamp or date; defaults to current time")
-    run.add_argument("--refresh-provider", choices=("cached", "yfinance"))
+    run.add_argument("--refresh-provider", choices=("cached", "yfinance", "tushare"))
 
     ingest = subparsers.add_parser("ingest", parents=[common], help="Refresh/validate canonical daily data.")
     ingest.add_argument("--market", default="cn_a")
-    ingest.add_argument("--provider", default="cached", choices=("cached", "yfinance"))
+    ingest.add_argument("--provider", default="cached", choices=("cached", "yfinance", "tushare"))
     ingest.add_argument("--symbols", nargs="+")
     ingest.add_argument("--as-of")
 
     due = subparsers.add_parser("run-due", parents=[common], help="Run one scheduler cycle.")
-    due.add_argument("--provider", default="cached", choices=("cached", "yfinance"))
+    due.add_argument("--provider", default="cached", choices=("cached", "yfinance", "tushare"))
     due.add_argument("--as-of")
 
     for name in ("positions", "orders", "executions", "signals", "sessions", "trades"):
@@ -147,7 +148,7 @@ def build_parser():
 
     watch_parser = subparsers.add_parser("watch", parents=[common], help="Run a foreground polling scheduler.")
     watch_parser.add_argument("--interval", type=float, default=300.0)
-    watch_parser.add_argument("--provider", default="yfinance", choices=("cached", "yfinance"))
+    watch_parser.add_argument("--provider", default="yfinance", choices=("cached", "yfinance", "tushare"))
     watch_parser.add_argument("--iterations", type=int)
     return parser
 
@@ -245,6 +246,7 @@ def main(argv=None):
                 else None
             )
             result = service.create_instance(
+                data_provider=args.data_provider,
                 strategy_ids=args.strategies,
                 parameter_overrides=parameter_overrides,
                 symbols=symbols,

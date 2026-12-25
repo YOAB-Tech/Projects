@@ -61,7 +61,7 @@ PRODUCT_KEYS = None
 Only a chosen subset:
 
 ```python
-PRODUCT_KEYS = ["gyfl", "lxjm", "zghx", "sddq", "cjdl", "zsyh"]
+PRODUCT_KEYS = ["工业富联", "立讯精密", "中国化学", "时代电气", "长江电力", "招商银行"]
 ```
 
 Every key needs a matching SQLite table in `data/stocks.db`. `CUSTOM_PRODUCTS` can
@@ -106,7 +106,7 @@ CLI flags override `quant_trading/custom_replay.py` for that invocation only:
 .\.venv\Scripts\python.exe -m quant_trading replay --run-id 20261217_215359_989700
 
 # Replay top 5 on a product subset without saving
-.\.venv\Scripts\python.exe -m quant_trading replay --top 5 --products gyfl,lxjm,zghx,cjdl,zsyh --no-save --no-plot
+.\.venv\Scripts\python.exe -m quant_trading replay --top 5 --products 工业富联,立讯精密,中国化学,长江电力,招商银行 --no-save --no-plot
 
 # Override costs/capital/dates
 .\.venv\Scripts\python.exe -m quant_trading replay --cash 200000 --commission 0.0003 --stamp 0.0005 --slippage 0.001
