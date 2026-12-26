@@ -5,6 +5,12 @@ function createExecutionSettings(api) {
   const directoryFields = document.querySelector("#storageDirectories");
   const status = document.querySelector("#storageStatus");
   const appearance = document.querySelector("#appearanceSettings");
+  const network = document.querySelector("#proxySettings");
+  const proxyMode = network.querySelector("#proxyMode");
+  const proxyAddress = network.querySelector("#proxyAddress");
+  const proxyStatus = network.querySelector("#proxyStatus");
+  const proxyFields = network.querySelector("fieldset");
+  const saveProxy = network.querySelector("button[type=submit]");
   const tabs = [...document.querySelectorAll("[data-settings-page]")];
   const saveButton = form.querySelector("button[type=submit]");
   const labels = {
@@ -41,6 +47,44 @@ function createExecutionSettings(api) {
       body: JSON.stringify(body),
     });
   }
+
+  function showProxyMode() {
+    const manual = proxyMode.value === "manual";
+    network.querySelector("#proxyManual").hidden = proxyAddress.disabled = !manual;
+    network.querySelector("#proxyRoute").hidden = network.querySelector("#proxyHint").hidden =
+      proxyMode.value !== "auto";
+  }
+
+  async function syncProxy(save) {
+    if (network.getAttribute("aria-busy") === "true") return;
+    network.setAttribute("aria-busy", "true");
+    proxyFields.disabled = saveProxy.disabled = true;
+    proxyStatus.textContent = save ? "Saving…" : "Checking connection settings…";
+    try {
+      const data = save
+        ? await post("/api/market-proxy", {mode: proxyMode.value, url: proxyMode.value === "manual" ? proxyAddress.value.trim() : ""})
+        : await api("/api/market-proxy");
+      proxyMode.value = data.mode;
+      proxyAddress.value = data.url;
+      network.querySelector("#proxyRoute").textContent = data.automatic;
+      showProxyMode();
+      proxyStatus.textContent = save ? "Saved for the next refresh." : "";
+      proxyFields.disabled = saveProxy.disabled = false;
+    } catch (error) {
+      proxyStatus.textContent = error.message;
+      proxyFields.disabled = saveProxy.disabled = !save;
+    } finally {
+      network.removeAttribute("aria-busy");
+    }
+  }
+  network.addEventListener("input", () => {
+    showProxyMode();
+    proxyStatus.textContent = "Unsaved changes";
+  });
+  network.addEventListener("submit", event => {
+    event.preventDefault();
+    void syncProxy(true);
+  });
 
   async function creatingIfConfirmed(path, body) {
     try {
@@ -81,6 +125,8 @@ function createExecutionSettings(api) {
     const isStorage = page === "storage";
     appearance.hidden = page !== "personal";
     document.getElementById("executionDefaults").hidden = page !== "execution";
+    network.hidden = page !== "network";
+    if (!network.hidden) void syncProxy(false);
     form.hidden = !isStorage;
     for (const tab of tabs) {
       const current = tab.dataset.settingsPage === page;

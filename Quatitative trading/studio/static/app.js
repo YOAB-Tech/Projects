@@ -37,9 +37,9 @@
     interface_font: "system",
     data_font: "cascadia",
     workspace_backdrop: "solid",
-    theme: "modern",
+    theme: "oled", jobs_position: "bottom", jobs_wrap: true, jobs_font_size: 13, accent_glow: true,
     text_scale: 1.36,
-    style_version: 1,
+    style_version: 3,
     density: "comfortable",
     gain_loss_colors: "international",
     start_workspace: "home",
@@ -1293,27 +1293,32 @@
 
   const editor = createRunEditor({state, api, applyPresetToForm, showToast, escapeHtml, renderQuickSummary});
 
+  const stockManager = createStockManager({state, api, editor, showToast, openModal, closeModal, trackJob,
+    renderDatasetExplorer, openDatasetsWorkspace, formatInteger, formatPct, escapeHtml});
+
   function productSelector(kind, selectedAll = true) {
     const selected = new Set(selectedAll ? state.products.map((item) => item.key) : []);
     return `
       <div class="product-toolbar" data-product-tools="${escapeAttr(kind)}">
+        <select aria-label="Saved stock universe" data-stock-universe="${escapeAttr(kind)}">${stockUniverseOptions(state)}</select>
         <label class="mini-search">
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
           <input type="search" data-product-search placeholder="Filter name, symbol or industry">
         </label>
         <button class="small-button" type="button" data-products="all">Select all</button>
         <button class="small-button" type="button" data-products="none">Clear</button>
+        ${kind === "history" ? "" : '<button class="small-button" type="button" data-full-history>Force refresh history…</button>'}
         <span class="selection-count" data-selection-count>${selected.size} / ${state.products.length} selected</span>
       </div>
       <div class="product-grid" data-product-grid="${escapeAttr(kind)}">
         ${state.products.map((item) => `
           <label class="product-option${selected.has(item.key) ? " is-selected" : ""}"
-            data-product-option data-search="${escapeAttr(`${item.key} ${item.name} ${item.theme} ${item.ticker}`.toLowerCase())}">
+            data-product-option data-search="${escapeAttr(`${item.key} ${item.name} ${item.theme} ${item.canonical} ${item.category} ${item.tags.join(" ")}`.toLowerCase())}">
             <input type="checkbox" data-product="${escapeAttr(item.key)}"${selected.has(item.key) ? " checked" : ""}>
-            <span class="product-code">${escapeHtml(item.key)}</span>
+            <span class="product-code">${escapeHtml(item.ticker)}</span>
             <span class="product-label">
               <b>${escapeHtml(item.name)}</b>
-              <small>${escapeHtml(item.theme)} · ${escapeHtml(item.ticker)}</small>
+              <small>${escapeHtml(item.theme)} · ${escapeHtml(item.canonical)}</small>
             </span>
           </label>`).join("")}
       </div>`;
@@ -1366,7 +1371,7 @@
       <div style="margin-top:10px">
         <label class="check-field">
           <input data-engine="refresh" type="checkbox"${engine.refresh ? " checked" : ""}>
-          <span>Refresh market data <small>Fetch missing dates from the selected provider. Clear this to reuse its cached history.</small></span>
+          <span>Refresh market data <small>Extend the cached date range. To replace existing prices, use Force refresh history in the stock selector.</small></span>
         </label>
       </div>`;
   }
@@ -1786,19 +1791,7 @@
     submitButton.textContent = "Starting worker…";
     try {
       if (!(await executionSettings.ensureDirectory(options.output_directory))) return;
-      const payload = await api(`/api/jobs/${kind}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ options }),
-      });
-      state.jobs.unshift(payload.job);
-      state.knownJobStates.set(payload.job.job_id, payload.job.status);
-      state.selectedJobId = payload.job.job_id;
-      openActivity(true);
-      renderActivity();
-      await loadSelectedLog();
-      showToast(`${payload.job.label} submitted.`, "success");
-      await refreshJobs();
+      await submitJob(kind, options);
     } catch (error) {
       showToast(error.message, "error");
     } finally {
@@ -1807,11 +1800,73 @@
     }
   }
 
+  async function submitJob(kind, options) {
+    const {job} = await api(`/api/jobs/${kind}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({options}),
+    });
+    await trackJob(job);
+  }
+
+  async function trackJob(job) {
+    const kind = job.kind;
+    state.jobs.unshift(job);
+    state.knownJobStates.set(job.job_id, job.status);
+    state.selectedJobId = job.job_id;
+    if (kind === "refresh") {
+      closeModal("historyModal");
+      $("#logConsole").open = true;
+    }
+    openActivity(true);
+    renderActivity();
+    await loadSelectedLog();
+    showToast(`${job.label} submitted.`, "success");
+    await refreshJobs();
+  }
+
+  function selectedHistoryBenchmarks() {
+    return $("#historyBenchmarks").checked ? Object.keys(state.defaults.history_benchmarks || {}) : [];
+  }
+
+  function openHistoryRefresh(button) {
+    const desk = button.closest("#deskForm");
+    const initial = desk ? selectedProducts(desk.dataset.kind)
+      : state.activeWorkspace === "market" ? [state.marketKey] : stockManager.selected();
+    $("#historyProvider").value = desk?.querySelector("[data-provider]")?.value
+      || (state.activeWorkspace === "datasets" && state.datasets?.provider) || editor.defaults().data_provider;
+    const benchmarks = Object.entries(state.defaults.history_benchmarks || {});
+    const names = {szzs: "上证指数", szcz: "深证成指"};
+    $("#historyBenchmarkField").hidden = !benchmarks.length;
+    $("#historyBenchmarks").checked = true;
+    $("#historyBenchmarkNames").textContent = benchmarks
+      .map(([key, symbol]) => `${names[key] || key} (${symbol})`).join(" · ");
+    $("#historyProducts").innerHTML = productSelector("history", false);
+    for (const input of $$("#historyProducts [data-product]")) {
+      input.checked = initial.includes(input.dataset.product);
+      input.closest(".product-option").classList.toggle("is-selected", input.checked);
+    }
+    updateProductCount("history");
+    openModal("historyModal");
+  }
+
   function updateProductCount(kind) {
     const root = $(`[data-product-tools="${CSS.escape(kind)}"]`);
     if (!root) return;
     const count = selectedProducts(kind).length;
     $("[data-selection-count]", root).textContent = `${count} / ${state.products.length} selected`;
+    if (kind === "history") {
+      const start = $("#startHistoryRefresh");
+      start.disabled = !count;
+      const benchmarks = selectedHistoryBenchmarks().length;
+      const extra = benchmarks ? ` + ${benchmarks} benchmark${benchmarks === 1 ? "" : "s"}` : "";
+      start.textContent = count ? `Refresh ${count} stock${count === 1 ? "" : "s"}${extra}` : "Refresh history";
+      const notice = $("#historyNotice");
+      notice.classList.remove("negative");
+      notice.textContent = count
+        ? "Runs as a separate job. Prices are saved together after all downloads succeed. Dates without a valid replacement keep their cached prices."
+        : "Select one or more stocks to refresh.";
+    }
   }
 
   function handleProductToolbar(target) {
@@ -1820,6 +1875,7 @@
     const kind = tools.dataset.productTools;
     if (target.matches("[data-products]")) {
       const select = target.dataset.products === "all";
+      $("[data-stock-universe]", tools).value = "";
       $$(`[data-product-grid="${CSS.escape(kind)}"] input[data-product]`).forEach((input) => {
         input.checked = select;
         input.closest(".product-option")?.classList.toggle("is-selected", select);
@@ -1829,6 +1885,7 @@
     }
   }
 
+  const jobsDock = createJobsDock({state, api, showToast});
   function setDrawer(open) {
     state.drawerOpen = Boolean(open);
     const drawer = $("#activityDrawer");
@@ -1836,7 +1893,11 @@
     drawer.setAttribute("aria-hidden", String(!state.drawerOpen));
     $("#activityButton").setAttribute("aria-expanded", String(state.drawerOpen));
     drawer.inert = !state.drawerOpen;
-    if (state.drawerOpen && $("#logConsole").open) loadSelectedLog();
+    jobsDock.layout();
+    if (state.drawerOpen) {
+      if ($("#logConsole").open) void loadSelectedLog();
+      else $("#logConsole").open = true;
+    }
   }
 
   function openActivity(force = false) {
@@ -1882,11 +1943,19 @@
       </div>`).join("");
   }
 
+  let logView = null;
+
   function renderLogEmpty() {
+    if (logView) {
+      // A Page Up animation can outlive the job it started on.
+      const output = $("#logOutput");
+      output.replaceWith(output.cloneNode(false));
+    }
+    logView = null;
+    $("#logLatest").hidden = true;
     $("#logJobLabel").textContent = "No job selected";
     $("#logStatus").textContent = "";
     $("#logStage").textContent = "No active stage";
-    $("#logOutput").textContent = "";
     $("#logDirectory").textContent = "";
     const retry = $("#retryJob");
     if (retry) retry.hidden = true;
@@ -1903,17 +1972,60 @@
     return "Worker starting";
   }
 
+  function followLog() {
+    if (!logView) return;
+    logView.following = true;
+    $("#logLatest").hidden = true;
+    const output = $("#logOutput");
+    output.scrollTop = output.scrollHeight;
+    void loadSelectedLog();
+  }
+
+  async function onLogScroll(event) {
+    const view = logView;
+    const output = event.currentTarget;
+    if (!view || !output.clientHeight) return;
+    if (output.scrollHeight - output.scrollTop - output.clientHeight <= 2) {
+      if (!view.following) followLog();
+      return;
+    }
+    view.following = false;
+    $("#logLatest").hidden = false;
+    if (output.scrollTop > 48 || !view.start || view.loadingEarlier) return;
+    view.loadingEarlier = true;
+    try {
+      const page = await api(`/api/jobs/${encodeURIComponent(view.jobId)}/log?before=${view.start}`);
+      if (view !== logView || view.following || !output.clientHeight) return;
+      const height = output.scrollHeight;
+      const top = output.scrollTop;
+      output.prepend(document.createTextNode(page.log));
+      view.start = page.log_start;
+      output.scrollTop = top + output.scrollHeight - height;
+    } catch (error) {
+      if (view === logView) showToast(error.message, "error");
+    } finally {
+      view.loadingEarlier = false;
+    }
+  }
+
   async function loadSelectedLog() {
     const job = state.jobs.find((item) => item.job_id === state.selectedJobId);
     if (!job) {
       renderLogEmpty();
       return;
     }
+    if (logView?.jobId !== job.job_id) {
+      renderLogEmpty();
+      logView = { jobId: job.job_id, following: true, start: 0, loadingEarlier: false };
+      $("#logOutput").addEventListener("scroll", onLogScroll);
+    }
+    const view = logView;
+    const output = $("#logOutput");
     $("#logJobLabel").textContent = `${job.label || job.kind} · ${job.job_id}`;
     $("#logStatus").textContent = job.status;
     try {
       const payload = await api(`/api/jobs/${encodeURIComponent(job.job_id)}/log`);
-      if (state.selectedJobId !== job.job_id) return;
+      if (view !== logView || state.selectedJobId !== job.job_id) return;
       const latest = payload.job || job;
       $("#logDirectory").textContent = [
         latest.output_directory && `Run output: ${latest.output_directory}`,
@@ -1923,19 +2035,20 @@
       const retry = $("#retryJob");
       if (retry) retry.hidden = !["failed", "cancelled", "interrupted"].includes(latest.status);
       $("#logStage").textContent = latest.error || latest.stage || extractStage(payload.log);
-      const output = $("#logOutput");
-      const atBottom = output.scrollHeight - output.scrollTop - output.clientHeight < 35;
-      output.textContent = payload.log || (
+      // The live tail can slide forward on every poll. Keep the reader's page intact.
+      if (!view.following) return;
+      const text = payload.log || (
         latest.status === "queued"
           ? "The worker is queued."
           : "The worker has not written output yet."
       );
-      if (atBottom || ["queued", "running"].includes(latest.status)) {
-        output.scrollTop = output.scrollHeight;
-      }
+      if (output.textContent !== text) output.textContent = text;
+      view.start = payload.log_start || 0;
+      output.scrollTop = output.scrollHeight;
     } catch (error) {
+      if (view !== logView) return;
       $("#logStatus").textContent = "unavailable";
-      $("#logOutput").textContent = error.message;
+      if (!output.textContent) output.textContent = error.message;
     }
   }
 
@@ -1948,13 +2061,18 @@
       const previous = state.knownJobStates;
       let completedNew = false;
       let completedJob = null;
+      let historyUpdated = false;
       (payload.jobs || []).forEach((job) => {
         const old = previous.get(job.job_id);
         if (old && old !== job.status) {
           if (job.status === "completed") {
             showToast(`${job.label} completed${job.run_id ? ` · ${job.run_id}` : ""}.`, "success");
-            completedNew = true;
-            if (job.job_id === state.selectedJobId) completedJob = job;
+            if (job.kind === "refresh") {
+              historyUpdated = true;
+            } else {
+              completedNew = true;
+              if (job.job_id === state.selectedJobId) completedJob = job;
+            }
           } else if (job.status === "cancelled") {
             showToast(`${job.label} cancelled.`, "success");
           } else if (["failed", "interrupted"].includes(job.status)) {
@@ -1967,6 +2085,12 @@
       renderActivity();
       renderHomeDashboard();
       if (state.drawerOpen && $("#logConsole").open) await loadSelectedLog();
+      if (historyUpdated) {
+        await stockManager.sync();
+        state.market = state.marketSeries = state.datasets = null;
+        if (state.activeWorkspace === "market") await openMarketWorkspace();
+        if (state.activeWorkspace === "datasets") await openDatasetsWorkspace();
+      }
       if (completedNew) {
         await loadRuns();
         if (completedJob?.run_id && state.activeWorkspace === "backtests" && ["quick", "replay", "search"].includes(state.view) && completedJob.job_id === state.selectedJobId) {
@@ -2026,7 +2150,7 @@
     }
     return {
       ...additional,
-      style_version: 2,
+      style_version: 3,
       theme: String(data.get("theme") || "ember"),
       interface_font: String(data.get("interface_font") || DEFAULT_PREFERENCES.interface_font),
       data_font: String(data.get("data_font") || DEFAULT_PREFERENCES.data_font),
@@ -2078,7 +2202,7 @@
     Object.keys(state.preferenceDefaults).forEach((name) => {
       const inputs = $$(`[name="${name}"]`, form);
       if (!inputs.length) return;
-      const value = preferences[name] ?? DEFAULT_PREFERENCES[name];
+      const value = preferences[name] ?? state.preferenceDefaults[name] ?? DEFAULT_PREFERENCES[name];
       inputs.forEach((input) => {
         if (input.type === "radio") input.checked = input.value === String(value);
         else if (input.type === "checkbox") input.checked = Boolean(value);
@@ -2134,6 +2258,9 @@
     for (const [key, value] of Object.entries(colors)) document.documentElement.style.setProperty("--" + key, value);
     const root = document.documentElement;
     root.dataset.theme = state.preferences.theme;
+    root.dataset.glow = String(p.accent_glow);
+    root.dataset.hints = String(p.show_hints);
+    jobsDock.apply(p);
     root.dataset.gainColors = state.preferences.gain_loss_colors;
     root.dataset.density = state.preferences.density;
     root.dataset.reduceMotion = String(Boolean(state.preferences.reduce_motion));
@@ -2235,6 +2362,7 @@
 
   function applyPalette(name) {
     const palettes = {
+      oled: ["#000000","#121212","#0a0e27","#1f2937","#39ff14"],
       navy: ["#080e1c","#111b2e","#1c2940","#24344d","#38bdf8"],
       obsidian: ["#09090b","#131316","#27272e","#303038","#a699ff"],
       modern: ["#131517","#1a1d21","#2b3037","#30353c","#35b8b0"],
@@ -2242,9 +2370,12 @@
       midnight: ["#030609","#0e151f","#1a2832","#223546","#32c5de"],
       graphite: ["#151618","#202124","#323438","#383b40","#d8dee9"],
     };
+    if (!Object.hasOwn(palettes, name)) return;
     const [background, surface, selection_color, border_color, accent_color] = palettes[name];
     fillSettingsForm({...preferencesFromForm($("#settingsForm")), background, surface, selection_color,
-      border_color, accent_color, chart_background:background, grid_color:border_color, text_color:"#e2e8f0"});
+      border_color, accent_color, chart_background:background, grid_color:border_color,
+      text_color:name === "oled" ? "#e5e7eb" : "#e2e8f0",
+      ...(name === "oled" ? {workspace_backdrop:"solid", profit_color:"#39ff14",loss_color:"#ff687c"} : {})});
   }
 
   function installThemes() {
@@ -2313,7 +2444,7 @@
   const forwardWorkspace = createForwardWorkspace({
     api, escapeHtml, formatMoney, formatNumber, formatInteger,
     ensureDirectory: executionSettings.ensureDirectory,
-    executionDefaults: editor.defaults,
+    editor, state,
   });
 
   function showWorkspace(name, options = {}) {
@@ -2401,7 +2532,7 @@
   }
 
   async function openMarketWorkspace() {
-    const provider = editor.defaults().data_provider;
+    const provider = stockManager.provider();
     if (state.market?.provider !== provider) {
       $("#marketSnapshot").textContent = `Reading ${provider} cache…`;
       try {
@@ -2772,6 +2903,7 @@
   }
 
   function comparePalette() {
+    if (state.preferences.theme === "oled") return ["#39ff14","#52acff","#ffd700","#cc86ff","#ff687c","#53f1ff"];
     if (state.preferences.theme === "midnight") {
       return ["#43c6dc", "#f0a74a", "#9984e8", "#44cd8e", "#ed6a86", "#c5ccd4"];
     }
@@ -2931,11 +3063,14 @@
   }
 
   async function openDatasetsWorkspace() {
-    const provider = editor.defaults().data_provider;
+    const provider = stockManager.provider();
+    $("#datasetProvider").value = provider;
     if (state.datasets?.provider !== provider) {
       $("#datasetSummary").textContent = `Auditing ${provider} cache…`;
       try {
-        state.datasets = {...await api(`/api/datasets?provider=${provider}`), provider};
+        const data = await api(`/api/datasets?provider=${provider}`);
+        if (provider !== stockManager.provider()) return;
+        state.datasets = {...data, provider};
       } catch (error) {
         showToast(error.message, "error");
         return;
@@ -2953,39 +3088,14 @@
     const reviewCount = data.items.filter((item) => item.quality === "review").length;
     const rows = data.items.reduce((sum, item) => sum + item.row_count, 0);
     $("#datasetKpis").innerHTML = [
-      ["Stocks", data.stock_count],
+      ["Active stocks", data.stock_count],
       ["Benchmarks", data.benchmark_count],
       ["Total rows", formatInteger(rows)],
       ["File size", sizeLabel],
       ["Timeframe", data.timeframe],
       ["Quality review", reviewCount],
     ].map(([label, value]) => `<div><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("");
-    const query = state.datasetQuery.trim().toLowerCase();
-    const filtered = data.items.filter((item) => {
-      if (state.datasetFilter === "stock" && item.kind !== "stock") return false;
-      if (state.datasetFilter === "benchmark" && item.kind !== "benchmark") return false;
-      if (state.datasetFilter === "review" && item.quality !== "review") return false;
-      if (!query) return true;
-      return [item.key, item.name, item.ticker, item.theme, item.kind]
-        .join(" ")
-        .toLowerCase()
-        .includes(query);
-    });
-    $("#datasetTable tbody").innerHTML = filtered.map((item) => `
-      <tr>
-        <td><button class="text-button" type="button" data-open-dataset="${escapeAttr(item.key)}">${escapeHtml(String(item.key).toUpperCase())}</button></td>
-        <td>${escapeHtml(item.name)}</td>
-        <td>${escapeHtml(item.theme)}</td>
-        <td>${escapeHtml(item.kind)}</td>
-        <td>${escapeHtml(item.timeframe)}</td>
-        <td>${escapeHtml(item.start_date || "—")} → ${escapeHtml(item.end_date || "—")}</td>
-        <td class="num">${escapeHtml(formatInteger(item.row_count))}</td>
-        <td class="num">${escapeHtml(formatPct(item.coverage, 1))}</td>
-        <td class="num">${escapeHtml(formatInteger(item.missing_sessions))}</td>
-        <td class="num">${escapeHtml(formatInteger(item.duplicate_dates))}</td>
-        <td class="num">${escapeHtml(formatInteger(item.invalid_price_rows))}</td>
-        <td><span class="quality-chip ${item.quality}">${escapeHtml(item.quality)}</span></td>
-      </tr>`).join("");
+    stockManager.render(data);
   }
 
   function presetOptions(kind) {
@@ -2997,6 +3107,8 @@
 
   function applyPresetToForm(form, options) {
     const kind = form.dataset.kind;
+    const saved = form.querySelector("[data-stock-universe]");
+    if (saved) saved.value = "";
     const optionProducts = new Set(options.products || []);
     $$(`[data-product-grid="${CSS.escape(kind)}"] input[data-product]`).forEach((input) => {
       input.checked = optionProducts.has(input.dataset.product);
@@ -3506,8 +3618,29 @@
     showTradeDetail, openActivity});
 
   function bindEvents() {
+    $("#historyBenchmarks").addEventListener("change", () => updateProductCount("history"));
+    $("#startHistoryRefresh").addEventListener("click", async event => {
+      const products = selectedProducts("history");
+      if (!products.length) return;
+      const start = event.currentTarget;
+      start.disabled = true;
+      try {
+        await submitJob("refresh", {products, benchmarks: selectedHistoryBenchmarks(),
+          data_provider: $("#historyProvider").value, confirmed:true});
+      } catch (error) {
+        $("#historyNotice").textContent = error.message;
+        $("#historyNotice").classList.add("negative");
+      } finally {
+        start.disabled = !selectedProducts("history").length;
+      }
+    });
     document.addEventListener("click", async (event) => {
       const target = event.target;
+      const historyButton = target.closest("[data-full-history]");
+      if (historyButton) {
+        openHistoryRefresh(historyButton);
+        return;
+      }
       const settingsButton = target.closest("[data-open-settings]");
       if (settingsButton) {
         openSettings();
@@ -3798,6 +3931,10 @@
       }
       if (target.closest("#retryJob")) {
         if (!state.selectedJobId) return;
+        const job = state.jobs.find(item => item.job_id === state.selectedJobId);
+        if (job?.kind === "refresh" && !window.confirm(
+          `Refresh the same ${job.product_count} stocks and ${job.benchmark_count || 0} benchmarks using ${job.data_provider}?`
+        )) return;
         try {
           const payload = await api(`/api/jobs/${encodeURIComponent(state.selectedJobId)}/retry`, {
             method: "POST",
@@ -4055,9 +4192,9 @@
       const jobItem = target.closest(".job-item");
       if (jobItem) {
         state.selectedJobId = jobItem.dataset.jobId;
-        $("#logConsole").open = true;
         renderActivity();
-        await loadSelectedLog();
+        if ($("#logConsole").open) await loadSelectedLog();
+        else $("#logConsole").open = true;
       }
     });
 
@@ -4080,10 +4217,26 @@
         previewSettingsForm();
         return;
       }
+      if (target.matches("[data-stock-universe]")) {
+        const kind = target.dataset.stockUniverse;
+        const universe = state.defaults.organization.universes[target.value];
+        if (!universe?.available) return;
+        const selected = new Set(universe.keys);
+        $$(`[data-product-grid="${CSS.escape(kind)}"] [data-product]`).forEach(input => {
+          input.checked = selected.has(input.dataset.product);
+          input.closest(".product-option").classList.toggle("is-selected", input.checked);
+        });
+        updateProductCount(kind);
+        renderQuickSummary();
+        return;
+      }
       if (target.matches("[data-product]")) {
         target.closest(".product-option")?.classList.toggle("is-selected", target.checked);
-        const tools = target.closest(".form-panel-body")?.querySelector("[data-product-tools]");
-        if (tools) updateProductCount(tools.dataset.productTools);
+        const grid = target.closest("[data-product-grid]");
+        if (grid) {
+          $(`[data-stock-universe="${CSS.escape(grid.dataset.productGrid)}"]`).value = "";
+          updateProductCount(grid.dataset.productGrid);
+        }
         renderQuickSummary();
         return;
       }
@@ -4373,6 +4526,14 @@
       if (query) $(".settings-advanced").open = true;
     });
     $("#logConsole").addEventListener("toggle", () => { if ($("#logConsole").open) void loadSelectedLog(); });
+    window.addEventListener("resize", () => {
+      const output = $("#logOutput");
+      if (logView?.following && output.clientHeight) output.scrollTop = output.scrollHeight;
+    });
+    $("#logLatest").addEventListener("click", () => {
+      $("#logOutput").focus({ preventScroll: true });
+      followLog();
+    });
     const sidebarResizer = $("#sidebarResizer");
     let resizingSidebar = false;
     sidebarResizer?.addEventListener("pointerdown", (event) => {
@@ -4411,6 +4572,15 @@
       }
     });
     $("#replayThisRun").addEventListener("click", () => openDesk("replay"));
+    $("#newForwardFromRun").addEventListener("click", () => {
+      const detail = state.detail;
+      showWorkspace("forward");
+      $("#forwardCreatePanel").open = true;
+      try { forwardWorkspace.fromRun(detail); }
+      catch (error) { showToast(error.message, "error"); }
+      $("#forwardCreatePanel").scrollIntoView({block:"start"});
+      $("#forwardSource").focus({preventScroll:true});
+    });
     $("#newQuickFromRun").addEventListener("click", () => {
       const detail = state.detail;
       openDesk("quick");
@@ -4567,13 +4737,16 @@
       }
       state.jobs.forEach((job) => state.knownJobStates.set(job.job_id, job.status));
       let appearance = savedPreferences.preferences || state.preferenceDefaults;
-      if (appearance.style_version < 2) {
-        if (!state.savedLayouts.some(t => t.id === "previous")) {
-          state.savedLayouts.push({id:"previous", name:"Previous appearance", preferences:appearance});
+      if (appearance.style_version < 3) {
+        if (!state.savedLayouts.some(t => t.id === "before-oled")) {
+          state.savedLayouts.push({id:"before-oled", name:"Before OLED", preferences:appearance});
           persistSavedLayouts();
         }
-        appearance = {...state.preferenceDefaults, start_workspace:appearance.start_workspace,
-          reduce_motion:appearance.reduce_motion, date_format:appearance.date_format};
+        appearance = {...appearance, style_version:3, theme:"oled", workspace_backdrop:"solid"};
+        for (const key of ["background","surface","selection_color","border_color","text_color",
+          "accent_color","grid_color","chart_background","profit_color","loss_color"]) {
+          appearance[key] = state.preferenceDefaults[key];
+        }
       }
       applyPreferences(appearance, true);
       state.marketRange = state.preferences.default_timeframe || "6m";

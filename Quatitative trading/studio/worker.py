@@ -6,17 +6,20 @@ This module only composes existing public/backtest helpers. It does not modify
 
 from __future__ import annotations
 
+from contextlib import closing
 from copy import deepcopy
 from datetime import datetime
 import json
 import math
 import os
 from pathlib import Path
+import sqlite3
 import sys
 from types import SimpleNamespace
 import time
 import traceback
 
+from fool.core import Stock as stock_data
 from quant_trading import analyze, universe
 from quant_trading import config
 from quant_trading import execute
@@ -27,7 +30,7 @@ from quant_trading.strategies import (
     normalize_strategy_configuration,
 )
 
-from studio import catalog, jobs
+from studio import catalog, instruments, jobs, market_proxy
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -216,7 +219,7 @@ def _selected_products(options: dict):
         return None
     if not isinstance(products, list) or not products:
         raise ValueError("Select at least one product")
-    known = set(config.STOCK_DICTIONARY)
+    known = instruments.symbols()
     keys = list(dict.fromkeys(str(item) for item in products))
     unknown = [item for item in keys if item not in known]
     if unknown:
@@ -244,7 +247,7 @@ def _custom_module(options: dict, product_keys, score_function, score_descriptio
     return SimpleNamespace(
         PRODUCT_KEYS=product_keys,
         DATA_PROVIDER=options.get("data_provider", config.DATA_PROVIDER),
-        CUSTOM_PRODUCTS=None,
+        CUSTOM_PRODUCTS=instruments.symbols(),
         INDEX_KEYS=None,
         CUSTOM_INDEXES=None,
         ENGINE_OVERRIDES=_clean_engine(options),
@@ -274,7 +277,7 @@ def _build_settings(options: dict):
         engine_overrides=_clean_engine(options),
     )
     settings.STOCK_TAGS, settings.STRATEGY_SCOPES = universe.eligibility(
-        config, options.get("stock_tags"), options.get("strategy_scopes")
+        instruments.settings(), options.get("stock_tags"), options.get("strategy_scopes")
     )
     if os.environ.get("STUDIO_JOB_ID"):
         settings.CHECKPOINT = _checkpoint
@@ -575,6 +578,59 @@ def _run_search(options: dict, output_directory=None):
     return result.run_id
 
 
+def _run_refresh(options: dict, output_directory=None):
+    options = jobs.refresh_options(options)
+    provider = options["data_provider"]
+    products, benchmarks = options["products"], options["benchmarks"]
+    keys = products + benchmarks
+    scope = f"{len(products)} stocks · {len(benchmarks)} benchmarks"
+    database = stock_data.cache_path(config.DATABASE_PATH, provider)
+    print(f"[Market data] Full history · {scope} · {database}", flush=True)
+    pro = stock_data.tushare_pro() if provider == "tushare" else None
+    retry_available = True
+    staged = []
+    stocks = instruments.symbols(include_inactive=options.get("activate", False))
+    for number, key in enumerate(keys, 1):
+        is_index = key in benchmarks
+        symbols = config.INDEX_DICTIONARY if is_index else stocks
+        stock = stock_data.Stock(symbols[key], key, provider=provider, is_index=is_index,
+                                 database_activation=False)
+        stock.checkpoint = _checkpoint
+        stage = f"{number}/{len(keys)} · {key} · {stock.symbol}"
+        _checkpoint(f"Downloading {stage}")
+        try:
+            prices = stock.fetch_full_history(pro=pro)
+        except stock_data.YahooRateLimited:
+            if not retry_available:
+                raise
+            retry_available = False
+            delay = stock_data.YAHOO_RETRY_SECONDS
+            print(f"[Market data] Yahoo rate-limited {stock.symbol}. Retrying once in {delay}s.", flush=True)
+            stock_data._wait_for_yahoo_retry(_checkpoint)
+            prices = stock.fetch_full_history(pro=pro)
+        staged.append((stock, prices))
+        print(f"[Market data] {stage} · {len(prices)} bars · "
+              f"{prices.index.min().date()} to {prices.index.max().date()}", flush=True)
+
+    # No price writes or SQLite locks during downloads. A late failure or
+    # cancellation rolls back the entire selection, including new tables.
+    _checkpoint("Saving verified history")
+    database.parent.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(database, timeout=15)) as connection, connection:
+        connection.execute("BEGIN IMMEDIATE")
+        for stock, prices in staged:
+            _checkpoint()
+            retained = stock.replace_history(connection, prices)
+            if retained:
+                print(f"[Market data] {stock.symbol} · retaining {retained} cached rows "
+                      "without valid replacements.", flush=True)
+        _checkpoint()
+    if options.get("activate"):
+        instruments.activate(products)
+    total = sum(len(prices) for _, prices in staged)
+    print(f"[Market data] Saved {total} daily bars · {scope} · {database}", flush=True)
+
+
 def run_request(request: dict):
     job_id = str(request["job_id"])
     kind = str(request["kind"])
@@ -593,16 +649,17 @@ def run_request(request: dict):
     started = time.perf_counter()
     try:
         _checkpoint("Preparing")
-        if kind == "quick":
-            run_id = _run_quick(options, output_directory)
-        elif kind == "replay":
-            run_id = _run_replay(options, output_directory)
-        elif kind == "search":
-            run_id = _run_search(options, output_directory)
-        else:
+        runner = {"quick": _run_quick, "replay": _run_replay, "search": _run_search,
+                  "refresh": _run_refresh}.get(kind)
+        if runner is None:
             raise ValueError(f"Unknown job kind: {kind}")
+        refresh = kind == "refresh" or _clean_engine(options).get("refresh", config.ENGINE_SETTINGS["refresh"])
+        provider = options.get("data_provider", config.DATA_PROVIDER) if refresh else "cached"
+        with market_proxy.connection(provider, log=True):
+            run_id = runner(options, output_directory)
         elapsed = time.perf_counter() - started
-        _checkpoint()
+        if kind != "refresh":  # The final refresh checkpoint precedes the SQLite commit.
+            _checkpoint()
         jobs.update_job(
             job_id,
             status="completed",
@@ -612,7 +669,8 @@ def run_request(request: dict):
             error=None,
             stage=None,
         )
-        print(f"[STUDIO] Completed in {elapsed:.2f} s: {run_id}", flush=True)
+        suffix = f": {run_id}" if run_id else ""
+        print(f"[STUDIO] Completed in {elapsed:.2f} s{suffix}", flush=True)
         return run_id
     except JobCancelled:
         print("[STUDIO] Stopped at a safe checkpoint.", flush=True)

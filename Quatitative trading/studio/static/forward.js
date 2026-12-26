@@ -1,6 +1,6 @@
 "use strict";
 
-function createForwardWorkspace({ api, escapeHtml, formatMoney, formatNumber, formatInteger, ensureDirectory, executionDefaults }) {
+function createForwardWorkspace({ api, escapeHtml, formatMoney, formatNumber, formatInteger, ensureDirectory, editor, state }) {
   const root = document.querySelector("#forwardPage");
   const el = (id) => root.querySelector("#" + id);
   const account = el("forwardAccount");
@@ -9,6 +9,7 @@ function createForwardWorkspace({ api, escapeHtml, formatMoney, formatNumber, fo
   const form = el("forwardCreate");
   const status = el("forwardStatus");
   const base = "/api/forward-tests";
+  const draft = createForwardEditor({form, el, state, editor, api});
   const plain = (value) => value ?? "—";
   const columns = {
     positions: [["product_key", "Symbol"], ["quantity", "Shares", formatInteger], ["average_entry_price", "Average entry", formatMoney], ["valuation_price", "Mark", formatMoney], ["unrealized_pnl", "Unrealized P&L", formatMoney]],
@@ -102,6 +103,12 @@ function createForwardWorkspace({ api, escapeHtml, formatMoney, formatNumber, fo
       if (request !== accountRequest) return;
       detail = data;
       el("forwardTitle").textContent = data.instance_id;
+      el("forwardSnapshot").textContent = JSON.stringify({
+        warnings: data.config?.data_warnings || [], start: data.start_date, symbols: data.symbols,
+        parameters: data.config?.parameters, scopes: Object.fromEntries(
+          (data.config?.strategy_specs || []).map(spec => [spec.strategy_id, spec.scope])),
+        assumptions: data.assumptions
+      }, null, 2);
       el("forwardContext").textContent = [
         data.status, data.assumptions?.data_provider || "yfinance", data.processing_status?.replaceAll("_", " "),
         "Last session " + (data.last_processed_session || "—"),
@@ -175,7 +182,7 @@ function createForwardWorkspace({ api, escapeHtml, formatMoney, formatNumber, fo
     busy = true;
     account.disabled = true;
     el("forwardRefresh").disabled = true;
-    form.querySelector("button").disabled = true;
+    form.querySelector('[type="submit"]').disabled = true;
     el("forwardActions").querySelectorAll("button").forEach((button) => { button.disabled = true; });
     notice(message);
     try {
@@ -186,7 +193,7 @@ function createForwardWorkspace({ api, escapeHtml, formatMoney, formatNumber, fo
       busy = false;
       account.disabled = !account.options.length;
       el("forwardRefresh").disabled = false;
-      form.querySelector("button").disabled = false;
+      form.querySelector('[type="submit"]').disabled = false;
       el("forwardActions").querySelectorAll("button").forEach((button) => { button.disabled = false; });
     }
   }
@@ -228,15 +235,15 @@ function createForwardWorkspace({ api, escapeHtml, formatMoney, formatNumber, fo
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    draft.error("");
+    let options;
+    try { options = draft.read(); }
+    catch (error) { draft.error(error.message); return; }
     const values = new FormData(form);
     const payload = {
       start_date: values.get("start_date"),
       initial_capital: Number(values.get("initial_capital")),
-      data_provider: values.get("data_provider"),
-      stock_tags: executionDefaults().stock_tags,
-      strategy_scopes: executionDefaults().strategy_scopes,
-      strategy_ids: values.getAll("strategy_ids"),
-      symbols: values.getAll("symbols"),
+      ...options,
       output_directory: values.get("output_directory").trim(),
     };
     const id = values.get("instance_id").trim();
@@ -246,8 +253,11 @@ function createForwardWorkspace({ api, escapeHtml, formatMoney, formatNumber, fo
         notice("");
         return;
       }
-      const { instance } = await post(base, payload);
+      let instance;
+      try { ({ instance } = await post(base, payload)); }
+      catch (error) { draft.error(error.message); return; }
       form.reset();
+      draft.reset();
       el("forwardCreatePanel").open = false;
       view.value = "report";
       await refresh(instance.instance_id);
@@ -255,14 +265,9 @@ function createForwardWorkspace({ api, escapeHtml, formatMoney, formatNumber, fo
   });
 
   return {
-    open(strategies, products) {
-      if (!el("forwardCreatePanel").open) form.elements.data_provider.value = executionDefaults().data_provider;
-      if (!form.elements.strategy_ids.options.length) {
-        form.elements.strategy_ids.replaceChildren(...strategies.map((item) =>
-          option(item.strategy_id, item.name || item.strategy_id)));
-        form.elements.symbols.replaceChildren(...products.map((item) =>
-          option(item.key, item.key.toUpperCase() + " · " + item.name)));
-      }
+    fromRun: draft.fromRun,
+    open() {
+      draft.open(!el("forwardFields").childElementCount);
       if (!busy) void refresh();
     },
   };

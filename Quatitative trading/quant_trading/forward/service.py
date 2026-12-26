@@ -141,6 +141,7 @@ class ForwardTradingService:
         stock_tags: dict | None = None,
         strategy_scopes: dict | None = None,
         parameter_overrides: dict | None = None,
+        skip_invalid_history: bool = False,
         symbols: list[str] | None = None,
         market: str = "cn_a",
         market_overrides: dict | None = None,
@@ -156,6 +157,8 @@ class ForwardTradingService:
         engine_settings: dict | None = None,
     ):
         identifier = instance_id or self._now_id()
+        if not isinstance(skip_invalid_history, bool):
+            raise ValueError("skip_invalid_history must be true or false")
         self._validate_instance_id(identifier)
         if self.store.get_instance(identifier) is not None:
             raise ValueError(f"Instance ID already exists: {identifier}")
@@ -290,15 +293,24 @@ class ForwardTradingService:
                 validation = validate_ohlcv(frame)
                 if not validation.valid:
                     if role == "product":
-                        raise ValueError(
-                            f"Invalid canonical data for {key}: "
+                        # Only explicitly approved pre-start history can be omitted.
+                        # Never guess between duplicates or suppress an account session.
+                        dates = pd.to_datetime(frame.index, errors="coerce", format="mixed").tz_localize(None).normalize()
+                        skipped = dates.difference(validation.frame.index)
+                        if (not skip_invalid_history or validation.frame.empty
+                                or dates.hasnans or dates.has_duplicates or skipped.empty
+                                or skipped.max() >= pd.Timestamp(start_value)):
+                            raise ValueError(f"Invalid canonical data for {key}: " + "; ".join(validation.errors))
+                        data_warnings.append(
+                            f"{key} excluded {len(skipped)} invalid pre-start bars on "
+                            + ", ".join(skipped.strftime("%Y-%m-%d"))
+                        )
+                    else:
+                        data_warnings.append(
+                            f"Benchmark {key} contained invalid rows that were "
+                            "excluded from valuation data: "
                             + "; ".join(validation.errors)
                         )
-                    data_warnings.append(
-                        f"Benchmark {key} contained invalid rows that were "
-                        "excluded from valuation data: "
-                        + "; ".join(validation.errors)
-                    )
                 rows = canonical_rows(validation.frame, source="instance_snapshot")
                 bar_rows[key] = rows
                 product_rows.append(
@@ -366,6 +378,7 @@ class ForwardTradingService:
                 for spec in strategy_specs
             },
             "data_warnings": data_warnings,
+            "skip_invalid_history": skip_invalid_history,
         }
         strategy_id = "+".join(
             spec["strategy_id"] for spec in strategy_specs

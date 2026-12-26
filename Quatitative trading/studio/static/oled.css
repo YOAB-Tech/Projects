@@ -1,0 +1,93 @@
+/* OLED palette. Blue and violet use lighter foregrounds at reading sizes. */
+:root {
+  --oled-black:#000000; --oled-surface:#121212; --oled-navy:#0a0e27;
+  --oled-green:#39ff14; --oled-blue:#0080ff; --oled-gold:#ffd700; --oled-purple:#bf00ff;
+  --oled-text:#9ca3af; --oled-border:#1f2937;
+}
+html[data-theme="oled"] {
+  color-scheme:dark;
+  --bg:var(--oled-black); --panel:var(--oled-surface); --panel-3:var(--oled-navy);
+  --text:#e5e7eb; --muted:var(--oled-text); --faint:var(--oled-text);
+  --text-soft:#c6cbd6; --line:var(--oled-border); --line-strong:#374151;
+  --accent:var(--oled-green); --blue:#66b5ff; --violet:#db90ff; --amber:var(--oled-gold);
+  --green:var(--oled-green); --red:#ff687c; --chart-crosshair-label:#475569;
+  --control-border:#647184; --glow:none; --signal-glow:none;
+}
+html[data-theme="oled"][data-glow="true"] {
+  --glow:0 0 17px color-mix(in srgb,var(--accent) 20%,transparent);
+  --signal-glow:0 0 12px color-mix(in srgb,var(--accent) 36%,transparent);
+}
+#settingsModal .swatch-oled i { background:var(--oled-green); }
+#settingsModal .swatch-oled { background:var(--oled-black); }
+html[data-theme="oled"] body { background:var(--bg); color:var(--text); }
+[data-theme="oled"] ::selection { background:#175995; color:white; }
+html[data-theme="oled"] :is(.workspace,.workspace-page,.command-rail,.topbar,.v5-section,.panel,.form-panel,.data-panel,.analysis-column,.research-card,.run-sidebar,.command-card,.settings-card,.help-card,.forward-registry,.forward-detail) {
+  background:var(--bg); border-color:var(--line); color:var(--text);
+}
+html[data-theme="oled"] :is(.v5-section,.panel,.research-card,.form-panel,.button,.small-button,.rail-item,.theme-swatch,.job-item,.recent-item) {
+  transition:border-color 150ms ease,background-color 150ms ease,color 150ms ease;
+}
+html[data-theme="oled"] :is(.panel,.v5-section,.research-card,.form-panel):hover { border-color:var(--line-strong); }
+html[data-theme="oled"] :is(h1,h2,h3,.brand-name,.recent-item strong,.v5-link-row,.setting-field strong,.setting-copy strong,.setting-copy b,.job-kind,.symbol-name) { color:white; }
+html[data-theme="oled"] :is(h1,h2,h3) { font-weight:700; }
+html[data-theme="oled"] :is(.muted,small,.sidebar-footer,.log-status,.setting-copy span,.check-field small,.field span,.eyebrow,.form-note,.research-card-head span,.setting-field small,.setting-field > span,.data-table th,.data-tabs button,.workspace-note,.command-trigger,.job-item-meta,.v5-run-state,.log-console-head,.trade-detail dt,.help-grid p,.help-intro p,.help-caution p,.derived-note) { color:var(--muted); }
+html[data-theme="oled"] :is(.code-view,.log-console,.log-stage,.form-panel-head,.data-table th,.panel-heading,.research-card-head,.research-kpis,.kpi-strip,.kpi,.command-trigger,.command-input-wrap,.modal-head,.modal-actions,.product-grid,.help-grid article,.help-intro,.help-caution,.strategy-option,.subpanel,.setting-section,.settings-advanced,.command-results,.trade-detail,.chart-panel-head,.data-tabs,.table-toolbar,.chart-toolbar,.data-chip,.tag-editor input,.theme-swatch,.preset-tools) {
+  background:var(--panel); border-color:var(--line); color:var(--text-soft);
+}
+html[data-theme="oled"] :is(.code-view,#logOutput,code) { font-family:var(--mono); color:var(--text-soft); }
+html[data-theme="oled"] :is(.rail-item,.lab-tab,.source-tabs button,.run-item,.product-option,.recent-item,.v5-link-row,.job-item,.text-button,.icon-button,.top-action,.activity-button,.form-panel-body,.research-card-body,.table-wrap,.setting-field,.check-field,.data-table td) {
+  background:transparent; color:var(--text-soft);
+}
+html[data-theme="oled"] :is(.button,.small-button,.activity-button,.top-action,.theme-swatch) {
+  border:1px solid var(--line-strong); color:#fff; background:var(--panel); box-shadow:none;
+}
+html[data-theme="oled"] :is(input:not([type="checkbox"],[type="radio"],[type="range"]),select,textarea,.command-trigger) {
+  color:var(--text); border-color:var(--control-border); background:var(--bg);
+}
+html[data-theme="oled"] :is(input,textarea)::placeholder { color:var(--muted); opacity:1; }
+html[data-theme="oled"] :is(input,select,textarea,button):hover:not(:disabled) { border-color:var(--control-border); }
+html[data-theme="oled"] :is(.rail-item,.lab-tab,.job-item,.run-item,.product-option,.recent-item,.text-button,.icon-button,.v5-link-row,.data-table tbody tr,.data-tabs button,.strategy-option):hover {
+  color:#fff; background:var(--panel-3);
+}
+html[data-theme="oled"] :is(.is-active,.is-selected,.activity-button[aria-expanded="true"],.data-tabs button.is-active,.lab-tab.is-active,.source-tabs button.is-active,.button.is-active) {
+  color:var(--accent); background:var(--panel-3); border-color:var(--accent);
+}
+html[data-theme="oled"] :is(.rail-item.is-active,.job-item.is-selected) { box-shadow:inset 2px 0 var(--accent); }
+html[data-theme="oled"] .button.primary {
+  background:var(--accent); color:var(--accent-ink,#000); border-color:transparent; font-weight:650; box-shadow:var(--glow);
+}
+html[data-theme="oled"] .button.primary:hover:not(:disabled) { background:color-mix(in srgb,var(--accent) 87%,white); }
+html[data-theme="oled"] :is(.v5-section-title .text-button,.command-trigger kbd,.log-stage,.run-breadcrumb,.workspace-caption,.tag-chip,.job-state.running) { color:var(--blue); }
+html[data-theme="oled"] :is(.job-state.queued,.v5-star.is-active,.job-state.interrupted,.help-caution strong,.warning,.v5-continue .v5-link-row:nth-of-type(2) span) { color:var(--amber); }
+html[data-theme="oled"] :is(.job-state.completed,.connection.connected,.v5-continue .v5-link-row:last-child span) { color:var(--accent); }
+html[data-theme="oled"] :is(.job-state.failed,.v5-stop) { color:var(--red); }
+html[data-theme="oled"] :is(.v5-continue .v5-link-row:first-of-type span,.help-grid article > span,.collection-card h3) { color:var(--violet); }
+html[data-theme="oled"] :is(.positive,.data-table td.positive) { color:var(--up); }
+html[data-theme="oled"] :is(.negative,.data-table td.negative) { color:var(--down); }
+html[data-theme="oled"] :is(.rail-item.is-active svg,.connection i) { filter:drop-shadow(var(--signal-glow)); }
+html[data-theme="oled"] .v5-section-title h2::before,
+html[data-theme="oled"] .v5-continue h2::before {
+  content:""; display:inline-block; width:3px; height:.85em; margin-right:9px;
+  background:var(--oled-blue); vertical-align:-.04em;
+}
+html[data-theme="oled"] #activeHeading::before { background:var(--oled-gold); }
+html[data-theme="oled"] .v5-continue h2::before { background:var(--oled-purple); }
+html[data-theme="oled"] .kpi:nth-child(1) b { color:var(--blue); }
+html[data-theme="oled"] .kpi:nth-child(3) b { color:var(--amber); }
+html[data-theme="oled"] .kpi:nth-child(5) b { color:var(--violet); }
+html[data-theme="oled"] .connection i { background:var(--accent); }
+html[data-theme="oled"] .connection.is-offline i { background:var(--red); filter:none; }
+html[data-theme="oled"] :is(.chart-range,.drawdown-label,.data-tabs button span,.chart-legend span) { color:var(--muted); }
+html[data-theme="oled"] :is(.theme-swatch small,.setting-copy strong,.check-field,.field span,.command-trigger,.setting-field strong,.theme-swatch b) { font-size:calc(12px * var(--text-scale)); }
+html[data-theme="oled"] .theme-choices input:checked + .theme-swatch { border-color:var(--accent); }
+html[data-theme="oled"] :is(button,input,textarea,select,summary,[tabindex]):focus-visible,
+html[data-theme="oled"] .theme-choices input:focus-visible + .theme-swatch {
+  outline:2px solid #fff; outline-offset:2px;
+}
+html[data-theme="oled"] :is(.rail-item,.job-item,.recent-item,.v5-link-row,.data-tabs button):focus-visible { outline-offset:-2px; }
+html[data-reduce-motion="true"] *,html[data-reduce-motion="true"] *::before,html[data-reduce-motion="true"] *::after {
+  animation:none !important; transition:none !important; scroll-behavior:auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+}

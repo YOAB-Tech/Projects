@@ -10,7 +10,12 @@ function createRunEditor({state, api, applyPresetToForm, showToast, escapeHtml, 
   function defaults() {
     let overrides = {};
     try { overrides = JSON.parse(localStorage.getItem(key)) || {}; } catch { /* use project settings */ }
-    const selected = ids => Object.fromEntries(ids.map(id => [id, overrides.stock_tags?.[id] ?? state.defaults.stock_tags[id]]));
+    const selected = ids => Object.fromEntries(ids.map(id => {
+      const tags = state.defaults.stock_tags[id];
+      const changed = state.defaults.organization.managed_tags.includes(id)
+        && JSON.stringify(overrides.base_tags?.[id]) !== JSON.stringify(tags);
+      return [id, changed ? tags : overrides.stock_tags?.[id] ?? tags];
+    }));
     return {
       data_provider: overrides.data_provider || state.defaults.data_provider,
       stock_tags: selected(Object.keys(state.defaults.stock_tags)),
@@ -29,7 +34,7 @@ function createRunEditor({state, api, applyPresetToForm, showToast, escapeHtml, 
           const scope = options.strategy_scopes?.[id];
           return field(id, `<input data-scope="${escapeHtml(id)}" placeholder="All stocks" value="${escapeHtml(scope?.length === 0 ? "∅" : tagText(scope))}">`);
         }).join("")}
-        ${state.products.map(item => field(item.key + " · " + item.ticker, `<input data-tags="${escapeHtml(item.key)}" placeholder="Untagged" value="${escapeHtml(tagText(options.stock_tags?.[item.key]))}">`)).join("")}</div>
+        ${state.products.map(item => field(item.name + " · " + item.canonical, `<input data-tags="${escapeHtml(item.key)}" placeholder="Untagged" value="${escapeHtml(tagText(options.stock_tags?.[item.key]))}">`)).join("")}</div>
       </details>`;
   }
 
@@ -49,7 +54,9 @@ function createRunEditor({state, api, applyPresetToForm, showToast, escapeHtml, 
     const render = options => { $(".execution-options", panel).innerHTML = universeFields(options); };
     render(defaults());
     $("#saveExecution").onclick = () => {
-      localStorage.setItem(key, JSON.stringify(collect(panel)));
+      const values = collect(panel);
+      values.base_tags = state.defaults.stock_tags;
+      localStorage.setItem(key, JSON.stringify(values));
       showToast("Defaults saved for new desks and new paper accounts.", "success");
     };
     $("#resetExecution").onclick = () => {
@@ -57,6 +64,8 @@ function createRunEditor({state, api, applyPresetToForm, showToast, escapeHtml, 
       render(state.defaults);
       showToast("Restored config.py defaults.", "success");
     };
+    if (panel.dataset.bound) return;
+    panel.dataset.bound = "1";
     document.addEventListener("input", event => {
       if (!event.target.matches("[data-tag-filter]")) return;
       const query = event.target.value.trim().toLowerCase();
@@ -66,12 +75,12 @@ function createRunEditor({state, api, applyPresetToForm, showToast, escapeHtml, 
     });
   }
 
-  function parameters(item) {
+  function parameters(item, prefix = "") {
     const name = item.class_name;
     const groups = [["functionparameter", "Signal", item.function_defaults], ["sizerparameter", "Sizing", item.sizer_defaults]];
     const fields = groups.map(([group, label, values]) => Object.entries(values || {}).map(([param, value]) => {
       const integer = ["effective_span", "pivot_width"].includes(param);
-      const id = name + "-" + group + "-" + param;
+      const id = prefix + name + "-" + group + "-" + param;
       const choices = item.ranges?.[group]?.[param] || [];
       return field(label + " · " + param.replaceAll("_", " "), `<input type="number" required step="${integer ? 1 : "any"}" ${integer ? 'min="1"' : ""}
         data-param="${param}" data-group="${group}" value="${value}" list="${id}">
@@ -166,7 +175,7 @@ function createRunEditor({state, api, applyPresetToForm, showToast, escapeHtml, 
     panel.innerHTML = universeFields(defaults());
     $(".desk-column", form).prepend(panel);
     if (kind !== "quick") return;
-    $("#parameterEditor").innerHTML = state.strategies.map(parameters).join("");
+    $("#parameterEditor").innerHTML = state.strategies.map(item => parameters(item)).join("");
     const history = $("#loadPastRun");
     const runs = state.runs.filter(run => run.source !== "legacy" && run.status === "completed");
     for (const run of runs) history.add(new Option(`${run.kind.toUpperCase()} · ${run.id} · ${(run.best_strategy || "").slice(0, 40)}`, run.source + "/" + run.id));
@@ -186,5 +195,5 @@ function createRunEditor({state, api, applyPresetToForm, showToast, escapeHtml, 
     update(form);
   }
 
-  return {mount, collect, defaults, installSettings, readParameters, apply, fromRun, update};
+  return {mount, collect, defaults, parameters, universeFields, installSettings, readParameters, apply, fromRun, update};
 }

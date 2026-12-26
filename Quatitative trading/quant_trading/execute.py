@@ -151,9 +151,26 @@ def _prepare_data_templates(run_settings=settings):
         for stock in [*stocklist, *indexes]:
             if stock.conn is not None:
                 stock.conn.close()
-    run_settings.DOWNLOADS = [
-        batch for stock in [*stocklist, *engine.portfolio.indexstock] for batch in stock.downloads
+    products = [*stocklist, *indexes]
+    run_settings.DOWNLOADS = [batch for stock in products for batch in stock.downloads]
+    run_settings.MARKET_DATA_WARNINGS = [
+        warning for stock in products for warning in stock.refresh_warnings
     ]
+    if run_settings.ENGINE_SETTINGS.get("refresh"):
+        saved = sum(batch["rows"] for batch in run_settings.DOWNLOADS)
+        last_session = engine.all_dates[-1]
+        print(f"[Market data] Saved {saved} daily bar(s). Last simulation session: "
+              f"{last_session.date()}.", flush=True)
+        for index in indexes:
+            last_index_date = index.data.index.max()
+            if last_index_date < last_session:
+                warning = (
+                    f"Benchmark {index.name} ({index.symbol}) has bars through {last_index_date.date()}, "
+                    f"before the last simulation session on {last_session.date()}. "
+                    "Benchmark-based metrics use the available index history."
+                )
+                run_settings.MARKET_DATA_WARNINGS.append(warning)
+                print(f"[Market data] {warning}", flush=True)
     stock_templates = {
         stock.name: _clean_market_data(stock.data) for stock in stocklist
     }

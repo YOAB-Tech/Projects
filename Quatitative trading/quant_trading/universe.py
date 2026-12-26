@@ -43,6 +43,7 @@ def snapshot(settings):
         "data_provider": getattr(settings, "DATA_PROVIDER", "yfinance"),
         "score_preset": getattr(settings, "SCORE_PRESET", "config"),
         "downloads": getattr(settings, "DOWNLOADS", []),
+        "market_data_warnings": getattr(settings, "MARKET_DATA_WARNINGS", []),
     }
 
 

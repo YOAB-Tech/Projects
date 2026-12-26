@@ -8,14 +8,18 @@ import threading
 
 from quant_trading.forward import ForwardTradingService
 from quant_trading.forward.service import AUTO_BENCHMARK
-from studio import storage
+from studio import instruments, market_proxy, storage
 
 
 _ACCOUNT_CREATION = threading.Lock()
 
 
 def _service(database=None):
-    return ForwardTradingService(database_path=database)
+    state = instruments.snapshot()
+    settings = instruments.settings(state)
+    return ForwardTradingService(database_path=database, settings_module=settings, catalog={
+        **instruments.symbols(state, include_inactive=True), **settings.INDEX_DICTIONARY,
+    })
 
 
 def _validate_database(path):
@@ -81,6 +85,7 @@ def create_instance(payload: dict):
         "strategy_ids",
         "strategies",
         "parameter_overrides",
+        "skip_invalid_history",
         "symbols",
         "market",
         "market_overrides",
@@ -116,6 +121,8 @@ def create_instance(payload: dict):
     if not isinstance(override, str):
         raise ValueError("Output directory must be a path string")
     with _ACCOUNT_CREATION:
+        if values.get("symbols") is not None and set(values["symbols"]) - instruments.symbols().keys():
+            raise ValueError("Select active stocks for the new account")
         instance_id = values.get("instance_id")
         if instance_id and _find_service(instance_id):
             raise ValueError(f"Instance ID already exists: {instance_id}")
@@ -182,19 +189,10 @@ def instance_post(instance_id: str, action: str, payload):
     if action == "run":
         provider = body.get("provider_name", body.get("provider"))
         as_of = body.get("as_of")
-        if body.get("next"):
-            return service.process_next_session(
-                instance_id,
-                provider_name=provider,
-                as_of=as_of,
-            )
-        return {
-            "results": service.catch_up(
-                instance_id,
-                provider_name=provider,
-                as_of=as_of,
-            )
-        }
+        with market_proxy.connection(provider):
+            if body.get("next"):
+                return service.process_next_session(instance_id, provider_name=provider, as_of=as_of)
+            return {"results": service.catch_up(instance_id, provider_name=provider, as_of=as_of)}
     if action == "clone":
         with _ACCOUNT_CREATION:
             target = body.get("instance_id")
@@ -213,24 +211,28 @@ def ingest(payload: dict):
     body = payload if isinstance(payload, dict) else {}
     services = list(_database_services()) or [_new_service()]
     results = []
-    for index, service in enumerate(services):
-        result = service.ingest_market(
-            body.get("market", "cn_a"),
-            body.get("provider", "cached") if index == 0 else "cached",
-            product_keys=body.get("symbols"),
-            as_of=body.get("as_of"),
-        )
-        results.append({**result, "database_path": str(service.store.database_path)})
+    provider = body.get("provider", "cached")
+    with market_proxy.connection(provider):
+        for index, service in enumerate(services):
+            result = service.ingest_market(
+                body.get("market", "cn_a"),
+                provider if index == 0 else "cached",
+                product_keys=body.get("symbols"),
+                as_of=body.get("as_of"),
+            )
+            results.append({**result, "database_path": str(service.store.database_path)})
     return results[0] if len(results) == 1 else {**results[0], "databases": results}
 
 
 def run_due(payload: dict):
     body = payload if isinstance(payload, dict) else {}
     combined = {"ingestion": [], "instances": []}
-    for service in _database_services():
-        result = service.run_due(provider_name=body.get("provider", "cached"), as_of=body.get("as_of"))
-        for key in combined:
-            combined[key].extend(result[key])
+    provider = body.get("provider", "cached")
+    with market_proxy.connection(provider):
+        for service in _database_services():
+            result = service.run_due(provider_name=provider, as_of=body.get("as_of"))
+            for key in combined:
+                combined[key].extend(result[key])
     return combined
 
 

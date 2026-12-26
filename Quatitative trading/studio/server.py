@@ -13,6 +13,7 @@ import json
 import mimetypes
 from pathlib import Path
 import re
+import sqlite3
 import sys
 import traceback
 from urllib.parse import parse_qs, unquote, urlparse
@@ -22,8 +23,10 @@ from studio import (
     catalog,
     compare,
     forward_api,
+    instruments,
     jobs,
     market,
+    market_proxy,
     preferences,
     presets,
     research as research_api,
@@ -284,6 +287,9 @@ class StudioHandler(BaseHTTPRequestHandler):
             if route == "/api/storage":
                 self._json(storage.describe())
                 return
+            if route == "/api/market-proxy":
+                self._json(market_proxy.describe())
+                return
             if route == "/api/preferences":
                 self._json(
                     {
@@ -317,12 +323,8 @@ class StudioHandler(BaseHTTPRequestHandler):
                 job_id, action = match.groups()
                 job = jobs.get_job(unquote(job_id))
                 if action == "log":
-                    self._json(
-                        {
-                            "job": job,
-                            "log": jobs.read_log(job["job_id"]),
-                        }
-                    )
+                    before = int(query["before"][0]) if "before" in query else None
+                    self._json({"job": job, **jobs.read_log_page(job["job_id"], before=before)})
                 else:
                     self._json({"job": job})
                 return
@@ -436,6 +438,18 @@ class StudioHandler(BaseHTTPRequestHandler):
             except ValueError as error:
                 self._error(str(error), HTTPStatus.BAD_REQUEST)
             except OSError as error:
+                self._error(str(error), HTTPStatus.BAD_REQUEST)
+            return
+        if route == "/api/universe":
+            try:
+                self._json(instruments.change(self._read_json_body()))
+            except (ValueError, OSError, RuntimeError, sqlite3.Error) as error:
+                self._error(str(error), HTTPStatus.BAD_REQUEST)
+            return
+        if route == "/api/market-proxy":
+            try:
+                self._json(market_proxy.save(self._read_json_body(max_bytes=2048)))
+            except (ValueError, OSError) as error:
                 self._error(str(error), HTTPStatus.BAD_REQUEST)
             return
         if route == "/api/preferences":
@@ -569,6 +583,7 @@ class StudioHandler(BaseHTTPRequestHandler):
             "/api/jobs/quick": "quick",
             "/api/jobs/replay": "replay",
             "/api/jobs/search": "search",
+            "/api/jobs/refresh": "refresh",
         }.get(route)
         if job_kind is None:
             self._error("Endpoint not found", HTTPStatus.NOT_FOUND)

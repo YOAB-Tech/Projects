@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import date
 import json
 from pathlib import Path
@@ -574,6 +574,26 @@ class ForwardEngineTests(unittest.TestCase):
             service.inspect_instance("account")["last_processed_session"],
             DAYS[3],
         )
+
+    def test_forward_import_can_omit_only_explicitly_approved_pre_start_errors(self):
+        frame = baseline_frame()
+        frame.iloc[0, frame.columns.get_loc("Open")] = 150
+        write_table(self.market_db, "alpha", frame)
+        service = self.service()
+        kwargs = dict(symbols=["alpha"], benchmark_key=None, strategy_ids=["MACDStrategy"],
+                      parameter_overrides={"MACDStrategy": {"functionparameter": {"macd": 0.27}}})
+        with self.assertRaisesRegex(ValueError, "Invalid canonical"):
+            service.create_instance(**kwargs, start_date=DAYS[1])
+        with self.assertRaisesRegex(ValueError, "Invalid canonical"):
+            service.create_instance(**kwargs, start_date=DAYS[0], skip_invalid_history=True)
+        account = service.create_instance(**kwargs, start_date=DAYS[1], skip_invalid_history=True)
+        self.assertIn(DAYS[0], account["config"]["data_warnings"][0])
+        self.assertEqual(account["config"]["parameters"]["MACDStrategy"]["functionparameter"]["macd"], .27)
+        with closing(sqlite3.connect(self.market_db)) as connection:
+            self.assertEqual(connection.execute("SELECT Open FROM alpha ORDER BY Date LIMIT 1").fetchone()[0], 150)
+        write_table(self.market_db, "alpha", pd.concat([frame, frame.iloc[[0]]]))
+        with self.assertRaisesRegex(ValueError, "Invalid canonical"):
+            service.create_instance(**kwargs, start_date=DAYS[1], skip_invalid_history=True)
 
     def test_invalid_benchmark_row_warns_but_does_not_block_trading(self):
         benchmark = benchmark_frame()

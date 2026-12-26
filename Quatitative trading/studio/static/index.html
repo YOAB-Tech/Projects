@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="navy" data-gain-colors="international">
+<html lang="en" data-theme="oled" data-gain-colors="international">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="/static/styles.css">
   <link rel="stylesheet" href="/static/workstation.css">
   <link rel="stylesheet" href="/static/studio-v6.css">
+  <link rel="stylesheet" href="/static/workspace-tools.css">
+  <link rel="stylesheet" href="/static/oled.css">
 </head>
 <body>
   <div class="app-shell">
@@ -138,7 +140,7 @@
         <section class="workspace-page market-page" id="marketPage" hidden>
           <header class="page-header">
             <div><span class="eyebrow">MARKET RESEARCH</span><h1>Market lab</h1><p>Explore the local A-share cache through charts, breadth and industry strength. This is saved market data, not a live quote feed.</p></div>
-            <div class="page-header-meta"><span class="data-chip"><i></i> Cached snapshot</span><strong id="marketSnapshot">Loading…</strong></div>
+            <div class="page-header-meta"><button class="button" type="button" data-full-history>Force refresh history…</button><strong id="marketSnapshot">Loading…</strong></div>
           </header>
           <div class="benchmark-strip" id="benchmarkStrip"></div>
           <div class="market-workspace-grid">
@@ -233,20 +235,36 @@
 
         <section class="workspace-page datasets-page" id="datasetsPage" hidden>
           <header class="page-header">
-            <div><span class="eyebrow">LOCAL DATA INFRASTRUCTURE</span><h1>Dataset explorer</h1><p>Inspect the existing SQLite market cache directly. This workspace reads coverage, rows and quality checks without modifying the database.</p></div>
-            <div class="page-header-meta"><span class="data-chip"><i></i> Read-only audit</span><strong id="datasetSummary">Loading…</strong></div>
+            <div><span class="eyebrow">LIBRARY</span><h1>Dataset explorer</h1><p>Manage stocks for new runs and inspect daily price quality.</p></div>
+            <div class="page-header-meta"><strong id="datasetSummary">Loading…</strong><select id="datasetProvider" aria-label="Price cache"><option value="yfinance">Yahoo Finance</option><option value="tushare">Tushare Pro</option></select></div>
           </header>
           <div class="dataset-kpis" id="datasetKpis"></div>
           <div class="dataset-toolbar">
             <label class="search-box library-search"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><input id="datasetSearch" type="search" placeholder="Symbol, name, ticker or industry"></label>
-            <div class="segmented" id="datasetQualityFilter"><button class="is-active" data-dataset-filter="all" type="button">All</button><button data-dataset-filter="stock" type="button">Stocks</button><button data-dataset-filter="benchmark" type="button">Benchmarks</button><button data-dataset-filter="review" type="button">Review</button></div>
+            <button class="button primary" type="button" data-manage="add">Add Stocks</button>
+            <button class="button" type="button" data-manage="remove" disabled>Remove Selected</button>
+            <button class="button" type="button" data-manage="categories">Categories</button>
+            <button class="button" type="button" data-manage="tags">Tags</button>
+            <button class="button" type="button" data-full-history>Refresh Data</button>
+          </div>
+          <div class="dataset-toolbar">
+            <div class="segmented" id="datasetQualityFilter"><button class="is-active" data-dataset-filter="all" type="button">All</button><button data-dataset-filter="stock" type="button">Active stocks</button><button data-dataset-filter="benchmark" type="button">Benchmarks</button><button data-dataset-filter="review" type="button">Review</button><button data-dataset-filter="inactive" type="button">Inactive</button></div>
+            <select id="datasetCategory" aria-label="Filter by category"></select>
+            <select id="datasetTag" aria-label="Filter by tag"></select>
+            <span id="datasetCount" role="status"></span>
+            <button class="small-button" type="button" data-manage="save">Save universe</button>
           </div>
           <section class="panel dataset-table-panel">
             <div class="table-scroll table-tall">
-              <table class="data-table dataset-table" id="datasetTable"><thead><tr><th>Symbol</th><th>Name</th><th>Industry</th><th>Type</th><th>Timeframe</th><th>Range</th><th class="num">Rows</th><th class="num">Coverage</th><th class="num">Missing</th><th class="num">Duplicates</th><th class="num">Invalid</th><th>Quality</th></tr></thead><tbody></tbody></table>
+              <table class="data-table dataset-table" id="datasetTable"><thead><tr>
+                <th><input type="checkbox" id="datasetSelectAll" aria-label="Select filtered stocks"></th>
+                <th>Symbol</th><th>Name</th><th>Type</th><th>Industry</th><th>Category</th><th>Tags</th><th>Quality</th>
+                <th class="num">Rows</th><th class="num">Coverage</th><th class="num">Missing</th><th class="num">Duplicates</th>
+                <th class="num">Invalid</th><th class="num">Missing OHLCV</th><th>Range</th><th>Timeframe</th>
+              </tr></thead><tbody></tbody></table>
             </div>
           </section>
-          <div class="workspace-note"><strong>Quality definitions:</strong> coverage compares each stock’s rows with the union of observed stock trading dates. Missing OHLCV, duplicate dates and impossible prices are reported separately. Benchmarks are excluded from the stock-session baseline.</div>
+          <div class="workspace-note">Coverage uses unique stock trading dates across the cache, excluding benchmarks. Missing counts absent sessions. Edit tags with commas and press Enter to save.</div>
         </section>
 
         <section class="workspace-page research-page" id="researchPage" hidden>
@@ -299,15 +317,63 @@
               <details id="forwardCreatePanel">
                 <summary>New paper account</summary>
                 <form id="forwardCreate">
-                  <label>Price cache <select name="data_provider"><option value="yfinance">Yahoo Finance</option><option value="tushare">Tushare Pro</option></select></label>
+                  <div class="account-mode" role="group" aria-label="Account setup">
+                    <button class="button" type="button" id="forwardManual" aria-pressed="true">Manual setup</button>
+                    <button class="button" type="button" id="forwardImport" aria-pressed="false">Load configuration</button>
+                  </div>
+                  <div class="account-import" id="forwardSources" hidden>
+                    <label>Configuration source<select id="forwardSource"></select></label>
+                    <label id="forwardCandidateField" hidden><span id="forwardCandidateLabel">Candidate</span>
+                      <input id="forwardCandidate" type="number" min="1" step="1" list="forwardCandidates" placeholder="Blank uses the winner">
+                      <datalist id="forwardCandidates"></datalist>
+                    </label>
+                    <div id="forwardCustom" hidden>
+                      <label>JSON file<input type="file" id="forwardJsonFile" accept=".json,application/json"></label>
+                      <label>Or paste configuration<textarea id="forwardJson" spellcheck="false" rows="6" placeholder="Paste Selected configuration JSON"></textarea></label>
+                    </div>
+                    <button class="button" type="button" id="forwardLoad">Reload configuration</button>
+                  </div>
+                  <small id="forwardOrigin" role="status"></small>
+                  <fieldset id="forwardDraft" aria-label="New account settings">
+                  <details id="forwardStrategies" class="account-picker">
+                    <summary>Strategies <span></span></summary>
+                    <div class="picker-tools">
+                      <input type="search" aria-label="Find a strategy" placeholder="Find a strategy">
+                      <button type="button" class="small-button" data-check="all">All</button>
+                      <button type="button" class="small-button" data-check="clear">Clear</button>
+                    </div>
+                    <div class="picker-list"></div>
+                  </details>
+                  <label class="field">Saved stock universe<select id="forwardSavedUniverse"></select></label>
+                  <details id="forwardStocks" class="account-picker">
+                    <summary>Stocks <span></span></summary>
+                    <div class="picker-tools">
+                      <input type="search" aria-label="Find a stock by name or code" placeholder="Name or code">
+                      <button type="button" class="small-button" data-check="all">All</button>
+                      <button type="button" class="small-button" data-check="clear">Clear</button>
+                    </div>
+                    <div class="picker-list"></div>
+                  </details>
+                  <details id="forwardParameters"><summary>Strategy parameters</summary><div id="forwardFields"></div></details>
                   <label>Account ID <input name="instance_id" placeholder="Optional"></label>
                   <label>Start date <input name="start_date" type="date" required></label>
                   <label>Initial capital (CNY) <input name="initial_capital" type="number" min="0.01" step="0.01" value="100000" required></label>
-                  <label>Strategies <select name="strategy_ids" multiple size="5" required></select></label>
-                  <label>Symbols <select name="symbols" multiple size="5" required></select></label>
+                  <div id="forwardUniverse"></div>
                   <label>Account folder override <input name="output_directory" spellcheck="false" placeholder="Use Storage &amp; Directories"></label>
-                  <small>Hold Ctrl to select multiple items.</small>
+                  <details><summary>Costs &amp; settlement</summary>
+                    <div class="forward-costs">
+                      <label>Commission (fraction)<input name="commission" type="number" required min="0" max="1" step="any"></label>
+                      <label>Stamp duty (fraction)<input name="stamp_duty" type="number" required min="0" max="1" step="any"></label>
+                      <label>Slippage (fraction)<input name="slippage" type="number" required min="0" max="1" step="any"></label>
+                      <label>Settlement<select name="settlement_mode"><option>t+1</option><option>t+0</option></select></label>
+                    </div>
+                    <small>0.0002 means 0.02%. Forward accounts use the market profile’s benchmark.</small>
+                  </details>
+                  <label class="skip-history"><input type="checkbox" name="skip_invalid_history">Skip invalid price rows before the start date</label>
+                  <small>Optional. Gaps may affect indicator history. Skipped dates appear in the account settings. No source prices are changed.</small>
+                  <p id="forwardFormError" class="negative" role="alert" hidden></p>
                   <button class="button primary" type="submit">Create account</button>
+                  </fieldset>
                 </form>
               </details>
             </aside>
@@ -316,6 +382,7 @@
               <p id="forwardContext"></p>
               <p id="forwardDatabasePath" class="storage-path"></p>
               <dl id="forwardMetrics" class="forward-metrics"></dl>
+              <details class="account-snapshot"><summary>Account settings &amp; data warnings</summary><pre class="code-view" id="forwardSnapshot"></pre></details>
               <div class="forward-toolbar">
                 <label>Session <select id="forwardSession"></select></label>
                 <label>View <select id="forwardView">
@@ -355,7 +422,7 @@
                 <div class="run-title-line"><h1 id="runTitle">Strategy run</h1><span class="run-id" id="runId"></span></div>
                 <p id="runSubtitle"></p>
               </div>
-              <div class="run-header-actions"><button class="button" id="toggleRunDetails" aria-expanded="false" type="button">Run details</button><button class="button secondary" id="exportRunJson" type="button">Export report</button><button class="button secondary" id="exportTradesCsv" type="button">Trades CSV</button><button class="button secondary" id="replayThisRun" type="button">Replay top N</button><button class="button primary" id="newQuickFromRun" type="button">Edit in Quick Backtest</button></div>
+              <div class="run-header-actions"><button class="button" id="toggleRunDetails" aria-expanded="false" type="button">Run details</button><button class="button secondary" id="exportRunJson" type="button">Export report</button><button class="button secondary" id="exportTradesCsv" type="button">Trades CSV</button><button class="button secondary" id="replayThisRun" type="button">Replay top N</button><button class="button" id="newForwardFromRun" type="button">Create forward account</button><button class="button primary" id="newQuickFromRun" type="button">Edit in Quick Backtest</button></div>
             </header>
             <div class="inspection-tools">
               <div id="candidateSlot"></div>
@@ -489,11 +556,70 @@
   </div>
 
   <aside class="activity-drawer" id="activityDrawer" aria-label="Background activity" aria-hidden="true" inert>
-    <header class="activity-head"><div><h2>Jobs</h2></div><button class="icon-button" id="closeActivity" type="button" aria-label="Close activity"><svg viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header>
+    <div id="jobsResize" role="separator" aria-label="Resize jobs panel" tabindex="0"></div>
+    <header class="activity-head">
+      <h2 id="jobsHandle" title="Drag to move the floating panel">Jobs</h2>
+      <select id="jobsPosition" aria-label="Jobs panel position"><option value="bottom">Bottom</option><option value="right">Right</option><option value="left">Left</option><option value="floating">Floating</option></select>
+      <button id="jobsReset" class="text-button" type="button" title="Reset size and location">Reset</button><button class="icon-button" id="closeActivity" type="button" aria-label="Close activity"><svg viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header>
     <div class="activity-list" id="activityList"></div>
-    <details class="log-console" id="logConsole"><summary>Worker log and output path</summary><div class="log-console-head"><span id="logJobLabel">Select a job</span><span class="log-status" id="logStatus"></span><button class="text-button" id="retryJob" type="button" hidden>Retry</button></div><div class="log-stage" id="logStage">No active stage</div><p id="logDirectory"></p><pre id="logOutput"></pre></details>
+    <section class="log-console" aria-label="Job console">
+      <details id="logConsole">
+        <summary>Worker log and output path</summary>
+        <div class="log-context">
+          <div class="log-console-head">
+            <span id="logJobLabel">Select a job</span>
+            <span class="log-status" id="logStatus"></span>
+            <button class="text-button" id="retryJob" type="button" hidden>Retry</button>
+          </div>
+          <div class="log-stage" id="logStage">No active stage</div>
+          <p id="logDirectory"></p>
+        </div>
+      </details>
+      <div class="log-viewport">
+        <pre id="logOutput" tabindex="0" aria-label="Worker log" aria-describedby="logJobLabel"></pre>
+        <button class="small-button" type="button" id="logLatest" hidden>↓ Latest</button>
+      </div>
+    </section>
   </aside>
 
+  <div class="modal-layer" id="universeModal" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="universeTitle">
+      <header class="modal-head">
+        <div><span class="eyebrow">DATASET EXPLORER</span><h2 id="universeTitle"></h2></div>
+        <button class="icon-button" type="button" data-close-modal="universeModal" aria-label="Close stock manager">×</button>
+      </header>
+      <div id="universeBody" class="form-panel-body"></div>
+      <p id="universeError" class="negative" role="alert"></p>
+      <footer id="universeActions" class="modal-actions"></footer>
+    </section>
+  </div>
+  <div class="modal-layer" id="historyModal" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+      <header class="modal-head">
+        <div><span class="eyebrow">MARKET DATA</span><h2 id="historyTitle">Force refresh full history</h2></div>
+        <button class="icon-button" type="button" data-close-modal="historyModal" aria-label="Close history refresh">×</button>
+      </header>
+      <div class="form-panel-body">
+        <label class="field">Price provider
+          <select id="historyProvider">
+            <option value="yfinance">Yahoo Finance · adjusted · stocks.db</option>
+            <option value="tushare">Tushare Pro · raw · stocks.tushare.db</option>
+          </select>
+        </label>
+        <p>Download all available daily prices through the last completed session, regardless of the backtest dates. Verified prices replace matching dates for selected stocks and benchmarks.</p>
+        <div id="historyProducts"></div>
+        <label class="check-field" id="historyBenchmarkField">
+          <input type="checkbox" id="historyBenchmarks" checked>
+          <span>Include benchmarks <small id="historyBenchmarkNames"></small></span>
+        </label>
+        <p id="historyNotice" role="status"></p>
+      </div>
+      <footer class="modal-actions">
+        <button type="button" class="button" data-close-modal="historyModal">Cancel</button>
+        <button type="button" class="button primary" id="startHistoryRefresh" disabled>Refresh history</button>
+      </footer>
+    </section>
+  </div>
   <div class="modal-layer" id="settingsModal" hidden>
     <section class="modal-card settings-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <header class="modal-head"><div><span class="eyebrow">PERSONALIZATION</span><h2 id="settingsTitle">Studio settings</h2></div><button class="icon-button" type="button" data-close-modal="settingsModal" aria-label="Close settings"><svg viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header>
@@ -501,6 +627,7 @@
         <div class="v5-settings-tabs" aria-label="Settings category">
           <button type="button" class="button is-active" data-settings-page="personal">Appearance &amp; workspace</button>
           <button type="button" class="button" data-settings-page="execution">Execution defaults</button>
+          <button type="button" class="button" data-settings-page="network">Network</button>
           <button type="button" class="button" data-settings-page="storage">Storage &amp; Directories</button>
         </div>
         <div id="appearanceSettings">
@@ -510,6 +637,7 @@
           <div><div class="settings-presets"><button type="button" class="small-button" data-settings-preset="compact">Compact</button><button type="button" class="small-button" data-settings-preset="comfortable">Comfortable</button><button type="button" class="small-button" data-settings-preset="large">Large Text</button><span class="preset-current">Custom</span></div><div class="saved-layout-tools"><input id="layoutName" type="text" maxlength="60" placeholder="Theme name"><button class="small-button" id="saveLayout" type="button">Save theme</button><button id="renameTheme" class="small-button" type="button">Rename</button><button id="exportTheme" class="small-button" type="button">Export</button><button id="importTheme" class="small-button" type="button">Import</button><input type="file" hidden id="themeFile" accept=".json"><select id="savedLayouts" aria-label="Saved themes"><option value="">Load saved theme…</option></select><button class="small-button" id="deleteLayout" type="button">Delete</button></div></div>
         </section>
         <section class="setting-section"><div class="setting-copy"><strong>Colour theme</strong><span>Choose a palette, then adjust individual colors below.</span></div><div class="theme-choices">
+          <label><input type="radio" name="theme" value="oled"><span class="theme-swatch swatch-oled"><i></i><b>OLED</b><small>Black / neon</small></span></label>
           <label><input type="radio" name="theme" value="navy"><span class="theme-swatch swatch-navy"><i></i><b>Deep Navy</b><small>Blue / sky</small></span></label>
           <label><input type="radio" name="theme" value="obsidian"><span class="theme-swatch swatch-obsidian"><i></i><b>Obsidian</b><small>Ink / violet</small></span></label>
           <label><input type="radio" name="theme" value="modern"><span class="theme-swatch swatch-modern"><i></i><b>Modern</b><small>Graphite / teal</small></span></label>
@@ -517,6 +645,12 @@
           <label><input type="radio" name="theme" value="midnight"><span class="theme-swatch swatch-midnight"><i></i><b>Midnight</b><small>Black / cyan</small></span></label>
           <label><input type="radio" name="theme" value="graphite"><span class="theme-swatch swatch-graphite"><i></i><b>Graphite</b><small>Neutral / pearl</small></span></label>
         </div></section>
+        <section class="setting-section setting-grid-2">
+          <label class="setting-field"><strong>Jobs panel</strong><select name="jobs_position"><option value="bottom">Bottom · split view</option><option value="right">Right</option><option value="left">Left</option><option value="floating">Floating · draggable</option></select><small>Drag the panel edge to resize. In Floating mode, drag the title to move.</small></label>
+          <label class="setting-field"><strong>Terminal font size</strong><input name="jobs_font_size" type="number" min="9" max="20" step="1"></label>
+          <label class="check-field"><input type="checkbox" name="jobs_wrap">Wrap long lines in Jobs</label>
+          <label class="check-field"><input type="checkbox" name="accent_glow">OLED accent glow</label>
+        </section>
         <section class="setting-section setting-grid-2">
           <label class="setting-field"><strong>Interface font</strong>
             <select name="interface_font">
@@ -610,7 +744,7 @@
           <label class="setting-field"><strong>Timezone</strong><select name="timezone"><option value="local">System local</option><option value="UTC">UTC</option><option value="Asia/Shanghai">Asia / Shanghai</option></select></label>
           <label class="setting-field"><strong>Default market timeframe</strong><select name="default_timeframe"><option value="1m">1 month</option><option value="3m">3 months</option><option value="6m">6 months</option><option value="1y">1 year</option><option value="2y">2 years</option><option value="all">All history</option></select></label>
           <label class="setting-field"><strong>Chart price precision</strong><input name="chart_precision" type="number" min="0" max="6" step="1"></label>
-          <label class="setting-field"><strong>Start workspace</strong><select name="start_workspace"><option value="home">Overview</option><option value="market">Market lab</option><option value="backtests">Backtests</option><option value="research">Research Lab</option><option value="compare">Compare</option><option value="strategies">Strategies</option><option value="datasets">Datasets</option></select></label>
+          <label class="setting-field"><strong>Start workspace</strong><select name="start_workspace"><option value="home">Overview</option><option value="forward">Forward testing</option><option value="market">Market lab</option><option value="backtests">Backtests</option><option value="research">Research Lab</option><option value="compare">Compare</option><option value="strategies">Strategies</option><option value="datasets">Datasets</option></select></label>
         </section>
         <section class="setting-section toggles">
           <label class="check-field"><input type="checkbox" name="chart_grid"><span><strong>Chart grid</strong><small>Show subtle horizontal and vertical chart guides.</small></span></label>
@@ -633,6 +767,31 @@
         <footer class="modal-actions"><button class="button" id="resetExecution" type="button">Use config.py</button>
           <button class="button primary" type="button" id="saveExecution">Save execution defaults</button></footer>
       </section>
+      <form id="proxySettings" hidden>
+        <fieldset id="proxyFields" disabled>
+          <legend>Yahoo Finance proxy</legend>
+          <p>Applies to new backtests, searches, replays and forward refreshes. Tushare keeps its existing connection.</p>
+          <label class="field" for="proxyMode">Connection
+            <select id="proxyMode">
+              <option value="auto">Automatic</option>
+              <option value="manual">Manual proxy</option>
+              <option value="direct">Direct · no proxy</option>
+            </select>
+          </label>
+          <div id="proxyManual" hidden>
+            <label class="field" for="proxyAddress">Proxy URL
+              <input id="proxyAddress" type="url" required maxlength="512" placeholder="http://127.0.0.1:7897" autocomplete="off" spellcheck="false">
+            </label>
+            <small>Use HTTP, HTTPS, SOCKS5 or SOCKS5H with a port. Leave out usernames and passwords.</small>
+          </div>
+          <output id="proxyRoute" for="proxyMode"></output>
+          <small id="proxyHint">Automatic uses the environment proxy first, then a shared local PyCharm proxy, then the system proxy. Keep your proxy app running.</small>
+        </fieldset>
+        <footer class="modal-actions">
+          <span id="proxyStatus" role="status"></span>
+          <button type="submit" class="button primary" disabled>Save connection</button>
+        </footer>
+      </form>
       <form id="storageSettings" hidden>
         <div class="v5-storage-form">
           <p>Use absolute paths on this computer. Saved changes apply to new jobs and accounts.</p>
@@ -658,6 +817,8 @@
           <article><span>03</span><h3>Quick backtest</h3><p>Select products and entry factors, choose costs and dates, then run one deterministic setup. Mandatory exits are attached automatically.</p></article>
           <article><span>04</span><h3>Top-N replay</h3><p>Load saved high-scoring configurations and retest them on different products, dates, capital or cost assumptions.</p></article>
           <article><span>05</span><h3>Full search</h3><p>Stage 1 ranks factor subsets with random holistic trials. Stage 2 tunes the complete parameter grid for each strategy in the best subsets.</p></article>
+          <article><span>07</span><h3>Forward testing</h3><p>Pick a candidate in the inspector and choose Create forward account. You can also load a saved run, Quick preset or JSON in New paper account. Check signal and sizing values, costs, scopes and stock list before creating. Click Start to activate.</p></article>
+          <article><span>08</span><h3>Jobs terminal</h3><p>Use the position menu to dock below, left or right, or float the panel. Drag the floating title to move. Resize with the edge or focus it and use arrow keys. Scroll up to pause following output. Latest resumes. Esc closes the panel while jobs keep running.</p></article>
           <article><span>06</span><h3>Compare & library</h3><p>Normalize up to six saved curves to 100, compare their metrics, and inspect strategy defaults and search ranges before configuring a test.</p></article>
         </div>
         <div class="help-shortcuts"><span><kbd>Ctrl</kbd><kbd>K</kbd> Global search</span><span><kbd>Ctrl</kbd><kbd>N</kbd> New backtest</span><span><kbd>Ctrl</kbd><kbd>1</kbd> Overview</span><span><kbd>Ctrl</kbd><kbd>2</kbd> Backtests</span><span><kbd>Ctrl</kbd><kbd>3</kbd> Research Lab</span><span><kbd>Ctrl</kbd><kbd>S</kbd> Save note/settings</span><span><kbd>/</kbd> Search runs</span><span><kbd>Esc</kbd> Close panels</span><span><kbd>Ctrl</kbd><kbd>,</kbd> Settings</span></div>
@@ -676,6 +837,9 @@
   <div class="toast-region" id="toastRegion" aria-live="polite"></div>
   <script src="/static/vendor/lightweight-charts.standalone.production.js"></script>
   <script src="/static/forward.js"></script>
+  <script src="/static/universe.js"></script>
+  <script src="/static/forward-editor.js"></script>
+  <script src="/static/jobs-dock.js"></script>
   <script src="/static/execution.js"></script>
   <script src="/static/run-editor.js"></script>
   <script src="/static/panels.js"></script>

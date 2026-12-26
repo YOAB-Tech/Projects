@@ -66,7 +66,7 @@ CUSTOM_INDEXES = None
 #     "refresh": False,
 # }
 startdate, enddate = helper.generateseasondate([3,4], [2026])
-ENGINE_OVERRIDES = {"refresh": True, "timespan":None,'start_date':startdate,'end_date':enddate}
+ENGINE_OVERRIDES = {"refresh": True, "timespan":"4y"}
 
 BENCHMARK_INDEX_WEIGHTS = dict(config.BENCHMARK_INDEX_WEIGHTS)
 

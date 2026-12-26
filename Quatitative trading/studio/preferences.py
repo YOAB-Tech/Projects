@@ -12,13 +12,17 @@ from quant_trading import config
 
 PREFERENCES_PATH = Path(config.RESULTS_ROOT) / "studio_preferences.json"
 DEFAULTS = {
-    "theme": "navy",
-    "background": "#080e1c",
-    "surface": "#111b2e",
-    "selection_color": "#1c2940",
-    "text_color": "#e2e8f0",
-    "border_color": "#24344d",
-    "grid_color": "#162238",
+    "theme": "oled",
+    "background": "#000000",
+    "surface": "#121212",
+    "selection_color": "#0a0e27",
+    "text_color": "#e5e7eb",
+    "border_color": "#1f2937",
+    "grid_color": "#1f2937",
+    "accent_glow": True,
+    "jobs_position": "bottom",
+    "jobs_wrap": True,
+    "jobs_font_size": 13,
     "crosshair_color": "#8d9eb8",
     "candle_up": "#26c281",
     "candle_down": "#f05d68",
@@ -39,7 +43,7 @@ DEFAULTS = {
     "data_font": "cascadia",
     "workspace_backdrop": "solid",
     "text_scale": 1.0,
-    "style_version": 2,
+    "style_version": 3,
     "density": "balanced",
     "gain_loss_colors": "international",
     "start_workspace": "home",
@@ -49,10 +53,10 @@ DEFAULTS = {
     "chart_font_size": 12,
     "table_font_size": 13,
     "number_size": 18,
-    "accent_color": "#38bdf8",
-    "profit_color": "#26c281",
-    "loss_color": "#f05d68",
-    "chart_background": "#080e1c",
+    "accent_color": "#39ff14",
+    "profit_color": "#39ff14",
+    "loss_color": "#ff687c",
+    "chart_background": "#000000",
     "chart_line_width": 2.0,
     "panel_spacing": 12,
     "sidebar_width": 278,
@@ -77,10 +81,11 @@ ALLOWED = {
     "workspace_backdrop": {"solid", "profit_loss"},
     "entry_shape": {"arrowUp", "circle", "square"},
     "exit_shape": {"arrowDown", "circle", "square"},
-    "theme": {"navy", "obsidian", "modern", "ember", "midnight", "graphite"},
+    "theme": {"oled", "navy", "obsidian", "modern", "ember", "midnight", "graphite"},
+    "jobs_position": {"bottom", "left", "right", "floating"},
     "density": {"comfortable", "compact", "balanced"},
     "gain_loss_colors": {"international", "china"},
-    "start_workspace": {"home", "market", "backtests", "research", "compare", "strategies", "datasets"},
+    "start_workspace": {"home", "market", "backtests", "research", "compare", "strategies", "datasets", "forward"},
     "date_format": {"iso", "locale", "us"},
     "number_format": {"full", "compact"},
     "timezone": {"local", "UTC", "Asia/Shanghai"},
@@ -130,7 +135,7 @@ def validate(values: dict, base=None):
             ):
                 raise ValueError(f"{key} must be a #RRGGBB colour")
             current[key] = color.lower()
-        elif key in {"chart_font_size", "table_font_size"}:
+        elif key in {"chart_font_size", "table_font_size", "jobs_font_size"}:
             try:
                 number = int(value)
             except (TypeError, ValueError) as error:

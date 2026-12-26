@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+from contextvars import ContextVar
 from dataclasses import dataclass
 import os
 from pathlib import Path
 import re
 import sqlite3
+import threading
+import time
 
 import yfinance as yf
 import numpy as np
@@ -22,10 +25,28 @@ TUSHARE_FIELDS = "ts_code,trade_date,open,high,low,close,vol"
 TUSHARE_SDK_URL = "https://api.tushare.pro/dataapi"
 DAILY_PAGE_SIZE = 6000
 DAY = pd.Timedelta(days=1)
+YAHOO_RETRY_SECONDS = 60
+YAHOO_SESSION = ContextVar("yahoo_session", default=None)
+_YAHOO_LOCK = threading.Lock()
 
 
 class ProviderUnavailable(RuntimeError):
     """Credentials or request limits prevent more downloads from this provider."""
+
+
+class YahooRateLimited(ProviderUnavailable):
+    """Yahoo asked the client to stop making requests for now."""
+
+
+def _wait_for_yahoo_retry(checkpoint):
+    deadline = time.monotonic() + YAHOO_RETRY_SECONDS
+    while True:
+        if checkpoint:
+            checkpoint()
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return
+        time.sleep(min(1, remaining))
 
 
 @dataclass
@@ -216,6 +237,7 @@ class Stock:
         self.database_path = cache_path(databasename, provider)
         self.conn = sqlite3.connect(self.database_path, timeout=15) if database_activation else None
         self.cache_warning = None
+        self.refresh_warnings = []
         self.checkpoint = None
         self.related_index = []
         self.indexname = []
@@ -325,13 +347,16 @@ class Stock:
         try:
             # Propagate provider errors instead of allowing the batch downloader
             # to log a failure, return an empty frame and continue with stale prices.
-            frame = yf.Ticker(self.symbol).history(
-                auto_adjust=True, actions=False, timeout=12, raise_errors=True, **window
-            )
+            # yfinance shares its active session across tickers in a process.
+            # Keep concurrent forward requests on their own selected route.
+            with _YAHOO_LOCK:
+                frame = yf.Ticker(self.symbol, session=YAHOO_SESSION.get()).history(
+                    auto_adjust=True, actions=False, timeout=12, raise_errors=True, **window
+                )
         except YFRateLimitError:
-            raise ProviderUnavailable(
+            raise YahooRateLimited(
                 f"Yahoo Finance rate-limited the refresh at {self.symbol}. "
-                "Try again later or clear Refresh market data to use existing bars."
+                "Retry later for fresh prices. Validated bars already saved are still available."
             ) from None
         except YFPricesMissingError as error:
             if allow_empty and "Yahoo status_code" not in error.debug_info and (
@@ -347,8 +372,8 @@ class Stock:
             raise ValueError(f"Yahoo Finance {self.symbol}: invalid daily price response")
         return frame
 
-    def validate_bars(self, frame, *, first=None, last=None):
-        """Normalize this provider's response and reject a bad batch before saving."""
+    def validate_bars(self, frame, *, first=None, last=None, allow_partial_yahoo=False):
+        """Return verified bars, with optional filtering of incomplete Yahoo rows."""
         if self.provider == "tushare":
             code = tushare_symbol(self.symbol, is_index=self.is_index)
             if not isinstance(frame, pd.DataFrame) or not set(TUSHARE_FIELDS.split(",")).issubset(frame.columns):
@@ -363,12 +388,33 @@ class Stock:
         else:
             bars = frame
         result = validate_ohlcv(bars)
-        if not result.valid:
-            raise ValueError(f"{self.provider} {self.symbol}: " + "; ".join(result.errors))
         prices = result.frame
-        if (first is not None and prices.index.min() < first) or (
-                last is not None and prices.index.max() > last):
+        dates = prices.index
+        if not result.valid:
+            can_filter = (
+                allow_partial_yahoo and self.provider == "yfinance"
+                and bars.columns.is_unique and set(OHLCV).issubset(bars.columns)
+                and not pd.api.types.is_numeric_dtype(bars.index.dtype)
+                and not result.duplicate_dates
+                and (not prices.empty or bars.loc[:, list(OHLCV[:4])].isna().all(axis=None))
+            )
+            if can_filter:
+                dates = _daily_dates(bars.index)
+                can_filter = not dates.hasnans
+            if not can_filter:
+                raise ValueError(f"{self.provider} {self.symbol}: " + "; ".join(result.errors))
+        if (first is not None and dates.min() < first) or (last is not None and dates.max() > last):
             raise ValueError(f"{self.provider} {self.symbol} returned bars outside the requested dates")
+        if not result.valid:
+            skipped = dates.difference(prices.index)
+            examples = ", ".join(date.strftime("%Y-%m-%d") for date in skipped[:5])
+            more = " and others" if len(skipped) > 5 else ""
+            warning = (
+                f"Yahoo Finance {self.symbol}: skipped {len(skipped)} unusable daily bar(s) "
+                f"for {examples}{more}. Kept {len(prices)} valid bar(s)."
+            )
+            self.refresh_warnings.append(warning)
+            print(f"[Market data] {warning}", flush=True)
         return prices
 
     @property
@@ -390,7 +436,7 @@ class Stock:
             return self.download_tushare(first, last, pro=pro)
         frame = self._yahoo_history(start=first, end=last + DAY, allow_empty=allow_empty)
         if not frame.empty:
-            return self.validate_bars(frame, first=first, last=last)
+            return self.validate_bars(frame, first=first, last=last, allow_partial_yahoo=True)
         return frame
 
     def download(self, timespan: str) -> None:
@@ -399,9 +445,10 @@ class Stock:
             self.download_range(Helper.period_start(timespan, end_date=last), last)
             return
         frame = self._yahoo_history(period=timespan)
+        if not frame.empty:
+            frame = self.validate_bars(frame, allow_partial_yahoo=True)
         if frame.empty:
             raise RuntimeError(f"Yahoo Finance returned no prices for {self.symbol} ({timespan})")
-        frame = self.validate_bars(frame)
         self.adddata(frame)
         self._record_download(frame)
 
@@ -414,6 +461,19 @@ class Stock:
             raise RuntimeError(f"{self.provider} returned no prices for {self.symbol} from {first.date()} to {last.date()}")
         self.adddata(prices)
         self._record_download(prices)
+
+    def fetch_full_history(self, *, pro=None):
+        """Read all available daily bars without consulting or writing the cache."""
+        last = self._last_completed_date()
+        if self.provider == "tushare":
+            # A-share history, paged by download_tushare to stay within the API row limit.
+            prices = self.download_tushare("1990-01-01", last, pro=pro)
+        else:
+            raw = self._yahoo_history(period="max", end=last + DAY)
+            prices = self.validate_bars(raw, last=last, allow_partial_yahoo=True) if not raw.empty else raw
+        if prices.empty:
+            raise ValueError(f"{self.provider} returned no usable history for {self.symbol}")
+        return prices
 
     def download_tushare(self, start_date, end_date, *, pro=None):
         """Fetch the configured Tushare stock or index with the official SDK."""
@@ -531,13 +591,14 @@ class Stock:
     def _quoted_table(self):
         return '"' + self.table_name.replace('"', '""') + '"'
 
-    def _read_price_cache(self):
-        exists = self.conn.execute(
+    def _read_price_cache(self, connection=None):
+        connection = self.conn if connection is None else connection
+        exists = connection.execute(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (self.table_name,)
         ).fetchone()
         if exists is None:
             return None
-        return pd.read_sql_query(f"SELECT * FROM {self._quoted_table}", self.conn, index_col="Date")
+        return pd.read_sql_query(f"SELECT * FROM {self._quoted_table}", connection, index_col="Date")
 
     def loadfromdatabase(self, database_activation=None):
         enabled = self.database_activation if database_activation is None else database_activation
@@ -554,6 +615,45 @@ class Stock:
         self.loaded = not self.data.empty
         return self.loaded
 
+    def _insert_bars(self, connection, frame):
+        connection.execute(
+            f'CREATE TABLE IF NOT EXISTS {self._quoted_table} ("Date" TEXT PRIMARY KEY, '
+            '"Open" REAL, "High" REAL, "Low" REAL, "Close" REAL, "Volume" REAL)'
+        )
+        rows = ((date.isoformat(sep=" "), *map(float, row))
+                for date, row in zip(frame.index, frame[list(OHLCV)].to_numpy(), strict=True))
+        connection.executemany(
+            f'INSERT INTO {self._quoted_table} ("Date","Open","High","Low","Close","Volume") '
+            'VALUES (?,?,?,?,?,?)', rows
+        )
+
+    def replace_history(self, connection, prices):
+        """Write verified dates inside the caller's transaction, retaining any missing dates."""
+        if not connection.in_transaction:
+            raise RuntimeError("Historical replacement requires an active transaction")
+        report = validate_ohlcv(prices)
+        if not report.valid or report.frame.empty:
+            raise ValueError(f"Invalid historical prices for {self.symbol}")
+        prices = report.frame
+        raw = self._read_price_cache(connection)
+        retained = 0
+        if raw is not None and not raw.empty:
+            covered = _daily_dates(raw.index).isin(prices.index)
+            retained = int((~covered).sum())
+            if not retained:
+                connection.execute(f"DELETE FROM {self._quoted_table}")
+            else:
+                # Legacy tables can use plain dates or timestamps without a unique index.
+                dates = raw.index[covered].tolist()
+                for offset in range(0, len(dates), 500):
+                    batch = dates[offset:offset + 500]
+                    placeholders = ",".join("?" for _ in batch)
+                    connection.execute(
+                        f'DELETE FROM {self._quoted_table} WHERE "Date" IN ({placeholders})', batch
+                    )
+        self._insert_bars(connection, prices)
+        return retained
+
     def _save_downloads(self, downloaded):
         """Merge new sessions under a write lock and preserve existing cache rows."""
         new = pd.concat(downloaded, verify_integrity=True).sort_index()
@@ -563,23 +663,20 @@ class Stock:
                 self.conn.execute("BEGIN IMMEDIATE")
                 raw = self._read_price_cache()
                 if raw is None:
-                    self.conn.execute(
-                        f'CREATE TABLE {self._quoted_table} ("Date" TEXT PRIMARY KEY, '
-                        '"Open" REAL, "High" REAL, "Low" REAL, "Close" REAL, "Volume" REAL)'
-                    )
                     current = None
                 else:
                     current = validate_ohlcv(raw).frame
-                    # Compare normalized sessions so legacy timestamp strings and
-                    # simultaneous refreshes cannot insert a second row for a day.
-                    new = new.loc[~new.index.isin(_daily_dates(raw.index))]
+                    # Keep valid sessions committed by other workers. Only replace
+                    # an unusable cached row when we have a verified bar for its date.
+                    new = new.loc[~new.index.isin(current.index)]
+                    replacements = raw.index[_daily_dates(raw.index).isin(new.index)]
+                    if len(replacements):
+                        self.conn.executemany(
+                            f'DELETE FROM {self._quoted_table} WHERE "Date" = ?',
+                            ((date,) for date in replacements),
+                        )
                 if not new.empty:
-                    rows = ((date.isoformat(sep=" "), *map(float, row))
-                            for date, row in zip(new.index, new[list(OHLCV)].to_numpy(), strict=True))
-                    self.conn.executemany(
-                        f'INSERT INTO {self._quoted_table} ("Date","Open","High","Low","Close","Volume") '
-                        'VALUES (?,?,?,?,?,?)', rows
-                    )
+                    self._insert_bars(self.conn, new)
         if current is None or current.empty:
             self.adddata(new)
         else:
@@ -685,10 +782,23 @@ class Stock:
                   and any(len(codes) > 1 for codes in needs_by_date.values()))
         pro = tushare_pro() if needs_sdk else None
         snapshots = _daily_snapshots(pro, needs_by_date, checkpoint) if shared else {}
+        yahoo_retry_available = True
         for stock in stocks:
             snapshot = snapshots.get(codes_by_stock[stock], pd.DataFrame()) if shared and stock in codes_by_stock else None
-            stock.initialize(timespan=timespan, start_date=start_date, end_date=end_date,
-                             refresh=refresh, pro=pro, snapshot=snapshot)
+            try:
+                stock.initialize(timespan=timespan, start_date=start_date, end_date=end_date,
+                                 refresh=refresh, pro=pro, snapshot=snapshot)
+            except YahooRateLimited:
+                if not yahoo_retry_available:
+                    raise
+                yahoo_retry_available = False
+                print(f"[Market data] Yahoo rate-limited {stock.symbol}. Waiting "
+                      f"{YAHOO_RETRY_SECONDS} seconds before one retry.", flush=True)
+                _wait_for_yahoo_retry(checkpoint)
+                if stock.database_activation:
+                    stock.loadfromdatabase()
+                stock.initialize(timespan=timespan, start_date=start_date, end_date=end_date,
+                                 refresh=refresh, pro=pro, snapshot=snapshot)
 
     def committodatabuffer(self) -> None:
         if self.Engine is not None and self.data is not None:

@@ -21,7 +21,7 @@ import pandas as pd
 from fool.core.Stock import cache_path
 from quant_trading import __version__, config
 from quant_trading.strategies import normalize_strategy_configuration
-from studio import analytics, catalog, market
+from studio import analytics, catalog, instruments, market
 
 
 TRADING_DAYS = 252
@@ -263,8 +263,9 @@ def _mae_mfe(trades, provider="yfinance"):
     prices = {}
     try:
         tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        registered = instruments.symbols(include_inactive=True)
         for symbol in symbols:
-            if symbol not in config.STOCK_DICTIONARY or symbol not in tables:
+            if symbol not in registered or symbol not in tables:
                 continue
             safe = symbol.replace('"', '""')
             frame = pd.read_sql_query(

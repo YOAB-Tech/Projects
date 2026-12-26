@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from quant_trading import config, universe
+from studio import instruments
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -658,7 +659,8 @@ def move_local_run(source, run_id, *, restore=False):
         return {"id": run_id, "directory": str(destination), "restored": restore}
 
 
-def products_catalog():
+def products_catalog(include_inactive=False):
+    state = instruments.snapshot()
     names = {}
     products_md = PROJECT_ROOT / "docs" / "products.md"
     if products_md.exists():
@@ -674,15 +676,19 @@ def products_catalog():
                 "theme": match.group(4).strip(),
             }
     items = []
-    for key, symbol in config.STOCK_DICTIONARY.items():
-        info = names.get(key, {})
+    for key, symbol in instruments.symbols(state, include_inactive=include_inactive).items():
+        info = state.get("custom", {}).get(key, names.get(key, {}))
         items.append(
             {
                 "key": key,
                 "symbol": symbol,
+                "canonical": instruments.canonical(symbol),
+                "active": key not in state.get("inactive", []),
+                "category": state.get("category", {}).get(key, ""),
+                "tags": universe.tag_list(state.get("stock_tags", {}).get(key, config.STOCK_TAGS.get(key, []))),
                 "name": info.get("name", key),
-                "ticker": info.get("ticker", symbol.split(".")[0]),
-                "theme": info.get("theme", "Watchlist" if key in list(config.STOCK_DICTIONARY)[:12] else "Other"),
+                "ticker": symbol.split(".")[0],
+                "theme": info.get("theme", "Unclassified"),
             }
         )
     return items
@@ -726,11 +732,14 @@ def strategy_catalog():
 
 
 def defaults_catalog():
-    tags, scopes = universe.eligibility(config)
+    state = instruments.snapshot()
+    tags, scopes = universe.eligibility(instruments.settings(state))
     return _json_safe({
+        "organization": instruments.organization(state),
         "stock_tags": tags,
         "strategy_scopes": scopes,
         "data_provider": config.DATA_PROVIDER,
+        "history_benchmarks": config.INDEX_DICTIONARY,
         "stage1_activated": config.STAGE1_ACTIVATED,
         "engine": config.ENGINE_SETTINGS,
         "timespan": config.BACKTEST_TIMESPAN,

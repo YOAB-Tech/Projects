@@ -16,12 +16,12 @@ import sys
 import threading
 
 from quant_trading import config
-from studio import storage
+from studio import instruments, storage
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 JOBS_ROOT = Path(config.RESULTS_ROOT) / "studio_jobs"
-ALLOWED_JOB_KINDS = {"quick", "replay", "search"}
+ALLOWED_JOB_KINDS = {"quick", "replay", "search", "refresh"}
 ACTIVE_STATUSES = {"queued", "running", "cancellation_requested"}
 _CREATE_LOCK = threading.Lock()
 _PROCESSES = {}
@@ -171,6 +171,13 @@ def list_jobs(limit: int = 30):
 
 
 def read_log(job_id: str, tail_bytes: int = 48_000) -> str:
+    return read_log_page(job_id, tail_bytes=tail_bytes)["log"]
+
+
+def read_log_page(job_id: str, *, before: int | None = None, tail_bytes: int = 48_000) -> dict:
+    """Read a bounded range ending at EOF or the previous page's byte offset."""
+    if before is not None and before < 0:
+        raise ValueError("Invalid log offset")
     _, _, log_path = _job_paths(job_id)
     job = get_job(job_id)
     if job.get("log_file"):
@@ -179,13 +186,20 @@ def read_log(job_id: str, tail_bytes: int = 48_000) -> str:
         if not log_path.is_file() or stored.parent.parent.name == "studio-logs":
             log_path = stored
     try:
-        size = log_path.stat().st_size
         with log_path.open("rb") as handle:
-            handle.seek(max(0, size - int(tail_bytes)))
-            data = handle.read()
-        return data.decode("utf-8", errors="replace")
+            size = handle.seek(0, os.SEEK_END)
+            end = size if before is None else min(before, size)
+            start = max(0, end - max(0, int(tail_bytes)))
+            # Back up to a UTF-8 character boundary so Chinese symbols survive paging.
+            offset = max(0, start - 3)
+            handle.seek(offset)
+            data = handle.read(end - offset)
+        cut = start - offset
+        while 0 < cut < len(data) and data[cut] & 0xC0 == 0x80:
+            cut -= 1
+        return {"log": data[cut:].decode("utf-8", errors="replace"), "log_start": offset + cut}
     except FileNotFoundError:
-        return ""
+        return {"log": "", "log_start": 0}
 
 
 def get_request(job_id: str):
@@ -204,6 +218,9 @@ def retry_job(job_id: str):
     options = request.get("options")
     if not isinstance(options, dict):
         raise ValueError("Stored job request has no valid options")
+    if request.get("kind") == "refresh":
+        # Jobs saved before benchmark support refreshed stocks only.
+        options.setdefault("benchmarks", [])
     return create_job(str(request.get("kind") or ""), options)
 
 
@@ -215,15 +232,43 @@ def _active_jobs():
     ]
 
 
+def refresh_options(options):
+    """Snapshot the selected stocks and configured benchmarks for this refresh."""
+    if options.get("confirmed") is not True:
+        raise ValueError("Confirm the full history refresh first")
+    products = options.get("products")
+    if not isinstance(products, list) or not products:
+        raise ValueError("Select at least one stock")
+    activate = options.get("activate") is True
+    known = instruments.symbols(include_inactive=activate)
+    if any(not isinstance(key, str) or key not in known for key in products):
+        raise ValueError("Select only stocks in the configured universe")
+    benchmarks = options.get("benchmarks", list(config.INDEX_DICTIONARY))
+    if not isinstance(benchmarks, list) or any(
+        not isinstance(key, str) or key not in config.INDEX_DICTIONARY for key in benchmarks
+    ):
+        raise ValueError("Select only configured benchmarks")
+    if set(products).intersection(benchmarks):
+        raise ValueError("Stocks and benchmarks must have separate cache tables")
+    provider = options.get("data_provider")
+    if provider not in ("yfinance", "tushare"):
+        raise ValueError("Choose Yahoo Finance or Tushare")
+    return {"confirmed": True, "products": list(dict.fromkeys(products)),
+            **({"activate": True} if activate else {}),
+            "benchmarks": list(dict.fromkeys(benchmarks)), "data_provider": provider}
+
+
 def create_job(kind: str, options: dict):
     """Start one isolated worker and return its persistent job record."""
     with _CREATE_LOCK:
         if kind not in ALLOWED_JOB_KINDS:
             raise ValueError(f"Unsupported job kind: {kind}")
 
+        if kind == "refresh":
+            options = refresh_options(options)
         active = _active_jobs()
         engine = options.get("engine")
-        refresh = engine.get("refresh") if isinstance(engine, dict) else False
+        refresh = kind == "refresh" or (isinstance(engine, dict) and engine.get("refresh"))
         if len(active) >= 2 or (active and refresh) or any(job.get("refresh") for job in active):
             current = active[0]
             raise RuntimeError(
@@ -249,7 +294,9 @@ def create_job(kind: str, options: dict):
         try:
             defaults = storage.load()
             log_path = storage.allocate_log(job_id, log_path, defaults=defaults)
-            output_directory = storage.allocate(kind, override.strip(), job_id, defaults=defaults)
+            output_directory = None if kind == "refresh" else storage.allocate(
+                kind, override.strip(), job_id, defaults=defaults
+            )
         except (ValueError, OSError):
             job_path.parent.rmdir()
             raise
@@ -258,6 +305,7 @@ def create_job(kind: str, options: dict):
             "quick": "Quick backtest",
             "replay": "Top-N replay",
             "search": "Full strategy search",
+            "refresh": "Full history refresh",
         }
         job = {
             "job_id": job_id,
@@ -272,16 +320,20 @@ def create_job(kind: str, options: dict):
             "run_id": None,
             "error": None,
             "log_file": str(log_path.resolve()),
-            "output_directory": str(output_directory),
+            "output_directory": str(output_directory) if output_directory else None,
             "worker_protocol": 1,
             "refresh": bool(refresh),
         }
+        if kind == "refresh":
+            job["data_provider"] = options["data_provider"]
+            job["product_count"] = len(options["products"])
+            job["benchmark_count"] = len(options["benchmarks"])
         request = {
             "job_id": job_id,
             "kind": kind,
             "options": options,
             "project_root": str(PROJECT_ROOT),
-            "output_directory": str(output_directory),
+            "output_directory": job["output_directory"],
         }
         _atomic_json(job_path, job)
         _atomic_json(request_path, request)

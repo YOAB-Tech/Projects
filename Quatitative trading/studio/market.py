@@ -12,7 +12,7 @@ import pandas as pd
 
 from quant_trading import config
 from fool.core.Stock import cache_path, validate_ohlcv
-from studio import catalog
+from studio import catalog, instruments
 
 
 _LOCK = threading.RLock()
@@ -226,7 +226,7 @@ def overview(provider="yfinance"):
     database_path = cache_path(config.DATABASE_PATH, provider).resolve()
     try:
         stat = database_path.stat()
-        signature = (str(database_path), stat.st_mtime_ns, stat.st_size)
+        signature = (str(database_path), stat.st_mtime_ns, stat.st_size, instruments.revision())
     except FileNotFoundError:
         raise FileNotFoundError(f"Market database not found: {database_path}")
     with _LOCK:
@@ -241,9 +241,15 @@ def overview(provider="yfinance"):
     benchmarks = []
     connection = sqlite3.connect(str(database_path))
     try:
+        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         for meta in product_meta.values():
-            stocks.append(_item_stats(_read_table(connection, meta["key"]), meta))
+            if meta["key"] in tables:
+                frame = _read_table(connection, meta["key"])
+                if not frame.empty:
+                    stocks.append(_item_stats(frame, meta))
         for key, symbol in config.INDEX_DICTIONARY.items():
+            if key not in tables:
+                continue
             meta = {
                 "key": key,
                 "symbol": symbol,
@@ -301,7 +307,7 @@ def overview(provider="yfinance"):
 
 def series(key: str, range_name: str = "6mo", provider="yfinance"):
     key = str(key or "")
-    known_stocks = config.STOCK_DICTIONARY
+    known_stocks = instruments.symbols(include_inactive=True)
     known_indexes = config.INDEX_DICTIONARY
     if key not in known_stocks and key not in known_indexes:
         raise KeyError(f"Unknown market symbol: {key}")
@@ -363,7 +369,7 @@ def series(key: str, range_name: str = "6mo", provider="yfinance"):
     closes = full_close
     latest = float(closes.iloc[-1])
     previous = float(closes.iloc[-2]) if len(closes) > 1 else np.nan
-    products = {item["key"]: item for item in catalog.products_catalog()}
+    products = {item["key"]: item for item in catalog.products_catalog(include_inactive=True)}
     if key in products:
         meta = products[key]
     else:
@@ -405,17 +411,17 @@ def datasets(provider="yfinance"):
     database_path = cache_path(config.DATABASE_PATH, provider).resolve()
     try:
         stat = database_path.stat()
-        signature = (str(database_path), stat.st_mtime_ns, stat.st_size)
     except FileNotFoundError:
-        raise FileNotFoundError(f"Market database not found: {database_path}")
+        stat = None
+    signature = (str(database_path), stat and stat.st_mtime_ns, stat and stat.st_size, instruments.revision())
     with _LOCK:
         if _DATASET_CACHE["signature"] == signature:
             return _DATASET_CACHE["payload"]
 
     product_meta = {
-        item["key"]: item for item in catalog.products_catalog()
+        item["key"]: item for item in catalog.products_catalog(include_inactive=True)
     }
-    connection = sqlite3.connect(str(database_path))
+    connection = sqlite3.connect(str(database_path) if stat else ":memory:")
     frames = {}
     raw_rows = []
     try:
@@ -432,17 +438,23 @@ def datasets(provider="yfinance"):
                 row[1]
                 for row in connection.execute(f'PRAGMA table_info("{safe}")')
             ]
+            if not set(REQUIRED_COLUMNS).issubset(columns):
+                continue
             query = (
                 f'SELECT Date, Open, High, Low, Close, Volume '
                 f'FROM "{safe}" ORDER BY Date'
             )
             frame = pd.read_sql_query(query, connection)
-            frame["Date"] = pd.to_datetime(frame["Date"], errors="coerce")
+            frame["Date"] = pd.to_datetime(frame["Date"], format="mixed", errors="coerce").dt.normalize()
             frames[table] = frame
             raw_rows.append((table, columns))
     finally:
         connection.close()
 
+    for key in (*product_meta, *config.INDEX_DICTIONARY):
+        if key not in frames:
+            frames[key] = pd.DataFrame(columns=REQUIRED_COLUMNS)
+            frames[key]["Date"] = pd.to_datetime(frames[key]["Date"])
     valid_frames = []
     for table in list(frames):
         if table not in config.INDEX_DICTIONARY:
@@ -462,15 +474,20 @@ def datasets(provider="yfinance"):
         ohlcv = frame[["Open", "High", "Low", "Close", "Volume"]].apply(
             pd.to_numeric, errors="coerce"
         )
-        missing_ohlcv = int(ohlcv.isna().any(axis=1).sum())
+        finite = np.isfinite(ohlcv.to_numpy(dtype=float)).all(axis=1)
+        missing_ohlcv = int((~finite).sum())
+        # Match validate_ohlcv's tolerance for adjusted-price rounding.
         invalid_price = int(
-            (
-                (ohlcv["High"] < ohlcv["Low"])
+            (finite & (
+                (ohlcv["High"] + 1e-12 < ohlcv[["Low", "Open", "Close"]].max(axis=1))
+                | (ohlcv["Low"] - 1e-12 > ohlcv[["Open", "Close"]].min(axis=1))
+                | (ohlcv["Volume"] < 0)
                 | (ohlcv[["Open", "High", "Low", "Close"]] <= 0).any(axis=1)
-            ).sum()
+            )).sum()
         )
         duplicate_dates = int(dates.duplicated().sum())
         row_count = int(len(frame))
+        sessions = dates.nunique()
         if table in product_meta:
             meta = product_meta[table]
             kind = "stock"
@@ -480,6 +497,7 @@ def datasets(provider="yfinance"):
                 "key": table,
                 "name": "上证指数" if table == "szzs" else "深证成指",
                 "ticker": config.INDEX_DICTIONARY[table].split(".")[0],
+                "canonical": instruments.canonical(config.INDEX_DICTIONARY[table]),
                 "theme": "Benchmark",
             }
         else:
@@ -493,17 +511,18 @@ def datasets(provider="yfinance"):
         items.append(
             {
                 **meta,
+                "symbol": meta.get("canonical"),
                 "kind": kind,
                 "row_count": row_count,
                 "start_date": dates.min().strftime("%Y-%m-%d") if dates.notna().any() else None,
                 "end_date": dates.max().strftime("%Y-%m-%d") if dates.notna().any() else None,
                 "expected_sessions": expected_sessions if kind == "stock" else row_count,
-                "missing_sessions": max(expected_sessions - row_count, 0) if kind == "stock" else 0,
+                "missing_sessions": max(expected_sessions - sessions, 0) if kind == "stock" else 0,
                 "missing_ohlcv_rows": missing_ohlcv,
                 "duplicate_dates": duplicate_dates,
                 "invalid_price_rows": invalid_price,
                 "coverage": _number(
-                    row_count / expected_sessions if expected_sessions and kind == "stock" else 1.0,
+                    sessions / expected_sessions if expected_sessions and kind == "stock" else float(bool(sessions)),
                     6,
                 ),
                 "columns": column_map.get(table, []),
@@ -511,16 +530,16 @@ def datasets(provider="yfinance"):
                 "source": f"{provider} SQLite cache",
                 "quality": (
                     "ok"
-                    if not missing_ohlcv and not duplicate_dates and not invalid_price
+                    if sessions and not dates.isna().any() and not missing_ohlcv and not duplicate_dates and not invalid_price
                     else "review"
                 ),
             }
         )
     payload = {
-        "name": "stocks.db",
-        "path": "data/stocks.db",
-        "file_size_bytes": stat.st_size,
-        "stock_count": sum(item["kind"] == "stock" for item in items),
+        "name": database_path.name,
+        "path": str(database_path),
+        "file_size_bytes": stat.st_size if stat else 0,
+        "stock_count": sum(bool(item.get("active")) for item in items),
         "benchmark_count": sum(item["kind"] == "benchmark" for item in items),
         "timeframe": "1d",
         "source": f"{provider} SQLite cache",
