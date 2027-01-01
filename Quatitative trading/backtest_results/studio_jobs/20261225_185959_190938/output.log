@@ -1,0 +1,7 @@
+[STUDIO] QUICK job 20261225_185959_190938
+[QUICK] Run 20261225_190000_382395 | MACDStrategy+VolumeSurgeMomentumStrategy+MonthlyDipBuyStrategy+StopLossStrategy+TakeProfitStrategy
+[QUICK] 90 products | score: final_profit/initial_cash - abs(max_drawdown)*3 + win_day_rate + sharpe + 5*excess_return
+
+1 Failed download:
+['601138.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+[STUDIO] Stopped at a safe checkpoint.

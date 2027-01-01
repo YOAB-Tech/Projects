@@ -1,0 +1,7 @@
+[ML] aux sync: 124058 daily rows, 0 fundamental rows, 19 errors
+Traceback (most recent call last):
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\ml\worker.py", line 121, in run
+    summary = self.ensure_aux(force=True)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\ml\worker.py", line 109, in ensure_aux
+    raise ValueError("Required auxiliary field/session coverage is unavailable. Inspect sync results.")
+ValueError: Required auxiliary field/session coverage is unavailable. Inspect sync results.

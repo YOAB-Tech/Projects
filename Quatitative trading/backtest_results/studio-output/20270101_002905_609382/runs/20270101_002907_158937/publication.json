@@ -1,0 +1,36 @@
+{
+  "checksums": {
+    "best_corporate_actions.json": "18344a5bb12449aa04e96111d651125f3ce2f5afa70d795da142208be55101d3",
+    "best_equity_curve.csv": "65bddb47f70187f59c4f9ab5659165dfc4925fb4260b9351a134cf616be3ad4c",
+    "best_operations.csv": "99e95c3e4ac435e03a290f7e884cb53d25f03f57ad5a00fe948c5efffd70a3d3",
+    "best_strategy.json": "af33a2317a45ed38d7fecff43f39b6f408bb06f7922450cbec8f21b842ec6919",
+    "candidates.jsonl": "b8dbf9f352991716f933c5826c33773a8b792f66d4a4363f7ac651da8187b004",
+    "equity_curves/run_00365.csv": "9d6d1a5db01b1042febe399db54940a8ef787285307dcc417cbf0aa53d8921bc",
+    "equity_curves/run_00733.csv": "72ddf3ebb570119fe1808152ed2817f57de78211806698fc47f6f285e2ba960f",
+    "equity_curves/run_00885.csv": "aa23662e432784009bb4c6da8a75db60abb57c07cb0c25089c200ff197178673",
+    "equity_curves/run_01560.csv": "82bbfe128bd3da932f33c1561f354ca18eea99b14a1a4b42ba7fdf685118992d",
+    "equity_curves/run_02021.csv": "9fd078c6ec1ae30d8e1a8616ada5009ca71f6eb0fbb705d5b4d522f78729c24d",
+    "equity_curves/run_02353.csv": "65bddb47f70187f59c4f9ab5659165dfc4925fb4260b9351a134cf616be3ad4c",
+    "equity_curves/run_02515.csv": "1fca2b4a365b953eddb7f932785318900fac4bbab3ceb419001d52bd7b63eb07",
+    "equity_curves/run_02681.csv": "992804b2c05db5f11802720a74d01a2555f2389b1c1987cd8577a804bad659f0",
+    "equity_curves/run_02682.csv": "8cad18e578208bd92740db9ca1f8364ebfd7e7950e14a269c6551dcddb5efeb1",
+    "equity_curves/run_02817.csv": "1a10ea73d04b254507a6132c06bfb7c602781944548f863c11344c8724781e84",
+    "exhaustive_summary.csv": "52e7312c4ec4fe1ea732867fac26066fac856d15fa48431d2d1ad90906b3fd1d",
+    "leaderboard.csv": "b8162331a67431a483e6b16c9153aa1b583e8932e9ef76f170dcae28ca767465",
+    "market_inputs.npz": "64d3a09100e03b6a04abb56821e3b894399b3665d16d4cbd23d26e2289124cd1",
+    "run_config.json": "48f301ab5c804f40b6f527f9c1c6658d3a561506ebf5a47f4019fa99975a916a",
+    "subset_ranking.csv": "bb83bbc98ad03354b0d3272c1c31195d40dd9388cc32d5d70b01e64496b6ba7b",
+    "trial_memory.csv": "c1c1c8b4fc5842e04e223448cdc3bcea7fe68073a7b3e716c9a51b0f3e081520"
+  },
+  "required": [
+    "leaderboard.csv",
+    "subset_ranking.csv",
+    "exhaustive_summary.csv",
+    "best_strategy.json",
+    "best_equity_curve.csv",
+    "best_operations.csv",
+    "run_config.json",
+    "market_inputs.npz"
+  ],
+  "version": 1
+}

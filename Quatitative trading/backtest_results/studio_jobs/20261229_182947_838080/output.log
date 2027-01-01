@@ -1,0 +1,17 @@
+[STUDIO] QUICK job 20261229_182947_838080
+[Market data] Yahoo Finance · PyCharm
+[QUICK] Run 20261229_182951_185962 | MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+BullishSellingStrategy+StopLossStrategy+TakeProfitStrategy
+[QUICK] 46 products | score: final_profit/initial_cash - abs(max_drawdown)*3 + win_day_rate + sharpe + 5*excess_return
+[Market data] Yahoo Finance 002475.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 2 valid bar(s).
+[Market data] Yahoo Finance 300724.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 2 valid bar(s).
+[Market data] Yahoo Finance 300308.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 2 valid bar(s).
+[Market data] Yahoo Finance 002463.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 2 valid bar(s).
+[Market data] Yahoo Finance 002472.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 2 valid bar(s).
+[Market data] Yahoo Finance 002736.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 2 valid bar(s).
+[Market data] Yahoo Finance 300059.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 2 valid bar(s).
+[Market data] Yahoo Finance 300124.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 2 valid bar(s).
+[Market data] Yahoo Finance 000725.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 2 valid bar(s).
+[Market data] Saved 87 daily bar(s). Last simulation session: 2026-12-29.
+[QUICK] Price data and indicators ready; running one backtest.
+[DONE] score=-1.083 | return=-10.34% | max DD=-26.14%
+[STUDIO] Completed in 26.97 s: 20261229_182951_185962

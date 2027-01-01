@@ -1,0 +1,38 @@
+[STUDIO] QUICK job 20261226_102456_193703
+[QUICK] Run 20261226_102457_254924 | MACDStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+StopLossStrategy+TakeProfitStrategy
+[QUICK] 90 products | score: final_profit/initial_cash - abs(max_drawdown)*3 + win_day_rate + sharpe + 5*excess_return
+[yfinance] 002475.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 000988.SZ cache: 4 rows with invalid price ranges or volume
+[yfinance] 603920.SS cache: 1 rows with invalid price ranges or volume
+[yfinance] 300724.SZ cache: 1 rows with invalid price ranges or volume
+[yfinance] 002130.SZ cache: 3 rows with invalid price ranges or volume
+[yfinance] 301200.SZ cache: 4 rows with invalid price ranges or volume
+[yfinance] 002028.SZ cache: 1 rows with invalid price ranges or volume
+[yfinance] 300001.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 002241.SZ cache: 1 rows with invalid price ranges or volume
+[yfinance] 002938.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 002273.SZ cache: 1 rows with invalid price ranges or volume
+[yfinance] 300308.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 300502.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 002463.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 002001.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 300373.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 002156.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 002185.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 002352.SZ cache: 1 rows with invalid price ranges or volume
+[yfinance] 000951.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 002920.SZ cache: 1 rows with invalid price ranges or volume
+[yfinance] 002472.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 000960.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 000795.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 300790.SZ cache: 1 rows with invalid price ranges or volume
+[yfinance] 000977.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 002736.SZ cache: 1 rows with invalid price ranges or volume
+[yfinance] 300059.SZ cache: 1 rows with invalid price ranges or volume
+[yfinance] 000333.SZ cache: 1 rows with invalid price ranges or volume
+[yfinance] 000001.SS cache: 1 rows with missing or non-finite OHLCV
+[yfinance] 399001.SZ cache: 1 rows with missing or non-finite OHLCV
+[Market data] Saved 0 daily bar(s). Last simulation session: 2026-12-25.
+[QUICK] Price data and indicators ready; running one backtest.
+[DONE] score=2.057 | return=9.45% | max DD=-24.72%
+[STUDIO] Completed in 8.06 s: 20261226_102457_254924

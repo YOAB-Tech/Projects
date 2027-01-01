@@ -1,0 +1,13 @@
+{
+  "job_id": "20261227_230203_474334",
+  "kind": "replay",
+  "options": {
+    "source_run": "20261227_214923_377564",
+    "cost_scenario": "slippage_10bp",
+    "engine": {
+      "refresh": false
+    }
+  },
+  "project_root": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading",
+  "output_directory": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading\\backtest_results\\studio-output\\20261227_230203_474334"
+}

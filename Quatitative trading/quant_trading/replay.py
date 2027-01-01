@@ -8,7 +8,7 @@ user-editable settings are in ``custom_replay.py``.
 from __future__ import annotations
 
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 import json
 from pathlib import Path
@@ -19,7 +19,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from . import analyze
+from . import analyze, snapshots
 from . import config
 from . import execute
 from fool.core.Stock import cache_path
@@ -51,6 +51,8 @@ class ReplayResult:
     source_run_dir: Path
     run_settings: SimpleNamespace
     configurations: list[TopConfiguration]
+    templates: tuple | None = None
+    corporate_actions: dict = field(default_factory=dict)
 
 
 def _as_float(value, default=float("nan")):
@@ -355,6 +357,7 @@ def replay_top_configurations(
     configurations,
     run_settings=None,
     progress=None,
+    prepared_templates=None,
 ) -> ReplayResult:
     """Replay loaded configurations once with the customized engine/products."""
     if run_settings is None:
@@ -362,7 +365,7 @@ def replay_top_configurations(
     started = time.perf_counter()
     if progress is not None:
         progress.preparing(run_settings)
-    stock_templates, index_templates = execute._prepare_data_templates(run_settings)
+    stock_templates, index_templates = prepared_templates or execute._prepare_data_templates(run_settings)
     if progress is not None:
         progress.prepared(time.perf_counter() - started)
 
@@ -373,6 +376,7 @@ def replay_top_configurations(
     records: list[dict] = []
     curves: dict[str, pd.DataFrame] = {}
     operations: dict[str, pd.DataFrame] = {}
+    corporate_actions = {}
 
     for index, item in enumerate(configurations, start=1):
         item.configuration = normalize_strategy_configuration(
@@ -454,6 +458,8 @@ def replay_top_configurations(
             label = f"rank {item.source_rank:02d} | source run {item.source_run}"
             curves[label] = engine.portfolio.equity_curve.copy()
             operations[label] = engine.portfolio.operations.copy()
+            if engine.portfolio.dividend_ledger is not None:
+                corporate_actions[label] = list(engine.portfolio.dividend_ledger.records)
         records.append(record)
         if progress is not None:
             progress.replay_finished(record, index, len(configurations))
@@ -471,11 +477,15 @@ def replay_top_configurations(
         records=records,
         curves=curves,
         operations=operations,
+        corporate_actions=corporate_actions,
         source_run_dir=Path(""),
         run_settings=run_settings,
         configurations=list(configurations),
+        templates=(stock_templates, index_templates),
     )
 
+
+from . import publication
 
 def save_replay_results(
     result: ReplayResult,
@@ -505,10 +515,15 @@ def save_replay_results(
     else:
         raise RuntimeError("Could not allocate a custom replay directory")
 
-    result.leaderboard.to_csv(directory / "replayed_leaderboard.csv", index=False)
+    publication.atomic_csv(result.leaderboard,directory / "replayed_leaderboard.csv",index=False)
+    saved_settings = settings_snapshot(result.run_settings, custom)
+    if hasattr(result.run_settings, "COST_EXPERIMENT"):
+        saved_settings["cost_experiment"] = result.run_settings.COST_EXPERIMENT
+    if result.templates is not None:
+        snapshots.save(directory, result.run_settings, result.templates, saved_settings)
     configuration_payload = {
         "source_run_dir": str(Path(source_run_dir).resolve()),
-        "settings": settings_snapshot(result.run_settings, custom),
+        "settings": saved_settings,
         "configurations": [
             {
                 "source_rank": item.source_rank,
@@ -534,10 +549,12 @@ def save_replay_results(
         rank = label.split("|")[0].strip().split()[-1]
         source_run = label.split("source run")[-1].strip()
         stem = f"rank_{int(rank):02d}_source_run_{source_run}"
-        curve.to_csv(equity_dir / f"{stem}.csv")
+        publication.atomic_csv(curve,equity_dir / f"{stem}.csv")
         operation_frame = result.operations.get(label)
         if operation_frame is not None:
-            operation_frame.to_csv(operations_dir / f"{stem}.csv", index=False)
+            publication.atomic_csv(operation_frame,operations_dir / f"{stem}.csv",index=False)
+        if label in result.corporate_actions:
+            _atomic_json(operations_dir / f"{stem}.corporate_actions.json",result.corporate_actions[label])
 
     make_plot = (
         bool(getattr(custom, "MAKE_PLOT", True))
@@ -554,6 +571,7 @@ def save_replay_results(
             title="Customized replay: top saved configurations",
         )
 
+    publication.seal(directory,["replayed_leaderboard.csv","replay_config.json"],checkpoint=getattr(custom,"CHECKPOINT",None))
     registry_path = root / "run_index.json"
     if registry_path.exists():
         registry = json.loads(registry_path.read_text(encoding="utf-8"))

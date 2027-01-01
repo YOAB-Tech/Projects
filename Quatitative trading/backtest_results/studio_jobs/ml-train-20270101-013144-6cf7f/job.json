@@ -1,0 +1,1086 @@
+{
+  "job_id": "ml-train-20270101-013144-6cf7f",
+  "kind": "ml_train",
+  "label": "ML training · GRU baseline",
+  "status": "completed",
+  "created_at": "2027-01-01T01:31:44+08:00",
+  "started_at": "2027-01-01T01:31:45+08:00",
+  "completed_at": "2027-01-01T01:32:18+08:00",
+  "updated_at": "2027-01-01T01:32:18+08:00",
+  "pid": 107624,
+  "run_id": null,
+  "error": null,
+  "log_file": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading\\backtest_results\\studio_jobs\\ml-train-20270101-013144-6cf7f\\output.log",
+  "output_directory": null,
+  "worker_protocol": 1,
+  "refresh": false,
+  "stage": null,
+  "elapsed_seconds": 33.22,
+  "job_source": "ml",
+  "model_id": "m-20270101-013144-a6192e",
+  "model_name": "GRU baseline",
+  "progress": {
+    "phase": "complete",
+    "percent": 100.0,
+    "epoch": 9,
+    "epochs": 80
+  },
+  "eta_seconds": 0,
+  "dataset_id": "89be6ed2bde0e2d456f52d53b673f9e0a55585350d3ed4a4dbac4742097ebcb3",
+  "result": {
+    "model_id": "m-20270101-013144-a6192e",
+    "name": "GRU baseline",
+    "architecture": "gru",
+    "metrics": {
+      "n": 15604,
+      "mae": 0.03135696,
+      "rmse": 0.04412823,
+      "r2": -0.0165003,
+      "directional_accuracy": 0.4870546,
+      "ic": -0.06444874,
+      "ic_pooled": -0.00139502,
+      "rank_ic": -0.07893179,
+      "rank_icir": -0.21179722,
+      "ic_positive_share": 0.43835616,
+      "price_mae": 3.58843499,
+      "price_rmse": 12.61576341,
+      "valid_decoded_predictions": 15604,
+      "requested_predictions": 15604,
+      "ranking": {
+        "top_decile_mean_label": -0.0066699768752528,
+        "top_minus_bottom_label": -0.010800407713523755,
+        "precision_at_5": 0.07534246575342465,
+        "precision_at_10": 0.14657534246575343,
+        "rank_ic_monthly": {
+          "2026-05": -0.2124405364892892,
+          "2026-06": 0.06357498546198108,
+          "2026-07": -0.2514871067221033,
+          "2026-08": 0.07910657324457734,
+          "2026-09": -0.09665305736124319,
+          "2026-10": -0.2775522921400326,
+          "2026-11": 0.042815424474879425,
+          "2026-12": -0.11318942486090622
+        },
+        "valid_dates": 146,
+        "decile_dates": 146,
+        "precision_at_5_dates": 146,
+        "precision_at_10_dates": 146,
+        "mean_cohort": 106.87671232876713,
+        "policy": "Equal date weights; deterministic symbol tie-break; realized top-K intersection; not investable returns."
+      }
+    },
+    "validation": {
+      "n": 9844,
+      "mae": 0.02462658,
+      "rmse": 0.03476959,
+      "r2": -0.00043289,
+      "directional_accuracy": 0.50893946,
+      "ic": 0.05438797,
+      "ic_pooled": 0.03215076,
+      "rank_ic": 0.03567418,
+      "rank_icir": 0.11881012,
+      "ic_positive_share": 0.59782609
+    },
+    "training": {
+      "duration_seconds": 30.776,
+      "epochs_run": 9,
+      "best_epoch": 1,
+      "best_validation_loss": 0.9783956852316802,
+      "monitor": "val_loss",
+      "early_stopping": true,
+      "patience": 8,
+      "min_delta": 0.0001,
+      "train_samples": 71927,
+      "validation_samples": 9844,
+      "test_samples": 15604,
+      "device": "cuda",
+      "seed": 42,
+      "internal_seed": 42
+    },
+    "aux": {
+      "daily": {
+        "total": 107,
+        "ready": 107,
+        "failed": 0,
+        "fields": {
+          "000333.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "000725.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "000795.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "000807.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "000831.SZ": {
+            "turnover_rate": {
+              "usable": 1054,
+              "sessions": 1059,
+              "coverage": 0.9952785646836638,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "000880.SZ": {
+            "turnover_rate": {
+              "usable": 1054,
+              "sessions": 1059,
+              "coverage": 0.9952785646836638,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "000938.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "000951.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "000960.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "000977.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "000988.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002001.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002028.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002130.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002138.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002156.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002185.SZ": {
+            "turnover_rate": {
+              "usable": 1054,
+              "sessions": 1059,
+              "coverage": 0.9952785646836638,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002241.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002273.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002281.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002352.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002384.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002463.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002472.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002475.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002532.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002736.SZ": {
+            "turnover_rate": {
+              "usable": 1054,
+              "sessions": 1059,
+              "coverage": 0.9952785646836638,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002906.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002920.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002938.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "300001.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "300059.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "300124.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "300308.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "300373.SZ": {
+            "turnover_rate": {
+              "usable": 1054,
+              "sessions": 1059,
+              "coverage": 0.9952785646836638,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "300502.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "300724.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "300750.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "300790.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "301200.SZ": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600025.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600030.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600031.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600036.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600111.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600150.SH": {
+            "turnover_rate": {
+              "usable": 1054,
+              "sessions": 1059,
+              "coverage": 0.9952785646836638,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600160.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600183.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600258.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600309.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600362.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600415.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600489.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600547.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600549.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600563.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600710.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600900.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600919.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600926.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600968.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600980.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600988.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600989.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600999.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601117.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601128.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601138.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601168.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601211.SH": {
+            "turnover_rate": {
+              "usable": 1047,
+              "sessions": 1059,
+              "coverage": 0.9886685552407932,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601233.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601288.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601328.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601398.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601600.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601628.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601688.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601766.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601799.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601808.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601838.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601857.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601872.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601881.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601899.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601939.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601965.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601988.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601998.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603039.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603236.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603259.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603288.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603379.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603596.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603799.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603920.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603979.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603986.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603993.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "605020.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "605111.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "605117.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "688111.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "688127.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "688187.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          },
+          "688213.SH": {
+            "turnover_rate": {
+              "usable": 1059,
+              "sessions": 1059,
+              "coverage": 1.0,
+              "first_date": "2022-08-15",
+              "last_date": "2026-12-25"
+            }
+          }
+        },
+        "required_fields": [
+          "turnover_rate"
+        ],
+        "state": "ready"
+      },
+      "fundamentals": {
+        "total": 107,
+        "ready": 0,
+        "failed": 0,
+        "fields": {},
+        "required_fields": [],
+        "state": "not_required"
+      },
+      "outcome": "ready"
+    }
+  }
+}

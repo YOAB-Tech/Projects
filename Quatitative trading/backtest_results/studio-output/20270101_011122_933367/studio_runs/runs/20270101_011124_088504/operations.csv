@@ -1,0 +1,5 @@
+name,date,price,volume,buy,totalprice,strategy_id,strategy_name,strategy_version,signal_id,order_id,execution_id,order_phase,reason
+天山铝业,2025-04-11,7.4,1300,True,9620.0,CrossStarStrategy,Cross-Star,1,sig_00000001,ord_00000001,exec_00000001,entry,
+天山铝业,2025-09-08,10.831770493831627,1300,False,-14081.301641981116,TakeProfitStrategy,Take Profit,1,sig_00000002,ord_00000002,exec_00000002,exit,
+宇瞳光学,2026-06-12,23.43,400,True,9372.0,CrossStarStrategy,Cross-Star,1,sig_00000006,ord_00000006,exec_00000003,entry,
+宇瞳光学,2026-07-13,20.62252368,400,False,-8249.009472,StopLossStrategy,Stop Loss,1,sig_00000007,ord_00000007,exec_00000004,exit,

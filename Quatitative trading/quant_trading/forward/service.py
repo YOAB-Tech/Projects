@@ -16,7 +16,7 @@ import uuid
 import pandas as pd
 
 from quant_trading import config
-from quant_trading.forward import analytics as forward_analytics
+from quant_trading.forward import analytics as forward_analytics, compatibility
 from quant_trading.forward.execution import (
     AccountStateError,
     FORWARD_ENGINE_VERSION,
@@ -33,6 +33,7 @@ from quant_trading.forward.execution import (
     snapshot_positions,
 )
 from fool.core.Stock import ProviderUnavailable, cache_path
+from fool.core import corporate_actions
 from quant_trading.forward.market import (
     MarketProfile,
     bars_to_frame,
@@ -63,6 +64,7 @@ class ForwardTradingService:
         market_database_path=None,
         catalog=None,
         settings_module=config,
+        read_only=False,
     ):
         self.settings = settings_module
         self.store = ForwardStore(
@@ -73,7 +75,7 @@ class ForwardTradingService:
                 Path(settings_module.PROJECT_ROOT)
                 / "data"
                 / "forward_trading.db",
-            )
+            ), read_only=read_only,
         )
         self.market_database_path = Path(
             market_database_path or settings_module.DATABASE_PATH
@@ -152,6 +154,8 @@ class ForwardTradingService:
         stamp_duty: float | None = None,
         slippage: float | None = None,
         settlement_mode: str | None = None,
+        dividend_tax: str | None = None,
+        signal_basis: str | None = None,
         risk: dict | None = None,
         instance_id: str | None = None,
         engine_settings: dict | None = None,
@@ -328,6 +332,32 @@ class ForwardTradingService:
             for row in bar_rows[key]:
                 dataset_digest.update(row[0].encode("ascii"))
                 dataset_digest.update(row[-1].encode("ascii"))
+        dividend_tax = corporate_actions.validate_tax_policy(
+            engine_settings.get("dividend_tax", "gross") if dividend_tax is None else dividend_tax,
+            data_provider == "tushare",
+        )
+        if signal_basis is None:
+            signal_basis = engine_settings.get("signal_basis", "provider")
+        if signal_basis not in ("provider", "causal") or (signal_basis == "causal" and data_provider != "tushare"):
+            raise ValueError("Causal signal basis requires raw TuShare equities")
+        pinned_factors = {}
+        pinned_actions = {}
+        if data_provider == "tushare":
+            if start_value < corporate_actions.COVERAGE_START:
+                raise ValueError("Corporate-action coverage begins in 2000")
+            for product in product_rows:
+                if product["role"] != "product":
+                    continue
+                key = product["product_key"]
+                latest = max((row[0] for row in bar_rows[key]), default=start_value)
+                snap = corporate_actions.load_snapshot(database, product["symbol"], max(start_value, latest))
+                pinned_actions[key] = snap.to_dict()
+                dataset_digest.update(snap.digest.encode("ascii"))
+                if signal_basis == "causal":
+                    days = [row[0] for row in bar_rows[key]]
+                    factors = corporate_actions.load_factors(database, product["symbol"], days)
+                    pinned_factors[key] = dict(zip(days, factors.tolist()))
+                    dataset_digest.update(factors.to_numpy().tobytes())
         dataset_version = dataset_digest.hexdigest()
 
         benchmark = (
@@ -346,6 +376,8 @@ class ForwardTradingService:
             "stamp_duty": stamp_duty,
             "slippage": slippage,
             "settlement_mode": settlement_mode,
+            "dividend_tax": dividend_tax,
+            "signal_basis": signal_basis,
             "risk": risk_values,
             "execution": {
                 "timing": "existing_strategy_same_session",
@@ -356,6 +388,10 @@ class ForwardTradingService:
                 "shorts": False,
             },
         }
+        if pinned_factors:
+            assumptions["signal_factors"] = pinned_factors
+        if pinned_actions:
+            assumptions["corporate_actions"] = pinned_actions
         configuration = {
             "strategy_specs": strategy_specs,
             "strategy_ids": [
@@ -411,6 +447,8 @@ class ForwardTradingService:
             "created_at": created_at,
             "updated_at": created_at,
             "engine_version": FORWARD_ENGINE_VERSION,
+            "engine_identity_json": canonical_json(compatibility.current_identity()),
+            "engine_revision": 0,
             "engine_fingerprint": engine_fingerprint(),
             "dataset_version": dataset_version,
             "cash": initial_capital,
@@ -457,6 +495,7 @@ class ForwardTradingService:
         next_sessions = self._remaining_session_dates(instance, as_of)
         return {
             **instance,
+            "engine_compatibility": compatibility.assess_compatibility(instance),
             "products": self.store.get_products(instance_id),
             "freshness": freshness,
             "sessions": sessions,
@@ -470,6 +509,18 @@ class ForwardTradingService:
                 "corrections": len(self.store.list_corrections(instance_id)),
             },
         }
+
+    def plan_engine_upgrade(self, instance_id):
+        self._validate_instance_id(instance_id)
+        return self.store.plan_engine_upgrade(instance_id)
+
+    def apply_engine_upgrade(self, instance_id, *, transition_id, expected_old_fingerprint,
+                             expected_new_fingerprint, expected_checkpoint, confirmed, reason):
+        self._validate_instance_id(instance_id)
+        return self.store.apply_engine_upgrade(
+            instance_id, transition_id=transition_id, expected_old_fingerprint=expected_old_fingerprint,
+            expected_new_fingerprint=expected_new_fingerprint, expected_checkpoint=expected_checkpoint,
+            confirmed=confirmed, reason=reason)
 
     def start_instance(self, instance_id: str, as_of=None):
         return self._transition(instance_id, "active", {"created", "stopped"})
@@ -659,22 +710,10 @@ class ForwardTradingService:
         available = self.store.session_dates(
             instance["instance_id"],
             benchmark_key=benchmark_key,
+            start_date=instance["start_date"],
+            after_date=instance.get("last_processed_session"),
         )
-        completed = completed_session_dates(available, profile, as_of)
-        last = instance.get("last_processed_session")
-        return [
-            item
-            for item in completed
-            if item >= instance["start_date"]
-            and (last is None or item > last)
-        ]
-
-    def _phase(self, instance_id: str, phase: str):
-        self.store.update_instance(
-            instance_id,
-            processing_status=phase,
-            updated_at=utc_now(),
-        )
+        return completed_session_dates(available, profile, as_of)
 
     def process_next_session(
         self,
@@ -691,6 +730,12 @@ class ForwardTradingService:
             )
         if instance["status"] == "archived":
             raise ValueError("Archived instances are read-only")
+        review = compatibility.assess_compatibility(instance)
+        if review.get("strategy_error"):
+            return dict(status="failed", instance_id=instance_id,
+                        error=f"StrategyCompatibilityError: {review['reason']}")
+        if engine_fingerprint() != instance["engine_fingerprint"] or not review["can_process"]:
+            raise StrategyCompatibilityError(review["reason"])
         if provider_name and provider_name not in {"cached", "cache", "offline"}:
             pinned = instance["assumptions"].get("data_provider", "yfinance")
             if get_provider(provider_name).name != pinned:
@@ -710,7 +755,11 @@ class ForwardTradingService:
             if ingestion["errors"]:
                 raise ValueError("Refresh failed. " + "; ".join(ingestion["errors"][:3]))
         self.sync_instance_data(instance_id, as_of=as_of)
-        instance = self._get_instance(instance_id)
+        refreshed = self._get_instance(instance_id)
+        if (refreshed["engine_revision"] != instance["engine_revision"]
+                or not compatibility.assess_compatibility(refreshed)["can_process"]):
+            raise StrategyCompatibilityError("Engine changed during sync. Retry from a fresh account view.")
+        instance = refreshed
         remaining = self._remaining_session_dates(instance, as_of)
         if not remaining:
             profile = self._profile_for(instance)
@@ -757,6 +806,7 @@ class ForwardTradingService:
             instance_id,
             trading_date,
             owner,
+            expected=instance,
         )
         if not claimed:
             existing = self.store.get_session(instance_id, trading_date)
@@ -767,9 +817,12 @@ class ForwardTradingService:
                 "trading_date": trading_date,
                 "report": existing.get("report"),
             }
+        def phase(name):
+            self.store.session_phase(instance_id, trading_date, owner, name)
+
         started = time.perf_counter()
         try:
-            self._phase(instance_id, "validating_data")
+            phase("validating_data")
             products = self.store.get_products(instance_id)
             product_keys = [
                 item["product_key"]
@@ -794,6 +847,7 @@ class ForwardTradingService:
                     instance_id,
                     trading_date,
                     "waiting_data",
+                    owner=owner,
                     error=message,
                     processing_status="waiting_for_market_data",
                 )
@@ -825,8 +879,43 @@ class ForwardTradingService:
             )
             data_timestamp = close_at.isoformat()
 
-            self._phase(instance_id, "evaluating_strategy")
+            phase("evaluating_strategy")
             prior_executions = self.store.list_executions(instance_id)
+            updated_assumptions = None
+            if instance["assumptions"].get("data_provider") == "tushare":
+                pinned = instance["assumptions"].get("corporate_actions")
+                if not pinned:
+                    raise AccountStateError("Raw account has no pinned corporate actions; create a new account")
+                new_pinned = dict(pinned)
+                factors = instance["assumptions"].get("signal_factors", {})
+                extended = dict(factors)
+                db = cache_path(self.market_database_path, "tushare")
+                for item in products:
+                    if item["role"] != "product":
+                        continue
+                    key = item["product_key"]
+                    if instance["assumptions"].get("signal_basis") == "causal":
+                        missing_days = [row["date"] for row in bars_by_product[key] if row["date"] not in factors[key]]
+                        if missing_days:
+                            if min(missing_days) <= (instance.get("last_processed_session") or ""):
+                                raise AccountStateError("Missing previously processed adjustment factor")
+                            extra = corporate_actions.load_factors(db, item["symbol"], missing_days)
+                            extended[key] = {**factors[key], **dict(zip(missing_days, extra.tolist()))}
+                    old = corporate_actions.ActionSnapshot.from_dict(pinned[key])
+                    if old.through >= trading_date:
+                        continue
+                    new = corporate_actions.load_snapshot(db, item["symbol"], trading_date)
+                    processed = instance.get("last_processed_session")
+                    if processed:
+                        prior = [event for event in old.events if event.record_date <= processed]
+                        current = [event for event in new.events if event.record_date <= processed]
+                        if prior != current:
+                            raise AccountStateError("Corporate-action correction conflicts with processed history")
+                    new_pinned[key] = new.to_dict()
+                if new_pinned != pinned or extended != factors:
+                    updated_assumptions = {**instance["assumptions"], "corporate_actions": new_pinned,
+                                           "signal_factors": extended}
+                    instance = {**instance, "assumptions": updated_assumptions}
             account = rebuild_account(
                 instance,
                 products,
@@ -845,14 +934,12 @@ class ForwardTradingService:
                 instance,
                 trading_date,
                 allocator,
-                phase_callback=lambda phase: self._phase(
-                    instance_id,
-                    phase,
-                ),
+                phase_callback=phase,
             )
 
-            self._phase(instance_id, "updating_portfolio")
+            phase("updating_portfolio")
             all_executions = [*prior_executions, *evaluated.executions]
+            account.portfolio.after_session(trading_date)
             account.portfolio.record_equity(pd.Timestamp(trading_date))
             equity_row = account.portfolio.equity_curve.loc[
                 pd.Timestamp(trading_date)
@@ -882,6 +969,8 @@ class ForwardTradingService:
                 for stock in account.portfolio.stocks
                 if int(stock.getheldvolume()) > 0
             )
+            pending_value, pending_basis = account.portfolio.pending_bonus_value(pd.Timestamp(trading_date))
+            unrealized += pending_value - pending_basis
             commission_cost = float(account.portfolio.commissioncost)
             slippage_cost = cumulative_slippage(all_executions)
             positions, position_summary = snapshot_positions(
@@ -894,7 +983,15 @@ class ForwardTradingService:
             trades, _, _ = forward_analytics.derive_forward_trades(
                 instance,
                 all_executions,
+                account.portfolio.dividend_ledger.records if account.portfolio.dividend_ledger else (),
             )
+            provenance = {
+                "engine_version": instance["engine_version"],
+                "engine_fingerprint": instance["engine_fingerprint"],
+                "engine_revision": instance["engine_revision"],
+                "engine_identity": compatibility.current_identity(),
+                "engine_effective_after": self.store.engine_boundary(instance_id),
+            }
             snapshot = {
                 "trading_date": trading_date,
                 "data_timestamp": data_timestamp,
@@ -918,11 +1015,22 @@ class ForwardTradingService:
                     else 0.0
                 ),
                 "payload": {
-                    "engine_version": instance["engine_version"],
+                    **provenance,
                     "dataset_version": instance["dataset_version"],
                     "signal_count": len(evaluated.signals),
                     "order_count": len(evaluated.orders),
                     "execution_count": len(evaluated.executions),
+                    "dividend_tax": instance["assumptions"].get("dividend_tax", "gross"),
+                    "dividend_receivable": account.portfolio.dividend_receivable,
+                    "pending_bonus_value": pending_value,
+                    "corporate_actions": [
+                        item for item in account.portfolio.dividend_ledger.records
+                        if (instance.get("last_processed_session") or "") < item["date"] <= trading_date
+                    ] if account.portfolio.dividend_ledger else [],
+                    "corporate_action_source": {
+                        key: corporate_actions.ActionSnapshot.from_dict(value).digest
+                        for key, value in instance["assumptions"].get("corporate_actions", {}).items()
+                    },
                     "market_data_fingerprints": {
                         key: next(
                             (
@@ -948,6 +1056,7 @@ class ForwardTradingService:
                 processing_ms=processing_ms,
                 data_timestamp=data_timestamp,
             )
+            report.update(provenance)
             now = utc_now()
             instance_updates = {
                 "processing_status": "completed",
@@ -969,10 +1078,13 @@ class ForwardTradingService:
                 "next_execution_sequence": allocator.next_execution,
                 "last_error": None,
             }
-            self._phase(instance_id, "writing_records")
+            if updated_assumptions is not None:
+                instance_updates["assumptions_json"] = canonical_json(updated_assumptions)
+            phase("writing_records")
             committed = self.store.commit_session(
                 instance_id,
                 trading_date,
+                owner=owner,
                 signals=evaluated.signals,
                 orders=evaluated.orders,
                 order_events=evaluated.order_events,
@@ -1011,6 +1123,7 @@ class ForwardTradingService:
                     instance_id,
                     trading_date,
                     "failed",
+                    owner=owner,
                     error=message,
                     processing_status="failed",
                 )
@@ -1035,12 +1148,16 @@ class ForwardTradingService:
         results = []
         first = True
         while max_sessions is None or len(results) < int(max_sessions):
-            result = self.process_next_session(
-                instance_id,
-                provider_name=provider_name if first else None,
-                as_of=as_of,
-                market_overrides=market_overrides,
-            )
+            try:
+                result = self.process_next_session(
+                    instance_id,
+                    provider_name=provider_name if first else None,
+                    as_of=as_of,
+                    market_overrides=market_overrides,
+                )
+            except StrategyCompatibilityError as error:
+                results.append(dict(status="blocked", instance_id=instance_id, error=str(error)))
+                break
             first = False
             if result["status"] == "completed" and result.get("already_processed"):
                 break
@@ -1067,6 +1184,16 @@ class ForwardTradingService:
         if requested != "cached":
             active = [item for item in active
                       if item["assumptions"].get("data_provider", "yfinance") == requested]
+        runs = []
+        eligible = []
+        for instance in active:
+            review = compatibility.assess_compatibility(instance)
+            if review["can_process"]:
+                eligible.append(instance)
+            else:
+                runs.append(dict(instance_id=instance["instance_id"], results=[], completed_sessions=0,
+                                 final_status="blocked", error=review["reason"]))
+        active = eligible
         by_market: dict[tuple[str, str], set[str]] = {}
         for instance in active:
             pinned = instance["assumptions"].get("data_provider", "yfinance")
@@ -1089,7 +1216,6 @@ class ForwardTradingService:
                     market_overrides=overrides,
                 )
             )
-        runs = []
         for instance in active:
             results = self.catch_up(
                 instance["instance_id"],
@@ -1139,6 +1265,8 @@ class ForwardTradingService:
         trades, _, _ = forward_analytics.derive_forward_trades(
             instance,
             self.store.list_executions(instance_id),
+            [event for snap in self.store.list_snapshots(instance_id)
+             for event in (snap.get("payload") or {}).get("corporate_actions", [])],
         )
         return trades
 
@@ -1190,6 +1318,26 @@ class ForwardTradingService:
             if item.get("report")
         ]
 
+    def engine_history(self, instance_id):
+        """Public provenance excludes private backup paths and checkpoint tokens."""
+        events = self.store.engine_upgrades(instance_id)
+        if not events:
+            return []
+        sessions = self.store.list_sessions(instance_id)
+        history = []
+        for event in events:
+            review = event["details"]["review"]
+            first = next((row["trading_date"] for row in sessions
+                          if row["status"] == "completed" and row["claim_revision"] == event["revision"]), None)
+            history.append({
+                **{k: event[k] for k in ("event_id", "revision", "recorded_at", "effective_after")},
+                **{k: review[k] for k in ("transition_id", "classification", "old_version", "new_version",
+                                          "old_fingerprint", "new_fingerprint", "strategies")},
+                "first_completed_session": first,
+                "reason": event["details"]["reason"],
+            })
+        return history
+
     def export_instance(self, instance_id: str, output_directory=None):
         instance = self._get_instance(instance_id)
         directory = Path(
@@ -1212,6 +1360,7 @@ class ForwardTradingService:
             positions=self.store.list_position_snapshots(instance_id),
             analytics=self.analytics(instance_id),
             corrections=self.store.list_corrections(instance_id),
+            engine_history=self.engine_history(instance_id),
         )
 
     def clone_instance(
@@ -1258,6 +1407,8 @@ class ForwardTradingService:
                 stamp_duty=float(assumptions["stamp_duty"]),
                 slippage=float(assumptions["slippage"]),
                 settlement_mode=assumptions["settlement_mode"],
+                dividend_tax=assumptions.get("dividend_tax", "gross"),
+                signal_basis=assumptions.get("signal_basis", "provider"),
                 risk=assumptions["risk"],
                 instance_id=target_id,
             )
@@ -1293,6 +1444,7 @@ class ForwardTradingService:
                     "last_processed_session": instance.get(
                         "last_processed_session"
                     ),
+                    "engine_history": self.engine_history(instance_id),
                     "sample": analytics["sample"],
                     "metrics": analytics["metrics"],
                     "warnings": analytics["warnings"],

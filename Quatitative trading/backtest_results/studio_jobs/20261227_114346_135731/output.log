@@ -1,0 +1,1416 @@
+[STUDIO] SEARCH job 20261227_114346_135731
+[SEARCH] 10 entry strategies | score: final_profit/initial_cash - abs(max_drawdown)*3 + win_day_rate + sharpe + 5*excess_return
+==============================================================================
+[START]   run id: 20261227_114347_328325
+[RESULTS] C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\backtest_results\studio-output\20261227_114346_135731\runs\20261227_114347_328325
+==============================================================================
+[PREPARE] Loading cached prices and calculating indicators once (about 5-10 s for the full universe)...
+[PREPARE] Done: 73 stocks ready in 11.90 s. Indicator templates will be reused by every candidate.
+
+------------------------------------------------------------------------------
+[STAGE 2/2] Exhaustive Cartesian parameter sweeps for the top 1 combinations (686 backtests planned).
+------------------------------------------------------------------------------
+[STAGE 2/2] Subset 1/1 | strategy 1/12: MACDStrategy | grid 6 variants | MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+MovingAverageCrossoverStrategy+TwoBarContinuationStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+StopLossStrategy+TakeProfitStrategy
+[RUN 00001] STAGE 2/2 | subset 1/1 | strategy 1/12 MACDStrategy | variant 1/6 | MACDStrategy[buy_parameter=0.1]
+           -> done in 2.05 s | score=2.209 | return=26.77% | max DD=-18.26% | profit=26,772.73 | *** NEW GLOBAL BEST ***
+[RUN 00002] STAGE 2/2 | subset 1/1 | strategy 1/12 MACDStrategy | variant 2/6 | MACDStrategy[buy_parameter=0.2]
+           -> done in 2.03 s | score=1.221 | return=15.21% | max DD=-20.20% | profit=15,208.31
+[RUN 00003] STAGE 2/2 | subset 1/1 | strategy 1/12 MACDStrategy | variant 3/6 | MACDStrategy[buy_parameter=0.3]
+           -> done in 2.06 s | score=1.117 | return=13.87% | max DD=-20.20% | profit=13,866.22
+[RUN 00004] STAGE 2/2 | subset 1/1 | strategy 1/12 MACDStrategy | variant 4/6 | MACDStrategy[buy_parameter=0.4]
+           -> done in 2.04 s | score=1.117 | return=13.87% | max DD=-20.20% | profit=13,866.22
+[RUN 00005] STAGE 2/2 | subset 1/1 | strategy 1/12 MACDStrategy | variant 5/6 | MACDStrategy[buy_parameter=0.5]
+           -> done in 1.91 s | score=1.117 | return=13.87% | max DD=-20.20% | profit=13,866.22
+[RUN 00006] STAGE 2/2 | subset 1/1 | strategy 1/12 MACDStrategy | variant 6/6 | MACDStrategy[buy_parameter=0.6]
+           -> done in 2.00 s | score=1.117 | return=13.87% | max DD=-20.20% | profit=13,866.22
+[STAGE 2/2] Subset 1: best MACDStrategy -> score=2.209 | MACDStrategy[buy_parameter=0.1]
+[STAGE 2/2] Subset 1/1 | strategy 2/12: OutsideBarReversalStrategy | grid 8 variants | MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+MovingAverageCrossoverStrategy+TwoBarContinuationStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+StopLossStrategy+TakeProfitStrategy
+[RUN 00007] STAGE 2/2 | subset 1/1 | strategy 2/12 OutsideBarReversalStrategy | variant 1/8 | OutsideBarReversalStrategy[buy_parameter=0.15]
+           -> done in 1.84 s | score=1.945 | return=22.89% | max DD=-17.13% | profit=22,885.14
+[RUN 00008] STAGE 2/2 | subset 1/1 | strategy 2/12 OutsideBarReversalStrategy | variant 2/8 | OutsideBarReversalStrategy[buy_parameter=0.2]
+           -> done in 1.99 s | score=1.548 | return=18.71% | max DD=-19.19% | profit=18,708.70
+[RUN 00009] STAGE 2/2 | subset 1/1 | strategy 2/12 OutsideBarReversalStrategy | variant 3/8 | OutsideBarReversalStrategy[buy_parameter=0.25]
+           -> done in 1.85 s | score=1.876 | return=22.51% | max DD=-18.95% | profit=22,509.51
+[RUN 00010] STAGE 2/2 | subset 1/1 | strategy 2/12 OutsideBarReversalStrategy | variant 4/8 | OutsideBarReversalStrategy[buy_parameter=0.3]
+           -> done in 2.14 s | score=1.398 | return=16.65% | max DD=-18.76% | profit=16,651.23
+[RUN 00011] STAGE 2/2 | subset 1/1 | strategy 2/12 OutsideBarReversalStrategy | variant 5/8 | OutsideBarReversalStrategy[buy_parameter=0.4]
+           -> done in 2.03 s | score=1.537 | return=18.60% | max DD=-18.64% | profit=18,598.39
+[RUN 00012] STAGE 2/2 | subset 1/1 | strategy 2/12 OutsideBarReversalStrategy | variant 6/8 | OutsideBarReversalStrategy[buy_parameter=0.5]
+           -> done in 1.94 s | score=1.922 | return=22.48% | max DD=-16.53% | profit=22,478.64
+[RUN 00013] STAGE 2/2 | subset 1/1 | strategy 2/12 OutsideBarReversalStrategy | variant 7/8 | OutsideBarReversalStrategy[buy_parameter=0.6]
+           -> done in 2.81 s | score=2.976 | return=36.52% | max DD=-18.13% | profit=36,515.70 | *** NEW GLOBAL BEST ***
+[RUN 00014] STAGE 2/2 | subset 1/1 | strategy 2/12 OutsideBarReversalStrategy | variant 8/8 | OutsideBarReversalStrategy[buy_parameter=0.7]
+           -> done in 2.38 s | score=2.322 | return=27.85% | max DD=-17.61% | profit=27,854.87
+[STAGE 2/2] Subset 1: best OutsideBarReversalStrategy -> score=2.976 | OutsideBarReversalStrategy[buy_parameter=0.6]
+[STAGE 2/2] Subset 1/1 | strategy 3/12: VolumeSurgeMomentumStrategy | grid 180 variants | MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+MovingAverageCrossoverStrategy+TwoBarContinuationStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+StopLossStrategy+TakeProfitStrategy
+[RUN 00015] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 1/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.03, volume_proportion=1.3]
+           -> done in 2.64 s | score=2.535 | return=30.06% | max DD=-16.76% | profit=30,057.89
+[RUN 00016] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 2/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.03, volume_proportion=1.5]
+           -> done in 3.01 s | score=1.697 | return=19.68% | max DD=-16.95% | profit=19,677.81
+[RUN 00017] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 3/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.03, volume_proportion=1.8]
+           -> done in 3.06 s | score=1.168 | return=13.95% | max DD=-19.24% | profit=13,950.25
+[RUN 00018] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 4/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.03, volume_proportion=2.0]
+           -> done in 2.51 s | score=2.620 | return=30.82% | max DD=-16.17% | profit=30,821.85
+[RUN 00019] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 5/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.03, volume_proportion=2.2]
+           -> done in 2.44 s | score=2.934 | return=35.69% | max DD=-17.94% | profit=35,689.98
+[RUN 00020] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 6/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.03, volume_proportion=2.5]
+           -> done in 2.78 s | score=2.727 | return=33.43% | max DD=-18.86% | profit=33,425.65
+[RUN 00021] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 7/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.04, volume_proportion=1.3]
+           -> done in 2.44 s | score=2.221 | return=27.28% | max DD=-19.49% | profit=27,284.12
+[RUN 00022] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 8/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.04, volume_proportion=1.5]
+           -> done in 2.42 s | score=1.850 | return=22.74% | max DD=-19.89% | profit=22,736.38
+[RUN 00023] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 9/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.04, volume_proportion=1.8]
+           -> done in 2.52 s | score=2.470 | return=29.61% | max DD=-18.09% | profit=29,614.80
+[RUN 00024] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 10/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.04, volume_proportion=2.0]
+           -> done in 2.47 s | score=2.018 | return=23.60% | max DD=-16.85% | profit=23,604.26
+[RUN 00025] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 11/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.04, volume_proportion=2.2]
+           -> done in 2.90 s | score=1.807 | return=21.38% | max DD=-17.79% | profit=21,381.41
+[RUN 00026] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 12/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.04, volume_proportion=2.5]
+           -> done in 2.44 s | score=2.832 | return=34.34% | max DD=-18.16% | profit=34,341.74
+[RUN 00027] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 13/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.05, volume_proportion=1.3]
+           -> done in 2.46 s | score=1.421 | return=17.55% | max DD=-20.88% | profit=17,548.15
+[RUN 00028] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 14/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.05, volume_proportion=1.5]
+           -> done in 2.44 s | score=2.434 | return=30.32% | max DD=-20.17% | profit=30,320.39
+[RUN 00029] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 15/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.05, volume_proportion=1.8]
+           -> done in 2.57 s | score=1.922 | return=23.69% | max DD=-19.60% | profit=23,692.44
+[RUN 00030] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 16/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.05, volume_proportion=2.0]
+           -> done in 2.64 s | score=1.467 | return=18.21% | max DD=-20.09% | profit=18,209.70
+[RUN 00031] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 17/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.05, volume_proportion=2.2]
+           -> done in 2.96 s | score=2.148 | return=26.10% | max DD=-18.94% | profit=26,095.02
+[RUN 00032] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 18/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.05, volume_proportion=2.5]
+           -> done in 2.43 s | score=2.303 | return=28.13% | max DD=-18.54% | profit=28,130.55
+[RUN 00033] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 19/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.06, volume_proportion=1.3]
+           -> done in 2.47 s | score=2.415 | return=30.31% | max DD=-20.05% | profit=30,310.86
+[RUN 00034] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 20/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.06, volume_proportion=1.5]
+           -> done in 2.47 s | score=2.235 | return=26.69% | max DD=-17.48% | profit=26,686.03
+[RUN 00035] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 21/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.06, volume_proportion=1.8]
+           -> done in 2.53 s | score=3.422 | return=42.07% | max DD=-17.54% | profit=42,067.42 | *** NEW GLOBAL BEST ***
+[RUN 00036] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 22/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.06, volume_proportion=2.0]
+           -> done in 2.46 s | score=2.766 | return=34.16% | max DD=-19.43% | profit=34,161.53
+[RUN 00037] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 23/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.06, volume_proportion=2.2]
+           -> done in 2.34 s | score=2.128 | return=26.13% | max DD=-19.21% | profit=26,133.14
+[RUN 00038] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 24/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.06, volume_proportion=2.5]
+           -> done in 2.25 s | score=2.963 | return=36.68% | max DD=-18.48% | profit=36,675.91
+[RUN 00039] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 25/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.07, volume_proportion=1.3]
+           -> done in 3.09 s | score=2.611 | return=32.19% | max DD=-19.29% | profit=32,194.79
+[RUN 00040] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 26/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.07, volume_proportion=1.5]
+           -> done in 2.24 s | score=1.572 | return=19.03% | max DD=-18.76% | profit=19,029.20
+[RUN 00041] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 27/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.07, volume_proportion=1.8]
+           -> done in 2.38 s | score=2.224 | return=27.28% | max DD=-19.38% | profit=27,280.77
+[RUN 00042] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 28/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.07, volume_proportion=2.0]
+           -> done in 2.21 s | score=2.242 | return=28.02% | max DD=-19.90% | profit=28,020.14
+[RUN 00043] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 29/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.07, volume_proportion=2.2]
+           -> done in 2.28 s | score=1.859 | return=22.36% | max DD=-18.84% | profit=22,356.34
+[RUN 00044] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 30/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.07, volume_proportion=2.5]
+           -> done in 2.24 s | score=2.482 | return=30.27% | max DD=-18.85% | profit=30,272.05
+[RUN 00045] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 31/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.08, volume_proportion=1.3]
+           -> done in 2.18 s | score=2.060 | return=25.37% | max DD=-19.64% | profit=25,367.25
+[RUN 00046] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 32/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.08, volume_proportion=1.5]
+           -> done in 2.23 s | score=2.029 | return=24.76% | max DD=-19.17% | profit=24,763.66
+[RUN 00047] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 33/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.08, volume_proportion=1.8]
+           -> done in 2.33 s | score=2.059 | return=24.43% | max DD=-16.99% | profit=24,426.76
+[RUN 00048] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 34/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.08, volume_proportion=2.0]
+           -> done in 2.42 s | score=1.981 | return=24.06% | max DD=-19.00% | profit=24,057.97
+[RUN 00049] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 35/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.08, volume_proportion=2.2]
+           -> done in 3.27 s | score=2.779 | return=33.73% | max DD=-17.41% | profit=33,726.85
+[RUN 00050] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 36/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.1, pct_change=0.08, volume_proportion=2.5]
+           -> done in 2.44 s | score=2.921 | return=35.60% | max DD=-17.41% | profit=35,596.27
+[RUN 00051] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 37/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.03, volume_proportion=1.3]
+           -> done in 2.42 s | score=2.745 | return=33.58% | max DD=-18.30% | profit=33,575.84
+[RUN 00052] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 38/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.03, volume_proportion=1.5]
+           -> done in 2.43 s | score=2.092 | return=26.27% | max DD=-20.56% | profit=26,273.52
+[RUN 00053] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 39/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.03, volume_proportion=1.8]
+           -> done in 2.54 s | score=2.078 | return=24.08% | max DD=-15.90% | profit=24,082.00
+[RUN 00054] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 40/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.03, volume_proportion=2.0]
+           -> done in 2.45 s | score=1.578 | return=18.13% | max DD=-16.72% | profit=18,133.95
+[RUN 00055] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 41/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.03, volume_proportion=2.2]
+           -> done in 2.47 s | score=1.421 | return=16.26% | max DD=-16.30% | profit=16,255.04
+[RUN 00056] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 42/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.03, volume_proportion=2.5]
+           -> done in 2.48 s | score=1.892 | return=22.30% | max DD=-17.32% | profit=22,304.91
+[RUN 00057] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 43/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.04, volume_proportion=1.3]
+           -> done in 2.45 s | score=2.228 | return=26.85% | max DD=-17.53% | profit=26,853.83
+[RUN 00058] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 44/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.04, volume_proportion=1.5]
+           -> done in 2.44 s | score=2.042 | return=24.61% | max DD=-18.37% | profit=24,608.29
+[RUN 00059] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 45/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.04, volume_proportion=1.8]
+           -> done in 2.83 s | score=3.690 | return=43.91% | max DD=-13.59% | profit=43,906.32 | *** NEW GLOBAL BEST ***
+[RUN 00060] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 46/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.04, volume_proportion=2.0]
+           -> done in 3.67 s | score=2.804 | return=32.45% | max DD=-13.99% | profit=32,452.42
+[RUN 00061] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 47/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.04, volume_proportion=2.2]
+           -> done in 2.42 s | score=2.608 | return=30.32% | max DD=-15.57% | profit=30,317.42
+[RUN 00062] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 48/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.04, volume_proportion=2.5]
+           -> done in 2.49 s | score=3.024 | return=36.18% | max DD=-15.53% | profit=36,181.68
+[RUN 00063] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 49/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.05, volume_proportion=1.3]
+           -> done in 2.44 s | score=2.063 | return=25.03% | max DD=-18.46% | profit=25,030.41
+[RUN 00064] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 50/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.05, volume_proportion=1.5]
+           -> done in 2.56 s | score=1.860 | return=22.06% | max DD=-17.84% | profit=22,055.05
+[RUN 00065] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 51/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.05, volume_proportion=1.8]
+           -> done in 2.52 s | score=1.962 | return=24.13% | max DD=-19.45% | profit=24,126.97
+[RUN 00066] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 52/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.05, volume_proportion=2.0]
+           -> done in 2.43 s | score=1.775 | return=21.62% | max DD=-19.01% | profit=21,618.88
+[RUN 00067] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 53/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.05, volume_proportion=2.2]
+           -> done in 2.48 s | score=1.477 | return=17.83% | max DD=-19.46% | profit=17,825.18
+[RUN 00068] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 54/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.05, volume_proportion=2.5]
+           -> done in 2.42 s | score=1.947 | return=23.73% | max DD=-19.13% | profit=23,732.75
+[RUN 00069] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 55/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.06, volume_proportion=1.3]
+           -> done in 2.44 s | score=2.921 | return=36.12% | max DD=-18.62% | profit=36,123.60
+[RUN 00070] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 56/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.06, volume_proportion=1.5]
+           -> done in 2.40 s | score=1.767 | return=21.02% | max DD=-18.26% | profit=21,019.62
+[RUN 00071] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 57/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.06, volume_proportion=1.8]
+           -> done in 2.51 s | score=2.407 | return=29.98% | max DD=-19.41% | profit=29,979.53
+[RUN 00072] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 58/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.06, volume_proportion=2.0]
+           -> done in 2.41 s | score=2.309 | return=28.89% | max DD=-20.18% | profit=28,886.96
+[RUN 00073] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 59/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.06, volume_proportion=2.2]
+           -> done in 2.39 s | score=2.171 | return=26.75% | max DD=-19.46% | profit=26,753.59
+[RUN 00074] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 60/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.06, volume_proportion=2.5]
+           -> done in 2.40 s | score=2.804 | return=34.78% | max DD=-19.13% | profit=34,778.00
+[RUN 00075] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 61/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.07, volume_proportion=1.3]
+           -> done in 3.63 s | score=3.429 | return=42.60% | max DD=-18.75% | profit=42,599.28
+[RUN 00076] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 62/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.07, volume_proportion=1.5]
+           -> done in 2.52 s | score=2.218 | return=26.93% | max DD=-18.67% | profit=26,932.40
+[RUN 00077] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 63/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.07, volume_proportion=1.8]
+           -> done in 2.41 s | score=1.634 | return=19.89% | max DD=-19.61% | profit=19,892.65
+[RUN 00078] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 64/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.07, volume_proportion=2.0]
+           -> done in 2.41 s | score=2.319 | return=28.01% | max DD=-18.19% | profit=28,011.16
+[RUN 00079] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 65/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.07, volume_proportion=2.2]
+           -> done in 2.38 s | score=0.997 | return=11.79% | max DD=-18.92% | profit=11,789.83
+[RUN 00080] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 66/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.07, volume_proportion=2.5]
+           -> done in 2.40 s | score=1.927 | return=23.24% | max DD=-18.92% | profit=23,235.59
+[RUN 00081] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 67/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.08, volume_proportion=1.3]
+           -> done in 2.45 s | score=3.475 | return=42.64% | max DD=-17.10% | profit=42,643.57
+[RUN 00082] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 68/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.08, volume_proportion=1.5]
+           -> done in 2.60 s | score=1.348 | return=15.66% | max DD=-17.53% | profit=15,659.08
+[RUN 00083] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 69/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.08, volume_proportion=1.8]
+           -> done in 2.51 s | score=2.314 | return=28.34% | max DD=-18.83% | profit=28,343.56
+[RUN 00084] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 70/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.08, volume_proportion=2.0]
+           -> done in 2.41 s | score=1.113 | return=13.40% | max DD=-19.00% | profit=13,396.03
+[RUN 00085] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 71/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.08, volume_proportion=2.2]
+           -> done in 2.43 s | score=2.715 | return=32.82% | max DD=-17.41% | profit=32,823.15
+[RUN 00086] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 72/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.08, volume_proportion=2.5]
+           -> done in 2.45 s | score=2.927 | return=35.56% | max DD=-17.41% | profit=35,563.78
+[RUN 00087] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 73/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.03, volume_proportion=1.3]
+           -> done in 2.40 s | score=1.827 | return=22.96% | max DD=-20.32% | profit=22,957.93
+[RUN 00088] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 74/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.03, volume_proportion=1.5]
+           -> done in 2.40 s | score=1.742 | return=21.68% | max DD=-20.00% | profit=21,684.50
+[RUN 00089] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 75/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.03, volume_proportion=1.8]
+           -> done in 2.76 s | score=1.922 | return=22.32% | max DD=-16.23% | profit=22,318.81
+[RUN 00090] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 76/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.03, volume_proportion=2.0]
+           -> done in 2.41 s | score=2.336 | return=27.30% | max DD=-15.64% | profit=27,298.18
+[RUN 00091] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 77/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.03, volume_proportion=2.2]
+           -> done in 2.42 s | score=3.289 | return=39.58% | max DD=-15.85% | profit=39,583.05
+[RUN 00092] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 78/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.03, volume_proportion=2.5]
+           -> done in 2.41 s | score=2.948 | return=34.67% | max DD=-14.42% | profit=34,666.39
+[RUN 00093] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 79/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.04, volume_proportion=1.3]
+           -> done in 3.85 s | score=1.663 | return=20.06% | max DD=-18.05% | profit=20,064.30
+[RUN 00094] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 80/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.04, volume_proportion=1.5]
+           -> done in 2.54 s | score=2.909 | return=35.25% | max DD=-16.21% | profit=35,251.72
+[RUN 00095] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 81/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.04, volume_proportion=1.8]
+           -> done in 2.39 s | score=2.717 | return=32.22% | max DD=-15.74% | profit=32,223.32
+[RUN 00096] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 82/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.04, volume_proportion=2.0]
+           -> done in 2.40 s | score=1.933 | return=21.71% | max DD=-14.11% | profit=21,712.26
+[RUN 00097] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 83/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.04, volume_proportion=2.2]
+           -> done in 2.42 s | score=1.957 | return=22.90% | max DD=-15.87% | profit=22,899.56
+[RUN 00098] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 84/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.04, volume_proportion=2.5]
+           -> done in 2.41 s | score=1.339 | return=16.00% | max DD=-18.28% | profit=15,995.39
+[RUN 00099] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 85/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.05, volume_proportion=1.3]
+           -> done in 2.41 s | score=2.278 | return=27.91% | max DD=-18.45% | profit=27,914.91
+[RUN 00100] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 86/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.05, volume_proportion=1.5]
+           -> done in 2.54 s | score=2.161 | return=26.67% | max DD=-19.70% | profit=26,669.74
+[RUN 00101] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 87/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.05, volume_proportion=1.8]
+           -> done in 2.41 s | score=2.346 | return=28.57% | max DD=-17.99% | profit=28,568.25
+[RUN 00102] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 88/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.05, volume_proportion=2.0]
+           -> done in 2.41 s | score=2.474 | return=30.53% | max DD=-19.10% | profit=30,530.47
+[RUN 00103] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 89/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.05, volume_proportion=2.2]
+           -> done in 2.40 s | score=2.123 | return=26.55% | max DD=-19.79% | profit=26,546.76
+[RUN 00104] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 90/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.05, volume_proportion=2.5]
+           -> done in 2.65 s | score=2.134 | return=26.53% | max DD=-19.79% | profit=26,528.33
+[RUN 00105] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 91/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.06, volume_proportion=1.3]
+           -> done in 2.39 s | score=2.413 | return=30.04% | max DD=-19.51% | profit=30,038.79
+[RUN 00106] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 92/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.06, volume_proportion=1.5]
+           -> done in 2.47 s | score=1.732 | return=21.48% | max DD=-19.51% | profit=21,477.77
+[RUN 00107] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 93/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.06, volume_proportion=1.8]
+           -> done in 2.45 s | score=1.893 | return=22.98% | max DD=-18.13% | profit=22,981.95
+[RUN 00108] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 94/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.06, volume_proportion=2.0]
+           -> done in 2.42 s | score=2.393 | return=29.38% | max DD=-18.72% | profit=29,376.10
+[RUN 00109] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 95/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.06, volume_proportion=2.2]
+           -> done in 2.41 s | score=2.086 | return=26.01% | max DD=-19.74% | profit=26,011.19
+[RUN 00110] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 96/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.06, volume_proportion=2.5]
+           -> done in 2.40 s | score=2.465 | return=30.84% | max DD=-19.74% | profit=30,839.49
+[RUN 00111] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 97/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.07, volume_proportion=1.3]
+           -> done in 2.43 s | score=3.014 | return=37.39% | max DD=-18.75% | profit=37,391.31
+[RUN 00112] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 98/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.07, volume_proportion=1.5]
+           -> done in 2.44 s | score=2.563 | return=31.54% | max DD=-18.57% | profit=31,538.36
+[RUN 00113] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 99/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.07, volume_proportion=1.8]
+           -> done in 2.48 s | score=1.355 | return=16.50% | max DD=-19.61% | profit=16,497.28
+[RUN 00114] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 100/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.07, volume_proportion=2.0]
+           -> done in 2.44 s | score=2.338 | return=28.46% | max DD=-18.19% | profit=28,455.10
+[RUN 00115] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 101/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.07, volume_proportion=2.2]
+           -> done in 4.23 s | score=0.997 | return=11.79% | max DD=-18.92% | profit=11,789.83
+[RUN 00116] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 102/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.07, volume_proportion=2.5]
+           -> done in 2.43 s | score=1.927 | return=23.24% | max DD=-18.92% | profit=23,235.59
+[RUN 00117] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 103/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.08, volume_proportion=1.3]
+           -> done in 2.43 s | score=2.313 | return=27.86% | max DD=-17.10% | profit=27,861.54
+[RUN 00118] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 104/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.08, volume_proportion=1.5]
+           -> done in 2.78 s | score=3.087 | return=37.94% | max DD=-17.94% | profit=37,936.88
+[RUN 00119] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 105/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.08, volume_proportion=1.8]
+           -> done in 2.40 s | score=1.774 | return=21.49% | max DD=-18.12% | profit=21,489.28
+[RUN 00120] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 106/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.08, volume_proportion=2.0]
+           -> done in 2.41 s | score=1.522 | return=18.49% | max DD=-19.00% | profit=18,490.59
+[RUN 00121] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 107/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.08, volume_proportion=2.2]
+           -> done in 2.42 s | score=3.139 | return=38.25% | max DD=-17.41% | profit=38,247.82
+[RUN 00122] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 108/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.3, pct_change=0.08, volume_proportion=2.5]
+           -> done in 2.46 s | score=2.927 | return=35.56% | max DD=-17.41% | profit=35,563.78
+[RUN 00123] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 109/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.03, volume_proportion=1.3]
+           -> done in 2.39 s | score=2.291 | return=28.15% | max DD=-18.04% | profit=28,146.20
+[RUN 00124] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 110/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.03, volume_proportion=1.5]
+           -> done in 2.51 s | score=2.891 | return=35.65% | max DD=-18.06% | profit=35,647.63
+[RUN 00125] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 111/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.03, volume_proportion=1.8]
+           -> done in 2.65 s | score=2.113 | return=24.70% | max DD=-15.96% | profit=24,696.18
+[RUN 00126] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 112/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.03, volume_proportion=2.0]
+           -> done in 2.39 s | score=1.918 | return=22.72% | max DD=-17.12% | profit=22,717.07
+[RUN 00127] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 113/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.03, volume_proportion=2.2]
+           -> done in 2.41 s | score=1.505 | return=17.44% | max DD=-16.79% | profit=17,439.02
+[RUN 00128] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 114/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.03, volume_proportion=2.5]
+           -> done in 2.42 s | score=2.362 | return=27.49% | max DD=-14.79% | profit=27,491.06
+[RUN 00129] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 115/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.04, volume_proportion=1.3]
+           -> done in 2.42 s | score=2.816 | return=35.71% | max DD=-20.42% | profit=35,713.57
+[RUN 00130] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 116/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.04, volume_proportion=1.5]
+           -> done in 2.50 s | score=3.330 | return=41.65% | max DD=-18.45% | profit=41,649.85
+[RUN 00131] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 117/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.04, volume_proportion=1.8]
+           -> done in 2.44 s | score=2.395 | return=28.03% | max DD=-15.30% | profit=28,027.45
+[RUN 00132] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 118/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.04, volume_proportion=2.0]
+           -> done in 2.44 s | score=2.314 | return=27.23% | max DD=-15.98% | profit=27,227.41
+[RUN 00133] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 119/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.04, volume_proportion=2.2]
+           -> done in 2.45 s | score=2.371 | return=27.76% | max DD=-16.17% | profit=27,755.25
+[RUN 00134] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 120/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.04, volume_proportion=2.5]
+           -> done in 2.40 s | score=2.165 | return=25.64% | max DD=-16.94% | profit=25,635.46
+[RUN 00135] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 121/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.05, volume_proportion=1.3]
+           -> done in 2.41 s | score=1.841 | return=22.77% | max DD=-19.24% | profit=22,765.49
+[RUN 00136] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 122/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.05, volume_proportion=1.5]
+           -> done in 2.53 s | score=2.386 | return=30.60% | max DD=-21.69% | profit=30,600.39
+[RUN 00137] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 123/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.05, volume_proportion=1.8]
+           -> done in 2.39 s | score=1.524 | return=19.24% | max DD=-21.09% | profit=19,238.33
+[RUN 00138] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 124/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.05, volume_proportion=2.0]
+           -> done in 2.39 s | score=0.604 | return=7.76% | max DD=-20.86% | profit=7,763.96
+[RUN 00139] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 125/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.05, volume_proportion=2.2]
+           -> done in 2.41 s | score=2.056 | return=24.58% | max DD=-17.74% | profit=24,580.20
+[RUN 00140] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 126/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.05, volume_proportion=2.5]
+           -> done in 2.44 s | score=1.382 | return=16.24% | max DD=-17.74% | profit=16,241.30
+[RUN 00141] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 127/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.06, volume_proportion=1.3]
+           -> done in 2.47 s | score=2.423 | return=29.61% | max DD=-17.80% | profit=29,607.70
+[RUN 00142] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 128/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.06, volume_proportion=1.5]
+           -> done in 5.24 s | score=2.081 | return=25.65% | max DD=-19.37% | profit=25,646.34
+[RUN 00143] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 129/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.06, volume_proportion=1.8]
+           -> done in 2.42 s | score=3.121 | return=37.56% | max DD=-15.50% | profit=37,555.19
+[RUN 00144] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 130/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.06, volume_proportion=2.0]
+           -> done in 2.41 s | score=3.186 | return=38.04% | max DD=-14.84% | profit=38,040.73
+[RUN 00145] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 131/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.06, volume_proportion=2.2]
+           -> done in 2.42 s | score=2.851 | return=34.23% | max DD=-16.32% | profit=34,228.47
+[RUN 00146] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 132/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.06, volume_proportion=2.5]
+           -> done in 2.42 s | score=2.992 | return=36.09% | max DD=-16.32% | profit=36,090.31
+[RUN 00147] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 133/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.07, volume_proportion=1.3]
+           -> done in 2.74 s | score=3.144 | return=39.07% | max DD=-18.75% | profit=39,074.80
+[RUN 00148] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 134/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.07, volume_proportion=1.5]
+           -> done in 2.66 s | score=2.185 | return=26.69% | max DD=-18.57% | profit=26,685.95
+[RUN 00149] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 135/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.07, volume_proportion=1.8]
+           -> done in 2.39 s | score=1.696 | return=20.73% | max DD=-19.61% | profit=20,733.46
+[RUN 00150] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 136/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.07, volume_proportion=2.0]
+           -> done in 2.45 s | score=2.286 | return=27.69% | max DD=-18.19% | profit=27,692.72
+[RUN 00151] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 137/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.07, volume_proportion=2.2]
+           -> done in 2.47 s | score=0.997 | return=11.79% | max DD=-18.92% | profit=11,789.83
+[RUN 00152] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 138/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.07, volume_proportion=2.5]
+           -> done in 2.42 s | score=1.927 | return=23.24% | max DD=-18.92% | profit=23,235.59
+[RUN 00153] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 139/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.08, volume_proportion=1.3]
+           -> done in 2.53 s | score=2.775 | return=33.91% | max DD=-17.55% | profit=33,909.33
+[RUN 00154] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 140/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.08, volume_proportion=1.5]
+           -> done in 2.48 s | score=2.078 | return=24.89% | max DD=-17.54% | profit=24,894.23
+[RUN 00155] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 141/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.08, volume_proportion=1.8]
+           -> done in 2.29 s | score=1.388 | return=16.60% | max DD=-18.58% | profit=16,595.44
+[RUN 00156] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 142/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.08, volume_proportion=2.0]
+           -> done in 2.27 s | score=1.930 | return=23.43% | max DD=-19.00% | profit=23,426.85
+[RUN 00157] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 143/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.08, volume_proportion=2.2]
+           -> done in 2.52 s | score=3.139 | return=38.25% | max DD=-17.41% | profit=38,247.82
+[RUN 00158] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 144/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.4, pct_change=0.08, volume_proportion=2.5]
+           -> done in 2.32 s | score=2.927 | return=35.56% | max DD=-17.41% | profit=35,563.78
+[RUN 00159] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 145/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.03, volume_proportion=1.3]
+           -> done in 2.47 s | score=1.914 | return=23.11% | max DD=-17.70% | profit=23,111.02
+[RUN 00160] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 146/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.03, volume_proportion=1.5]
+           -> done in 2.64 s | score=2.017 | return=25.77% | max DD=-21.92% | profit=25,774.63
+[RUN 00161] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 147/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.03, volume_proportion=1.8]
+           -> done in 2.42 s | score=2.324 | return=28.66% | max DD=-19.19% | profit=28,656.14
+[RUN 00162] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 148/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.03, volume_proportion=2.0]
+           -> done in 2.31 s | score=2.078 | return=24.58% | max DD=-17.43% | profit=24,583.12
+[RUN 00163] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 149/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.03, volume_proportion=2.2]
+           -> done in 2.30 s | score=2.288 | return=27.08% | max DD=-15.95% | profit=27,080.74
+[RUN 00164] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 150/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.03, volume_proportion=2.5]
+           -> done in 2.31 s | score=1.696 | return=19.80% | max DD=-17.21% | profit=19,802.24
+[RUN 00165] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 151/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.04, volume_proportion=1.3]
+           -> done in 2.23 s | score=1.625 | return=19.83% | max DD=-18.61% | profit=19,825.87
+[RUN 00166] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 152/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.04, volume_proportion=1.5]
+           -> done in 2.32 s | score=2.340 | return=28.66% | max DD=-18.48% | profit=28,662.95
+[RUN 00167] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 153/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.04, volume_proportion=1.8]
+           -> done in 2.22 s | score=2.610 | return=31.48% | max DD=-16.58% | profit=31,484.83
+[RUN 00168] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 154/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.04, volume_proportion=2.0]
+           -> done in 2.57 s | score=1.541 | return=17.89% | max DD=-17.03% | profit=17,888.95
+[RUN 00169] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 155/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.04, volume_proportion=2.2]
+           -> done in 2.37 s | score=2.970 | return=35.50% | max DD=-15.67% | profit=35,501.50
+[RUN 00170] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 156/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.04, volume_proportion=2.5]
+           -> done in 2.22 s | score=2.755 | return=32.23% | max DD=-14.35% | profit=32,232.63
+[RUN 00171] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 157/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.05, volume_proportion=1.3]
+           -> done in 2.18 s | score=1.341 | return=16.64% | max DD=-19.95% | profit=16,645.00
+[RUN 00172] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 158/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.05, volume_proportion=1.5]
+           -> done in 2.23 s | score=1.531 | return=19.19% | max DD=-20.40% | profit=19,194.71
+[RUN 00173] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 159/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.05, volume_proportion=1.8]
+           -> done in 2.25 s | score=2.091 | return=25.56% | max DD=-18.66% | profit=25,557.86
+[RUN 00174] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 160/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.05, volume_proportion=2.0]
+           -> done in 2.16 s | score=2.114 | return=26.48% | max DD=-20.51% | profit=26,477.83
+[RUN 00175] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 161/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.05, volume_proportion=2.2]
+           -> done in 2.12 s | score=2.448 | return=30.12% | max DD=-19.32% | profit=30,121.99
+[RUN 00176] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 162/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.05, volume_proportion=2.5]
+           -> done in 4.79 s | score=0.677 | return=8.26% | max DD=-19.69% | profit=8,259.31
+[RUN 00177] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 163/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.06, volume_proportion=1.3]
+           -> done in 2.37 s | score=2.913 | return=36.62% | max DD=-19.90% | profit=36,622.35
+[RUN 00178] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 164/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.06, volume_proportion=1.5]
+           -> done in 2.28 s | score=2.505 | return=30.89% | max DD=-18.68% | profit=30,885.49
+[RUN 00179] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 165/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.06, volume_proportion=1.8]
+           -> done in 2.10 s | score=2.238 | return=27.80% | max DD=-19.94% | profit=27,799.82
+[RUN 00180] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 166/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.06, volume_proportion=2.0]
+           -> done in 2.16 s | score=2.290 | return=28.43% | max DD=-19.94% | profit=28,432.45
+[RUN 00181] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 167/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.06, volume_proportion=2.2]
+           -> done in 2.14 s | score=1.890 | return=22.96% | max DD=-19.29% | profit=22,962.14
+[RUN 00182] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 168/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.06, volume_proportion=2.5]
+           -> done in 2.06 s | score=1.083 | return=13.24% | max DD=-19.69% | profit=13,244.78
+[RUN 00183] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 169/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.07, volume_proportion=1.3]
+           -> done in 2.15 s | score=2.783 | return=34.29% | max DD=-18.75% | profit=34,287.19
+[RUN 00184] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 170/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.07, volume_proportion=1.5]
+           -> done in 2.31 s | score=2.185 | return=26.69% | max DD=-18.57% | profit=26,685.95
+[RUN 00185] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 171/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.07, volume_proportion=1.8]
+           -> done in 2.32 s | score=1.005 | return=12.15% | max DD=-19.61% | profit=12,147.68
+[RUN 00186] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 172/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.07, volume_proportion=2.0]
+           -> done in 2.19 s | score=2.250 | return=27.30% | max DD=-18.19% | profit=27,301.49
+[RUN 00187] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 173/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.07, volume_proportion=2.2]
+           -> done in 2.12 s | score=0.997 | return=11.79% | max DD=-18.92% | profit=11,789.83
+[RUN 00188] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 174/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.07, volume_proportion=2.5]
+           -> done in 2.19 s | score=1.927 | return=23.24% | max DD=-18.92% | profit=23,235.59
+[RUN 00189] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 175/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.08, volume_proportion=1.3]
+           -> done in 2.28 s | score=2.581 | return=31.26% | max DD=-17.10% | profit=31,258.21
+[RUN 00190] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 176/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.08, volume_proportion=1.5]
+           -> done in 2.30 s | score=3.051 | return=37.25% | max DD=-17.71% | profit=37,245.65
+[RUN 00191] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 177/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.08, volume_proportion=1.8]
+           -> done in 2.21 s | score=1.388 | return=16.60% | max DD=-18.58% | profit=16,595.44
+[RUN 00192] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 178/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.08, volume_proportion=2.0]
+           -> done in 2.39 s | score=1.372 | return=16.56% | max DD=-19.00% | profit=16,564.35
+[RUN 00193] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 179/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.08, volume_proportion=2.2]
+           -> done in 2.25 s | score=3.139 | return=38.25% | max DD=-17.41% | profit=38,247.82
+[RUN 00194] STAGE 2/2 | subset 1/1 | strategy 3/12 VolumeSurgeMomentumStrategy | variant 180/180 | VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.08, volume_proportion=2.5]
+           -> done in 2.12 s | score=2.927 | return=35.56% | max DD=-17.41% | profit=35,563.78
+[STAGE 2/2] Subset 1: best VolumeSurgeMomentumStrategy -> score=3.690 | VolumeSurgeMomentumStrategy[buy_parameter=0.2, pct_change=0.04, volume_proportion=1.8]
+[STAGE 2/2] Subset 1/1 | strategy 4/12: LoserToWinnerRebalanceStrategy | grid 180 variants | MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+MovingAverageCrossoverStrategy+TwoBarContinuationStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+StopLossStrategy+TakeProfitStrategy
+[RUN 00195] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 1/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.1, loss_limit=0.9]
+           -> done in 2.16 s | score=1.383 | return=16.95% | max DD=-19.96% | profit=16,948.94
+[RUN 00196] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 2/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.1, loss_limit=0.92]
+           -> done in 2.19 s | score=2.274 | return=28.30% | max DD=-19.96% | profit=28,304.20
+[RUN 00197] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 3/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.1, loss_limit=0.93]
+           -> done in 2.18 s | score=1.898 | return=23.50% | max DD=-19.96% | profit=23,497.93
+[RUN 00198] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 4/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.1, loss_limit=0.95]
+           -> done in 2.27 s | score=1.166 | return=14.31% | max DD=-20.05% | profit=14,314.55
+[RUN 00199] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 5/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.1, loss_limit=0.97]
+           -> done in 2.37 s | score=1.840 | return=22.39% | max DD=-19.16% | profit=22,394.25
+[RUN 00200] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 6/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.1, loss_limit=0.98]
+           -> done in 2.34 s | score=1.966 | return=23.16% | max DD=-17.50% | profit=23,161.19
+[RUN 00201] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 7/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.2, loss_limit=0.9]
+           -> done in 2.19 s | score=1.713 | return=21.02% | max DD=-19.96% | profit=21,022.34
+[RUN 00202] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 8/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.2, loss_limit=0.92]
+           -> done in 2.25 s | score=2.495 | return=30.98% | max DD=-19.96% | profit=30,977.00
+[RUN 00203] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 9/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.2, loss_limit=0.93]
+           -> done in 2.11 s | score=1.688 | return=20.83% | max DD=-19.96% | profit=20,827.48
+[RUN 00204] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 10/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.2, loss_limit=0.95]
+           -> done in 2.11 s | score=1.741 | return=21.61% | max DD=-20.05% | profit=21,611.51
+[RUN 00205] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 11/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.2, loss_limit=0.97]
+           -> done in 2.29 s | score=2.383 | return=28.64% | max DD=-17.90% | profit=28,635.72
+[RUN 00206] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 12/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.2, loss_limit=0.98]
+           -> done in 2.43 s | score=2.836 | return=34.26% | max DD=-17.65% | profit=34,259.76
+[RUN 00207] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 13/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.3, loss_limit=0.9]
+           -> done in 2.22 s | score=1.713 | return=21.02% | max DD=-19.96% | profit=21,022.34
+[RUN 00208] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 14/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.3, loss_limit=0.92]
+           -> done in 2.17 s | score=2.238 | return=27.89% | max DD=-19.96% | profit=27,893.68
+[RUN 00209] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 15/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.3, loss_limit=0.93]
+           -> done in 2.16 s | score=1.145 | return=14.11% | max DD=-19.96% | profit=14,106.84
+[RUN 00210] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 16/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.3, loss_limit=0.95]
+           -> done in 2.13 s | score=1.672 | return=20.43% | max DD=-20.05% | profit=20,431.93
+[RUN 00211] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 17/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.3, loss_limit=0.97]
+           -> done in 2.21 s | score=2.546 | return=30.88% | max DD=-18.31% | profit=30,883.20
+[RUN 00212] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 18/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.3, loss_limit=0.98]
+           -> done in 2.78 s | score=2.821 | return=33.75% | max DD=-16.68% | profit=33,745.71
+[RUN 00213] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 19/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.4, loss_limit=0.9]
+           -> done in 2.23 s | score=1.713 | return=21.02% | max DD=-19.96% | profit=21,022.34
+[RUN 00214] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 20/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.4, loss_limit=0.92]
+           -> done in 2.20 s | score=2.238 | return=27.89% | max DD=-19.96% | profit=27,893.68
+[RUN 00215] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 21/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.4, loss_limit=0.93]
+           -> done in 2.34 s | score=1.145 | return=14.11% | max DD=-19.96% | profit=14,106.84
+[RUN 00216] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 22/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.4, loss_limit=0.95]
+           -> done in 2.23 s | score=1.672 | return=20.43% | max DD=-20.05% | profit=20,431.93
+[RUN 00217] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 23/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.4, loss_limit=0.97]
+           -> done in 2.23 s | score=2.423 | return=29.26% | max DD=-18.31% | profit=29,259.25
+[RUN 00218] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 24/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.4, loss_limit=0.98]
+           -> done in 5.56 s | score=3.036 | return=36.55% | max DD=-16.70% | profit=36,546.43
+[RUN 00219] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 25/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.5, loss_limit=0.9]
+           -> done in 2.25 s | score=1.713 | return=21.02% | max DD=-19.96% | profit=21,022.34
+[RUN 00220] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 26/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.5, loss_limit=0.92]
+           -> done in 2.24 s | score=2.238 | return=27.89% | max DD=-19.96% | profit=27,893.68
+[RUN 00221] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 27/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.5, loss_limit=0.93]
+           -> done in 2.23 s | score=1.145 | return=14.11% | max DD=-19.96% | profit=14,106.84
+[RUN 00222] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 28/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.5, loss_limit=0.95]
+           -> done in 2.16 s | score=1.672 | return=20.43% | max DD=-20.05% | profit=20,431.93
+[RUN 00223] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 29/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.5, loss_limit=0.97]
+           -> done in 2.32 s | score=2.423 | return=29.26% | max DD=-18.31% | profit=29,259.25
+[RUN 00224] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 30/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.4, run_profit=1.5, loss_limit=0.98]
+           -> done in 2.66 s | score=3.036 | return=36.55% | max DD=-16.70% | profit=36,546.43
+[RUN 00225] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 31/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.1, loss_limit=0.9]
+           -> done in 2.26 s | score=1.759 | return=21.61% | max DD=-19.96% | profit=21,612.18
+[RUN 00226] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 32/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.1, loss_limit=0.92]
+           -> done in 2.22 s | score=2.211 | return=27.48% | max DD=-19.96% | profit=27,477.34
+[RUN 00227] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 33/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.1, loss_limit=0.93]
+           -> done in 2.24 s | score=1.412 | return=17.21% | max DD=-19.48% | profit=17,211.02
+[RUN 00228] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 34/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.1, loss_limit=0.95]
+           -> done in 2.25 s | score=1.212 | return=14.73% | max DD=-19.60% | profit=14,726.14
+[RUN 00229] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 35/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.1, loss_limit=0.97]
+           -> done in 2.29 s | score=2.783 | return=33.39% | max DD=-16.21% | profit=33,390.04
+[RUN 00230] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 36/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.1, loss_limit=0.98]
+           -> done in 2.59 s | score=2.738 | return=34.09% | max DD=-19.52% | profit=34,088.05
+[RUN 00231] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 37/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.2, loss_limit=0.9]
+           -> done in 2.23 s | score=1.896 | return=23.41% | max DD=-19.96% | profit=23,406.64
+[RUN 00232] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 38/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.2, loss_limit=0.92]
+           -> done in 2.31 s | score=2.125 | return=26.19% | max DD=-19.96% | profit=26,188.54
+[RUN 00233] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 39/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.2, loss_limit=0.93]
+           -> done in 2.38 s | score=1.644 | return=20.19% | max DD=-19.48% | profit=20,194.39
+[RUN 00234] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 40/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.2, loss_limit=0.95]
+           -> done in 2.28 s | score=2.861 | return=35.48% | max DD=-19.66% | profit=35,483.98
+[RUN 00235] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 41/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.2, loss_limit=0.97]
+           -> done in 2.28 s | score=1.893 | return=22.29% | max DD=-17.28% | profit=22,293.65
+[RUN 00236] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 42/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.2, loss_limit=0.98]
+           -> done in 2.73 s | score=2.723 | return=33.37% | max DD=-18.91% | profit=33,367.89
+[RUN 00237] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 43/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.3, loss_limit=0.9]
+           -> done in 2.43 s | score=1.896 | return=23.41% | max DD=-19.96% | profit=23,406.64
+[RUN 00238] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 44/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.3, loss_limit=0.92]
+           -> done in 2.25 s | score=1.875 | return=23.18% | max DD=-19.96% | profit=23,179.30
+[RUN 00239] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 45/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.3, loss_limit=0.93]
+           -> done in 2.20 s | score=1.644 | return=20.19% | max DD=-19.48% | profit=20,194.39
+[RUN 00240] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 46/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.3, loss_limit=0.95]
+           -> done in 2.31 s | score=2.735 | return=34.45% | max DD=-20.81% | profit=34,445.04
+[RUN 00241] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 47/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.3, loss_limit=0.97]
+           -> done in 2.39 s | score=2.262 | return=26.72% | max DD=-17.06% | profit=26,722.77
+[RUN 00242] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 48/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.3, loss_limit=0.98]
+           -> done in 2.33 s | score=3.584 | return=43.75% | max DD=-17.14% | profit=43,749.23
+[RUN 00243] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 49/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.4, loss_limit=0.9]
+           -> done in 2.52 s | score=1.896 | return=23.41% | max DD=-19.96% | profit=23,406.64
+[RUN 00244] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 50/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.4, loss_limit=0.92]
+           -> done in 2.20 s | score=1.875 | return=23.18% | max DD=-19.96% | profit=23,179.30
+[RUN 00245] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 51/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.4, loss_limit=0.93]
+           -> done in 2.20 s | score=1.644 | return=20.19% | max DD=-19.48% | profit=20,194.39
+[RUN 00246] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 52/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.4, loss_limit=0.95]
+           -> done in 2.42 s | score=2.248 | return=28.14% | max DD=-20.81% | profit=28,137.22
+[RUN 00247] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 53/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.4, loss_limit=0.97]
+           -> done in 2.29 s | score=2.262 | return=26.72% | max DD=-17.06% | profit=26,722.77
+[RUN 00248] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 54/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.4, loss_limit=0.98]
+           -> done in 2.65 s | score=3.169 | return=38.59% | max DD=-17.14% | profit=38,585.42
+[RUN 00249] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 55/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.5, loss_limit=0.9]
+           -> done in 2.48 s | score=1.896 | return=23.41% | max DD=-19.96% | profit=23,406.64
+[RUN 00250] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 56/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.5, loss_limit=0.92]
+           -> done in 2.30 s | score=1.875 | return=23.18% | max DD=-19.96% | profit=23,179.30
+[RUN 00251] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 57/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.5, loss_limit=0.93]
+           -> done in 2.20 s | score=1.644 | return=20.19% | max DD=-19.48% | profit=20,194.39
+[RUN 00252] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 58/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.5, loss_limit=0.95]
+           -> done in 2.34 s | score=2.248 | return=28.14% | max DD=-20.81% | profit=28,137.22
+[RUN 00253] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 59/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.5, loss_limit=0.97]
+           -> done in 2.38 s | score=2.262 | return=26.72% | max DD=-17.06% | profit=26,722.77
+[RUN 00254] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 60/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.5, loss_limit=0.98]
+           -> done in 2.34 s | score=3.169 | return=38.59% | max DD=-17.14% | profit=38,585.42
+[RUN 00255] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 61/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.1, loss_limit=0.9]
+           -> done in 2.56 s | score=2.184 | return=26.97% | max DD=-19.96% | profit=26,969.91
+[RUN 00256] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 62/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.1, loss_limit=0.92]
+           -> done in 2.46 s | score=2.314 | return=28.59% | max DD=-19.96% | profit=28,591.96
+[RUN 00257] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 63/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.1, loss_limit=0.93]
+           -> done in 2.31 s | score=1.764 | return=21.55% | max DD=-19.48% | profit=21,548.51
+[RUN 00258] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 64/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.1, loss_limit=0.95]
+           -> done in 2.31 s | score=2.582 | return=32.04% | max DD=-19.44% | profit=32,043.28
+[RUN 00259] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 65/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.1, loss_limit=0.97]
+           -> done in 2.32 s | score=1.613 | return=18.84% | max DD=-17.09% | profit=18,841.53
+[RUN 00260] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 66/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.1, loss_limit=0.98]
+           -> done in 2.32 s | score=2.761 | return=33.68% | max DD=-17.49% | profit=33,679.16
+[RUN 00261] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 67/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.2, loss_limit=0.9]
+           -> done in 2.53 s | score=1.896 | return=23.41% | max DD=-19.96% | profit=23,406.64
+[RUN 00262] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 68/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.2, loss_limit=0.92]
+           -> done in 3.04 s | score=1.945 | return=24.00% | max DD=-19.96% | profit=24,003.65
+[RUN 00263] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 69/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.2, loss_limit=0.93]
+           -> done in 2.80 s | score=2.057 | return=25.43% | max DD=-19.48% | profit=25,429.38
+[RUN 00264] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 70/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.2, loss_limit=0.95]
+           -> done in 2.74 s | score=1.784 | return=22.22% | max DD=-20.31% | profit=22,216.94
+[RUN 00265] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 71/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.2, loss_limit=0.97]
+           -> done in 3.18 s | score=1.172 | return=14.08% | max DD=-19.19% | profit=14,076.05
+[RUN 00266] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 72/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.2, loss_limit=0.98]
+           -> done in 2.73 s | score=2.566 | return=31.30% | max DD=-18.65% | profit=31,298.09
+[RUN 00267] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 73/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.3, loss_limit=0.9]
+           -> done in 2.46 s | score=1.896 | return=23.41% | max DD=-19.96% | profit=23,406.64
+[RUN 00268] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 74/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.3, loss_limit=0.92]
+           -> done in 2.58 s | score=2.267 | return=28.31% | max DD=-19.96% | profit=28,308.21
+[RUN 00269] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 75/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.3, loss_limit=0.93]
+           -> done in 6.40 s | score=2.018 | return=25.02% | max DD=-19.48% | profit=25,016.96
+[RUN 00270] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 76/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.3, loss_limit=0.95]
+           -> done in 2.36 s | score=2.104 | return=25.49% | max DD=-18.42% | profit=25,494.25
+[RUN 00271] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 77/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.3, loss_limit=0.97]
+           -> done in 2.54 s | score=1.417 | return=16.71% | max DD=-18.65% | profit=16,715.00
+[RUN 00272] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 78/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.3, loss_limit=0.98]
+           -> done in 2.67 s | score=3.038 | return=36.47% | max DD=-16.50% | profit=36,466.48
+[RUN 00273] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 79/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.4, loss_limit=0.9]
+           -> done in 2.39 s | score=1.896 | return=23.41% | max DD=-19.96% | profit=23,406.64
+[RUN 00274] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 80/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.4, loss_limit=0.92]
+           -> done in 2.46 s | score=2.267 | return=28.31% | max DD=-19.96% | profit=28,308.21
+[RUN 00275] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 81/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.4, loss_limit=0.93]
+           -> done in 2.86 s | score=2.018 | return=25.02% | max DD=-19.48% | profit=25,016.96
+[RUN 00276] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 82/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.4, loss_limit=0.95]
+           -> done in 2.67 s | score=2.477 | return=30.40% | max DD=-18.81% | profit=30,399.99
+[RUN 00277] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 83/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.4, loss_limit=0.97]
+           -> done in 2.96 s | score=2.477 | return=30.01% | max DD=-18.66% | profit=30,014.44
+[RUN 00278] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 84/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.4, loss_limit=0.98]
+           -> done in 2.52 s | score=2.633 | return=31.07% | max DD=-16.04% | profit=31,068.77
+[RUN 00279] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 85/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.5, loss_limit=0.9]
+           -> done in 2.33 s | score=1.896 | return=23.41% | max DD=-19.96% | profit=23,406.64
+[RUN 00280] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 86/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.5, loss_limit=0.92]
+           -> done in 2.48 s | score=2.267 | return=28.31% | max DD=-19.96% | profit=28,308.21
+[RUN 00281] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 87/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.5, loss_limit=0.93]
+           -> done in 2.45 s | score=2.018 | return=25.02% | max DD=-19.48% | profit=25,016.96
+[RUN 00282] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 88/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.5, loss_limit=0.95]
+           -> done in 2.49 s | score=2.477 | return=30.40% | max DD=-18.81% | profit=30,399.99
+[RUN 00283] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 89/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.5, loss_limit=0.97]
+           -> done in 2.68 s | score=2.477 | return=30.01% | max DD=-18.66% | profit=30,014.44
+[RUN 00284] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 90/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.6, run_profit=1.5, loss_limit=0.98]
+           -> done in 2.40 s | score=3.169 | return=37.78% | max DD=-16.03% | profit=37,775.94
+[RUN 00285] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 91/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.1, loss_limit=0.9]
+           -> done in 2.36 s | score=2.169 | return=26.81% | max DD=-19.96% | profit=26,813.69
+[RUN 00286] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 92/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.1, loss_limit=0.92]
+           -> done in 2.39 s | score=1.779 | return=22.01% | max DD=-19.96% | profit=22,007.32
+[RUN 00287] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 93/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.1, loss_limit=0.93]
+           -> done in 2.39 s | score=1.777 | return=21.83% | max DD=-19.48% | profit=21,829.38
+[RUN 00288] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 94/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.1, loss_limit=0.95]
+           -> done in 2.45 s | score=1.829 | return=22.15% | max DD=-19.03% | profit=22,150.90
+[RUN 00289] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 95/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.1, loss_limit=0.97]
+           -> done in 2.57 s | score=2.903 | return=34.83% | max DD=-16.48% | profit=34,826.26
+[RUN 00290] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 96/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.1, loss_limit=0.98]
+           -> done in 2.43 s | score=3.232 | return=39.31% | max DD=-16.59% | profit=39,306.02
+[RUN 00291] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 97/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.2, loss_limit=0.9]
+           -> done in 2.30 s | score=1.896 | return=23.41% | max DD=-19.96% | profit=23,406.64
+[RUN 00292] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 98/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.2, loss_limit=0.92]
+           -> done in 2.35 s | score=1.617 | return=20.41% | max DD=-21.17% | profit=20,414.06
+[RUN 00293] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 99/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.2, loss_limit=0.93]
+           -> done in 2.32 s | score=1.555 | return=19.18% | max DD=-19.48% | profit=19,178.07
+[RUN 00294] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 100/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.2, loss_limit=0.95]
+           -> done in 2.36 s | score=2.795 | return=34.50% | max DD=-19.07% | profit=34,502.13
+[RUN 00295] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 101/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.2, loss_limit=0.97]
+           -> done in 2.60 s | score=2.010 | return=23.24% | max DD=-16.42% | profit=23,241.54
+[RUN 00296] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 102/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.2, loss_limit=0.98]
+           -> done in 2.57 s | score=2.568 | return=31.58% | max DD=-19.21% | profit=31,575.65
+[RUN 00297] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 103/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.3, loss_limit=0.9]
+           -> done in 2.32 s | score=1.896 | return=23.41% | max DD=-19.96% | profit=23,406.64
+[RUN 00298] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 104/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.3, loss_limit=0.92]
+           -> done in 2.52 s | score=2.126 | return=26.49% | max DD=-19.96% | profit=26,494.65
+[RUN 00299] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 105/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.3, loss_limit=0.93]
+           -> done in 2.28 s | score=1.407 | return=17.31% | max DD=-19.48% | profit=17,309.93
+[RUN 00300] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 106/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.3, loss_limit=0.95]
+           -> done in 2.26 s | score=1.117 | return=13.87% | max DD=-20.20% | profit=13,866.22
+[RUN 00301] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 107/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.3, loss_limit=0.97]
+           -> done in 2.39 s | score=3.244 | return=38.74% | max DD=-16.37% | profit=38,736.67
+[RUN 00302] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 108/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.3, loss_limit=0.98]
+           -> done in 2.91 s | score=3.237 | return=38.96% | max DD=-16.04% | profit=38,956.61
+[RUN 00303] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 109/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.4, loss_limit=0.9]
+           -> done in 1.98 s | score=1.896 | return=23.41% | max DD=-19.96% | profit=23,406.64
+[RUN 00304] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 110/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.4, loss_limit=0.92]
+           -> done in 2.46 s | score=2.126 | return=26.49% | max DD=-19.96% | profit=26,494.65
+[RUN 00305] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 111/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.4, loss_limit=0.93]
+           -> done in 2.40 s | score=1.407 | return=17.31% | max DD=-19.48% | profit=17,309.93
+[RUN 00306] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 112/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.4, loss_limit=0.95]
+           -> done in 2.31 s | score=1.426 | return=16.78% | max DD=-18.26% | profit=16,777.80
+[RUN 00307] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 113/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.4, loss_limit=0.97]
+           -> done in 2.35 s | score=3.564 | return=43.08% | max DD=-16.66% | profit=43,083.98
+[RUN 00308] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 114/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.4, loss_limit=0.98]
+           -> done in 2.21 s | score=3.430 | return=41.17% | max DD=-15.21% | profit=41,165.88
+[RUN 00309] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 115/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.5, loss_limit=0.9]
+           -> done in 1.89 s | score=1.896 | return=23.41% | max DD=-19.96% | profit=23,406.64
+[RUN 00310] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 116/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.5, loss_limit=0.92]
+           -> done in 1.93 s | score=2.126 | return=26.49% | max DD=-19.96% | profit=26,494.65
+[RUN 00311] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 117/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.5, loss_limit=0.93]
+           -> done in 1.99 s | score=1.407 | return=17.31% | max DD=-19.48% | profit=17,309.93
+[RUN 00312] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 118/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.5, loss_limit=0.95]
+           -> done in 1.76 s | score=1.426 | return=16.78% | max DD=-18.26% | profit=16,777.80
+[RUN 00313] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 119/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.5, loss_limit=0.97]
+           -> done in 2.00 s | score=3.564 | return=43.08% | max DD=-16.66% | profit=43,083.98
+[RUN 00314] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 120/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.7, run_profit=1.5, loss_limit=0.98]
+           -> done in 2.53 s | score=2.925 | return=35.28% | max DD=-16.83% | profit=35,281.96
+[RUN 00315] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 121/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.1, loss_limit=0.9]
+           -> done in 1.76 s | score=1.911 | return=23.67% | max DD=-19.96% | profit=23,669.68
+[RUN 00316] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 122/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.1, loss_limit=0.92]
+           -> done in 1.87 s | score=1.779 | return=22.01% | max DD=-19.96% | profit=22,007.32
+[RUN 00317] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 123/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.1, loss_limit=0.93]
+           -> done in 1.78 s | score=1.768 | return=21.71% | max DD=-19.48% | profit=21,710.40
+[RUN 00318] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 124/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.1, loss_limit=0.95]
+           -> done in 1.91 s | score=2.374 | return=29.58% | max DD=-20.12% | profit=29,575.80
+[RUN 00319] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 125/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.1, loss_limit=0.97]
+           -> done in 1.90 s | score=1.984 | return=23.38% | max DD=-17.30% | profit=23,381.63
+[RUN 00320] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 126/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.1, loss_limit=0.98]
+           -> done in 2.08 s | score=2.631 | return=32.38% | max DD=-18.83% | profit=32,375.92
+[RUN 00321] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 127/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.2, loss_limit=0.9]
+           -> done in 1.88 s | score=1.896 | return=23.41% | max DD=-19.96% | profit=23,406.64
+[RUN 00322] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 128/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.2, loss_limit=0.92]
+           -> done in 1.91 s | score=1.617 | return=20.41% | max DD=-21.17% | profit=20,414.06
+[RUN 00323] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 129/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.2, loss_limit=0.93]
+           -> done in 1.99 s | score=1.555 | return=19.18% | max DD=-19.48% | profit=19,178.07
+[RUN 00324] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 130/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.2, loss_limit=0.95]
+           -> done in 2.09 s | score=2.444 | return=30.38% | max DD=-20.01% | profit=30,378.99
+[RUN 00325] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 131/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.2, loss_limit=0.97]
+           -> done in 1.93 s | score=2.493 | return=29.84% | max DD=-17.56% | profit=29,837.69
+[RUN 00326] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 132/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.2, loss_limit=0.98]
+           -> done in 1.94 s | score=2.882 | return=34.40% | max DD=-15.94% | profit=34,395.74
+[RUN 00327] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 133/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.3, loss_limit=0.9]
+           -> done in 1.97 s | score=1.896 | return=23.41% | max DD=-19.96% | profit=23,406.64
+[RUN 00328] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 134/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.3, loss_limit=0.92]
+           -> done in 1.98 s | score=2.126 | return=26.49% | max DD=-19.96% | profit=26,494.65
+[RUN 00329] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 135/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.3, loss_limit=0.93]
+           -> done in 1.85 s | score=1.407 | return=17.31% | max DD=-19.48% | profit=17,309.93
+[RUN 00330] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 136/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.3, loss_limit=0.95]
+           -> done in 1.92 s | score=1.058 | return=12.57% | max DD=-18.84% | profit=12,573.91
+[RUN 00331] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 137/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.3, loss_limit=0.97]
+           -> done in 2.15 s | score=1.868 | return=22.25% | max DD=-17.92% | profit=22,247.82
+[RUN 00332] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 138/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.3, loss_limit=0.98]
+           -> done in 13.98 s | score=3.297 | return=40.71% | max DD=-18.35% | profit=40,705.03
+[RUN 00333] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 139/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.4, loss_limit=0.9]
+           -> done in 2.26 s | score=1.896 | return=23.41% | max DD=-19.96% | profit=23,406.64
+[RUN 00334] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 140/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.4, loss_limit=0.92]
+           -> done in 1.91 s | score=2.126 | return=26.49% | max DD=-19.96% | profit=26,494.65
+[RUN 00335] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 141/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.4, loss_limit=0.93]
+           -> done in 1.84 s | score=1.407 | return=17.31% | max DD=-19.48% | profit=17,309.93
+[RUN 00336] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 142/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.4, loss_limit=0.95]
+           -> done in 1.81 s | score=1.854 | return=22.25% | max DD=-18.26% | profit=22,247.51
+[RUN 00337] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 143/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.4, loss_limit=0.97]
+           -> done in 2.01 s | score=1.767 | return=20.98% | max DD=-17.92% | profit=20,981.27
+[RUN 00338] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 144/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.4, loss_limit=0.98]
+           -> done in 1.90 s | score=3.558 | return=42.36% | max DD=-15.13% | profit=42,363.44
+[RUN 00339] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 145/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.5, loss_limit=0.9]
+           -> done in 1.90 s | score=1.896 | return=23.41% | max DD=-19.96% | profit=23,406.64
+[RUN 00340] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 146/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.5, loss_limit=0.92]
+           -> done in 2.01 s | score=2.126 | return=26.49% | max DD=-19.96% | profit=26,494.65
+[RUN 00341] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 147/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.5, loss_limit=0.93]
+           -> done in 1.86 s | score=1.407 | return=17.31% | max DD=-19.48% | profit=17,309.93
+[RUN 00342] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 148/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.5, loss_limit=0.95]
+           -> done in 1.94 s | score=1.854 | return=22.25% | max DD=-18.26% | profit=22,247.51
+[RUN 00343] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 149/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.5, loss_limit=0.97]
+           -> done in 1.82 s | score=1.767 | return=20.98% | max DD=-17.92% | profit=20,981.27
+[RUN 00344] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 150/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.8, run_profit=1.5, loss_limit=0.98]
+           -> done in 1.94 s | score=3.558 | return=42.36% | max DD=-15.13% | profit=42,363.44
+[RUN 00345] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 151/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.1, loss_limit=0.9]
+           -> done in 1.85 s | score=1.911 | return=23.67% | max DD=-19.96% | profit=23,669.68
+[RUN 00346] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 152/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.1, loss_limit=0.92]
+           -> done in 1.93 s | score=1.779 | return=22.01% | max DD=-19.96% | profit=22,007.32
+[RUN 00347] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 153/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.1, loss_limit=0.93]
+           -> done in 1.90 s | score=1.741 | return=21.33% | max DD=-19.48% | profit=21,331.97
+[RUN 00348] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 154/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.1, loss_limit=0.95]
+           -> done in 1.99 s | score=2.072 | return=25.46% | max DD=-19.50% | profit=25,456.41
+[RUN 00349] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 155/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.1, loss_limit=0.97]
+           -> done in 2.02 s | score=2.001 | return=24.76% | max DD=-19.74% | profit=24,757.90
+[RUN 00350] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 156/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.1, loss_limit=0.98]
+           -> done in 1.94 s | score=2.373 | return=29.17% | max DD=-18.40% | profit=29,167.49
+[RUN 00351] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 157/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.2, loss_limit=0.9]
+           -> done in 1.91 s | score=1.896 | return=23.41% | max DD=-19.96% | profit=23,406.64
+[RUN 00352] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 158/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.2, loss_limit=0.92]
+           -> done in 1.89 s | score=2.149 | return=26.77% | max DD=-19.96% | profit=26,774.95
+[RUN 00353] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 159/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.2, loss_limit=0.93]
+           -> done in 2.07 s | score=2.010 | return=24.87% | max DD=-19.48% | profit=24,865.37
+[RUN 00354] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 160/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.2, loss_limit=0.95]
+           -> done in 1.89 s | score=2.336 | return=29.03% | max DD=-20.01% | profit=29,026.96
+[RUN 00355] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 161/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.2, loss_limit=0.97]
+           -> done in 1.86 s | score=1.418 | return=16.69% | max DD=-18.52% | profit=16,692.59
+[RUN 00356] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 162/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.2, loss_limit=0.98]
+           -> done in 2.10 s | score=1.470 | return=17.21% | max DD=-17.27% | profit=17,207.74
+[RUN 00357] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 163/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.3, loss_limit=0.9]
+           -> done in 1.85 s | score=1.896 | return=23.41% | max DD=-19.96% | profit=23,406.64
+[RUN 00358] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 164/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.3, loss_limit=0.92]
+           -> done in 1.79 s | score=2.126 | return=26.49% | max DD=-19.96% | profit=26,494.65
+[RUN 00359] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 165/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.3, loss_limit=0.93]
+           -> done in 1.72 s | score=1.407 | return=17.31% | max DD=-19.48% | profit=17,309.93
+[RUN 00360] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 166/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.3, loss_limit=0.95]
+           -> done in 1.78 s | score=1.474 | return=17.58% | max DD=-18.26% | profit=17,583.08
+[RUN 00361] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 167/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.3, loss_limit=0.97]
+           -> done in 1.78 s | score=2.922 | return=35.02% | max DD=-16.61% | profit=35,023.48
+[RUN 00362] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 168/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.3, loss_limit=0.98]
+           -> done in 1.82 s | score=3.573 | return=43.71% | max DD=-17.38% | profit=43,713.66
+[RUN 00363] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 169/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.4, loss_limit=0.9]
+           -> done in 1.91 s | score=1.896 | return=23.41% | max DD=-19.96% | profit=23,406.64
+[RUN 00364] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 170/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.4, loss_limit=0.92]
+           -> done in 1.95 s | score=2.126 | return=26.49% | max DD=-19.96% | profit=26,494.65
+[RUN 00365] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 171/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.4, loss_limit=0.93]
+           -> done in 1.93 s | score=1.407 | return=17.31% | max DD=-19.48% | profit=17,309.93
+[RUN 00366] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 172/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.4, loss_limit=0.95]
+           -> done in 1.89 s | score=1.593 | return=18.92% | max DD=-18.26% | profit=18,918.93
+[RUN 00367] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 173/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.4, loss_limit=0.97]
+           -> done in 1.96 s | score=3.190 | return=38.62% | max DD=-16.61% | profit=38,617.33
+[RUN 00368] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 174/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.4, loss_limit=0.98]
+           -> done in 1.82 s | score=3.107 | return=37.42% | max DD=-16.27% | profit=37,417.23
+[RUN 00369] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 175/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.5, loss_limit=0.9]
+           -> done in 1.85 s | score=1.896 | return=23.41% | max DD=-19.96% | profit=23,406.64
+[RUN 00370] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 176/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.5, loss_limit=0.92]
+           -> done in 1.77 s | score=2.126 | return=26.49% | max DD=-19.96% | profit=26,494.65
+[RUN 00371] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 177/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.5, loss_limit=0.93]
+           -> done in 1.79 s | score=1.407 | return=17.31% | max DD=-19.48% | profit=17,309.93
+[RUN 00372] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 178/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.5, loss_limit=0.95]
+           -> done in 1.93 s | score=1.593 | return=18.92% | max DD=-18.26% | profit=18,918.93
+[RUN 00373] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 179/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.5, loss_limit=0.97]
+           -> done in 1.94 s | score=3.190 | return=38.62% | max DD=-16.61% | profit=38,617.33
+[RUN 00374] STAGE 2/2 | subset 1/1 | strategy 4/12 LoserToWinnerRebalanceStrategy | variant 180/180 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.9, run_profit=1.5, loss_limit=0.98]
+           -> done in 1.96 s | score=2.792 | return=33.11% | max DD=-16.02% | profit=33,113.75
+[STAGE 2/2] Subset 1: best LoserToWinnerRebalanceStrategy -> score=3.584 | LoserToWinnerRebalanceStrategy[adjust_lossing=0.5, run_profit=1.3, loss_limit=0.98]
+[STAGE 2/2] Subset 1/1 | strategy 5/12: MonthlyDipBuyStrategy | grid 48 variants | MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+MovingAverageCrossoverStrategy+TwoBarContinuationStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+StopLossStrategy+TakeProfitStrategy
+[RUN 00375] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 1/48 | MonthlyDipBuyStrategy[buy=0.1, buy_low=-0.25]
+           -> done in 1.89 s | score=2.107 | return=24.96% | max DD=-17.60% | profit=24,959.55
+[RUN 00376] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 2/48 | MonthlyDipBuyStrategy[buy=0.1, buy_low=-0.3]
+           -> done in 1.88 s | score=3.277 | return=40.01% | max DD=-17.69% | profit=40,006.53
+[RUN 00377] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 3/48 | MonthlyDipBuyStrategy[buy=0.1, buy_low=-0.35]
+           -> done in 1.85 s | score=2.954 | return=35.84% | max DD=-17.29% | profit=35,839.05
+[RUN 00378] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 4/48 | MonthlyDipBuyStrategy[buy=0.1, buy_low=-0.4]
+           -> done in 1.94 s | score=1.727 | return=20.81% | max DD=-19.18% | profit=20,809.78
+[RUN 00379] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 5/48 | MonthlyDipBuyStrategy[buy=0.1, buy_low=-0.45]
+           -> done in 1.90 s | score=1.781 | return=21.50% | max DD=-19.18% | profit=21,496.79
+[RUN 00380] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 6/48 | MonthlyDipBuyStrategy[buy=0.1, buy_low=-0.5]
+           -> done in 1.98 s | score=1.781 | return=21.50% | max DD=-19.18% | profit=21,496.79
+[RUN 00381] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 7/48 | MonthlyDipBuyStrategy[buy=0.1, buy_low=-0.55]
+           -> done in 2.01 s | score=1.745 | return=21.10% | max DD=-19.18% | profit=21,095.88
+[RUN 00382] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 8/48 | MonthlyDipBuyStrategy[buy=0.1, buy_low=-0.6]
+           -> done in 1.90 s | score=1.745 | return=21.10% | max DD=-19.18% | profit=21,095.88
+[RUN 00383] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 9/48 | MonthlyDipBuyStrategy[buy=0.15, buy_low=-0.25]
+           -> done in 1.98 s | score=2.504 | return=30.26% | max DD=-18.24% | profit=30,263.55
+[RUN 00384] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 10/48 | MonthlyDipBuyStrategy[buy=0.15, buy_low=-0.3]
+           -> done in 1.88 s | score=2.803 | return=34.11% | max DD=-18.19% | profit=34,105.45
+[RUN 00385] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 11/48 | MonthlyDipBuyStrategy[buy=0.15, buy_low=-0.35]
+           -> done in 1.89 s | score=2.501 | return=30.13% | max DD=-17.75% | profit=30,130.04
+[RUN 00386] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 12/48 | MonthlyDipBuyStrategy[buy=0.15, buy_low=-0.4]
+           -> done in 1.84 s | score=1.727 | return=20.81% | max DD=-19.18% | profit=20,809.78
+[RUN 00387] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 13/48 | MonthlyDipBuyStrategy[buy=0.15, buy_low=-0.45]
+           -> done in 1.76 s | score=1.781 | return=21.50% | max DD=-19.18% | profit=21,496.79
+[RUN 00388] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 14/48 | MonthlyDipBuyStrategy[buy=0.15, buy_low=-0.5]
+           -> done in 1.93 s | score=1.781 | return=21.50% | max DD=-19.18% | profit=21,496.79
+[RUN 00389] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 15/48 | MonthlyDipBuyStrategy[buy=0.15, buy_low=-0.55]
+           -> done in 1.85 s | score=1.745 | return=21.10% | max DD=-19.18% | profit=21,095.88
+[RUN 00390] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 16/48 | MonthlyDipBuyStrategy[buy=0.15, buy_low=-0.6]
+           -> done in 1.78 s | score=1.745 | return=21.10% | max DD=-19.18% | profit=21,095.88
+[RUN 00391] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 17/48 | MonthlyDipBuyStrategy[buy=0.2, buy_low=-0.25]
+           -> done in 1.85 s | score=3.075 | return=37.75% | max DD=-18.04% | profit=37,745.82
+[RUN 00392] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 18/48 | MonthlyDipBuyStrategy[buy=0.2, buy_low=-0.3]
+           -> done in 1.94 s | score=1.117 | return=13.87% | max DD=-20.20% | profit=13,866.22
+[RUN 00393] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 19/48 | MonthlyDipBuyStrategy[buy=0.2, buy_low=-0.35]
+           -> done in 1.80 s | score=3.273 | return=39.83% | max DD=-17.47% | profit=39,831.32
+[RUN 00394] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 20/48 | MonthlyDipBuyStrategy[buy=0.2, buy_low=-0.4]
+           -> done in 1.77 s | score=1.727 | return=20.81% | max DD=-19.18% | profit=20,809.78
+[RUN 00395] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 21/48 | MonthlyDipBuyStrategy[buy=0.2, buy_low=-0.45]
+           -> done in 1.91 s | score=1.781 | return=21.50% | max DD=-19.18% | profit=21,496.79
+[RUN 00396] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 22/48 | MonthlyDipBuyStrategy[buy=0.2, buy_low=-0.5]
+           -> done in 2.05 s | score=1.781 | return=21.50% | max DD=-19.18% | profit=21,496.79
+[RUN 00397] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 23/48 | MonthlyDipBuyStrategy[buy=0.2, buy_low=-0.55]
+           -> done in 1.75 s | score=1.745 | return=21.10% | max DD=-19.18% | profit=21,095.88
+[RUN 00398] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 24/48 | MonthlyDipBuyStrategy[buy=0.2, buy_low=-0.6]
+           -> done in 1.86 s | score=1.745 | return=21.10% | max DD=-19.18% | profit=21,095.88
+[RUN 00399] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 25/48 | MonthlyDipBuyStrategy[buy=0.25, buy_low=-0.25]
+           -> done in 1.98 s | score=2.452 | return=30.06% | max DD=-19.28% | profit=30,055.75
+[RUN 00400] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 26/48 | MonthlyDipBuyStrategy[buy=0.25, buy_low=-0.3]
+           -> done in 1.94 s | score=2.759 | return=34.06% | max DD=-18.62% | profit=34,058.07
+[RUN 00401] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 27/48 | MonthlyDipBuyStrategy[buy=0.25, buy_low=-0.35]
+           -> done in 1.88 s | score=2.374 | return=28.72% | max DD=-17.85% | profit=28,716.46
+[RUN 00402] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 28/48 | MonthlyDipBuyStrategy[buy=0.25, buy_low=-0.4]
+           -> done in 1.95 s | score=1.727 | return=20.81% | max DD=-19.18% | profit=20,809.78
+[RUN 00403] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 29/48 | MonthlyDipBuyStrategy[buy=0.25, buy_low=-0.45]
+           -> done in 1.86 s | score=1.781 | return=21.50% | max DD=-19.18% | profit=21,496.79
+[RUN 00404] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 30/48 | MonthlyDipBuyStrategy[buy=0.25, buy_low=-0.5]
+           -> done in 1.95 s | score=1.781 | return=21.50% | max DD=-19.18% | profit=21,496.79
+[RUN 00405] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 31/48 | MonthlyDipBuyStrategy[buy=0.25, buy_low=-0.55]
+           -> done in 1.94 s | score=1.745 | return=21.10% | max DD=-19.18% | profit=21,095.88
+[RUN 00406] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 32/48 | MonthlyDipBuyStrategy[buy=0.25, buy_low=-0.6]
+           -> done in 1.86 s | score=1.745 | return=21.10% | max DD=-19.18% | profit=21,095.88
+[RUN 00407] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 33/48 | MonthlyDipBuyStrategy[buy=0.3, buy_low=-0.25]
+           -> done in 2.06 s | score=2.452 | return=30.06% | max DD=-19.28% | profit=30,055.75
+[RUN 00408] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 34/48 | MonthlyDipBuyStrategy[buy=0.3, buy_low=-0.3]
+           -> done in 1.92 s | score=2.759 | return=34.06% | max DD=-18.62% | profit=34,058.07
+[RUN 00409] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 35/48 | MonthlyDipBuyStrategy[buy=0.3, buy_low=-0.35]
+           -> done in 9.02 s | score=2.374 | return=28.72% | max DD=-17.85% | profit=28,716.46
+[RUN 00410] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 36/48 | MonthlyDipBuyStrategy[buy=0.3, buy_low=-0.4]
+           -> done in 1.82 s | score=1.727 | return=20.81% | max DD=-19.18% | profit=20,809.78
+[RUN 00411] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 37/48 | MonthlyDipBuyStrategy[buy=0.3, buy_low=-0.45]
+           -> done in 1.93 s | score=1.781 | return=21.50% | max DD=-19.18% | profit=21,496.79
+[RUN 00412] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 38/48 | MonthlyDipBuyStrategy[buy=0.3, buy_low=-0.5]
+           -> done in 1.98 s | score=1.781 | return=21.50% | max DD=-19.18% | profit=21,496.79
+[RUN 00413] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 39/48 | MonthlyDipBuyStrategy[buy=0.3, buy_low=-0.55]
+           -> done in 2.57 s | score=1.745 | return=21.10% | max DD=-19.18% | profit=21,095.88
+[RUN 00414] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 40/48 | MonthlyDipBuyStrategy[buy=0.3, buy_low=-0.6]
+           -> done in 2.14 s | score=1.745 | return=21.10% | max DD=-19.18% | profit=21,095.88
+[RUN 00415] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 41/48 | MonthlyDipBuyStrategy[buy=0.4, buy_low=-0.25]
+           -> done in 2.07 s | score=2.452 | return=30.06% | max DD=-19.28% | profit=30,055.75
+[RUN 00416] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 42/48 | MonthlyDipBuyStrategy[buy=0.4, buy_low=-0.3]
+           -> done in 1.97 s | score=2.759 | return=34.06% | max DD=-18.62% | profit=34,058.07
+[RUN 00417] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 43/48 | MonthlyDipBuyStrategy[buy=0.4, buy_low=-0.35]
+           -> done in 1.84 s | score=2.374 | return=28.72% | max DD=-17.85% | profit=28,716.46
+[RUN 00418] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 44/48 | MonthlyDipBuyStrategy[buy=0.4, buy_low=-0.4]
+           -> done in 1.80 s | score=1.727 | return=20.81% | max DD=-19.18% | profit=20,809.78
+[RUN 00419] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 45/48 | MonthlyDipBuyStrategy[buy=0.4, buy_low=-0.45]
+           -> done in 1.81 s | score=1.781 | return=21.50% | max DD=-19.18% | profit=21,496.79
+[RUN 00420] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 46/48 | MonthlyDipBuyStrategy[buy=0.4, buy_low=-0.5]
+           -> done in 1.83 s | score=1.781 | return=21.50% | max DD=-19.18% | profit=21,496.79
+[RUN 00421] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 47/48 | MonthlyDipBuyStrategy[buy=0.4, buy_low=-0.55]
+           -> done in 1.79 s | score=1.745 | return=21.10% | max DD=-19.18% | profit=21,095.88
+[RUN 00422] STAGE 2/2 | subset 1/1 | strategy 5/12 MonthlyDipBuyStrategy | variant 48/48 | MonthlyDipBuyStrategy[buy=0.4, buy_low=-0.6]
+           -> done in 1.81 s | score=1.745 | return=21.10% | max DD=-19.18% | profit=21,095.88
+[STAGE 2/2] Subset 1: best MonthlyDipBuyStrategy -> score=3.277 | MonthlyDipBuyStrategy[buy=0.1, buy_low=-0.3]
+[STAGE 2/2] Subset 1/1 | strategy 6/12: MovingAverageCrossoverStrategy | grid 6 variants | MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+MovingAverageCrossoverStrategy+TwoBarContinuationStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+StopLossStrategy+TakeProfitStrategy
+[RUN 00423] STAGE 2/2 | subset 1/1 | strategy 6/12 MovingAverageCrossoverStrategy | variant 1/6 | MovingAverageCrossoverStrategy[buy_parameter=0.1]
+           -> done in 1.94 s | score=1.117 | return=13.87% | max DD=-20.20% | profit=13,866.22
+[RUN 00424] STAGE 2/2 | subset 1/1 | strategy 6/12 MovingAverageCrossoverStrategy | variant 2/6 | MovingAverageCrossoverStrategy[buy_parameter=0.2]
+           -> done in 1.90 s | score=1.608 | return=20.22% | max DD=-20.84% | profit=20,216.89
+[RUN 00425] STAGE 2/2 | subset 1/1 | strategy 6/12 MovingAverageCrossoverStrategy | variant 3/6 | MovingAverageCrossoverStrategy[buy_parameter=0.3]
+           -> done in 1.92 s | score=1.752 | return=21.92% | max DD=-20.81% | profit=21,923.89
+[RUN 00426] STAGE 2/2 | subset 1/1 | strategy 6/12 MovingAverageCrossoverStrategy | variant 4/6 | MovingAverageCrossoverStrategy[buy_parameter=0.4]
+           -> done in 1.87 s | score=0.939 | return=11.79% | max DD=-20.62% | profit=11,791.54
+[RUN 00427] STAGE 2/2 | subset 1/1 | strategy 6/12 MovingAverageCrossoverStrategy | variant 5/6 | MovingAverageCrossoverStrategy[buy_parameter=0.5]
+           -> done in 1.86 s | score=1.295 | return=17.19% | max DD=-23.73% | profit=17,192.72
+[RUN 00428] STAGE 2/2 | subset 1/1 | strategy 6/12 MovingAverageCrossoverStrategy | variant 6/6 | MovingAverageCrossoverStrategy[buy_parameter=0.6]
+           -> done in 2.01 s | score=0.982 | return=12.84% | max DD=-21.95% | profit=12,840.18
+[STAGE 2/2] Subset 1: best MovingAverageCrossoverStrategy -> score=1.752 | MovingAverageCrossoverStrategy[buy_parameter=0.3]
+[STAGE 2/2] Subset 1/1 | strategy 7/12: TwoBarContinuationStrategy | grid 12 variants | MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+MovingAverageCrossoverStrategy+TwoBarContinuationStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+StopLossStrategy+TakeProfitStrategy
+[RUN 00429] STAGE 2/2 | subset 1/1 | strategy 7/12 TwoBarContinuationStrategy | variant 1/12 | TwoBarContinuationStrategy[buy_parameter=0.1, sell_parameter=0.5]
+           -> done in 1.98 s | score=1.117 | return=13.87% | max DD=-20.20% | profit=13,866.22
+[RUN 00430] STAGE 2/2 | subset 1/1 | strategy 7/12 TwoBarContinuationStrategy | variant 2/12 | TwoBarContinuationStrategy[buy_parameter=0.1, sell_parameter=0.75]
+           -> done in 1.86 s | score=1.941 | return=22.99% | max DD=-17.18% | profit=22,994.14
+[RUN 00431] STAGE 2/2 | subset 1/1 | strategy 7/12 TwoBarContinuationStrategy | variant 3/12 | TwoBarContinuationStrategy[buy_parameter=0.1, sell_parameter=1.0]
+           -> done in 1.88 s | score=3.618 | return=46.00% | max DD=-18.50% | profit=46,002.89
+[RUN 00432] STAGE 2/2 | subset 1/1 | strategy 7/12 TwoBarContinuationStrategy | variant 4/12 | TwoBarContinuationStrategy[buy_parameter=0.15, sell_parameter=0.5]
+           -> done in 1.85 s | score=1.171 | return=15.34% | max DD=-22.28% | profit=15,336.20
+[RUN 00433] STAGE 2/2 | subset 1/1 | strategy 7/12 TwoBarContinuationStrategy | variant 5/12 | TwoBarContinuationStrategy[buy_parameter=0.15, sell_parameter=0.75]
+           -> done in 1.96 s | score=2.015 | return=24.93% | max DD=-19.09% | profit=24,931.51
+[RUN 00434] STAGE 2/2 | subset 1/1 | strategy 7/12 TwoBarContinuationStrategy | variant 6/12 | TwoBarContinuationStrategy[buy_parameter=0.15, sell_parameter=1.0]
+           -> done in 1.63 s | score=1.586 | return=20.72% | max DD=-21.68% | profit=20,723.24
+[RUN 00435] STAGE 2/2 | subset 1/1 | strategy 7/12 TwoBarContinuationStrategy | variant 7/12 | TwoBarContinuationStrategy[buy_parameter=0.2, sell_parameter=0.5]
+           -> done in 1.82 s | score=0.369 | return=7.18% | max DD=-26.74% | profit=7,176.20
+[RUN 00436] STAGE 2/2 | subset 1/1 | strategy 7/12 TwoBarContinuationStrategy | variant 8/12 | TwoBarContinuationStrategy[buy_parameter=0.2, sell_parameter=0.75]
+           -> done in 1.84 s | score=1.050 | return=13.70% | max DD=-21.43% | profit=13,700.05
+[RUN 00437] STAGE 2/2 | subset 1/1 | strategy 7/12 TwoBarContinuationStrategy | variant 9/12 | TwoBarContinuationStrategy[buy_parameter=0.2, sell_parameter=1.0]
+           -> done in 1.60 s | score=0.817 | return=11.74% | max DD=-23.75% | profit=11,744.62
+[RUN 00438] STAGE 2/2 | subset 1/1 | strategy 7/12 TwoBarContinuationStrategy | variant 10/12 | TwoBarContinuationStrategy[buy_parameter=0.25, sell_parameter=0.5]
+           -> done in 1.80 s | score=0.076 | return=3.30% | max DD=-25.26% | profit=3,298.41
+[RUN 00439] STAGE 2/2 | subset 1/1 | strategy 7/12 TwoBarContinuationStrategy | variant 11/12 | TwoBarContinuationStrategy[buy_parameter=0.25, sell_parameter=0.75]
+           -> done in 1.81 s | score=-0.023 | return=1.93% | max DD=-25.17% | profit=1,928.26
+[RUN 00440] STAGE 2/2 | subset 1/1 | strategy 7/12 TwoBarContinuationStrategy | variant 12/12 | TwoBarContinuationStrategy[buy_parameter=0.25, sell_parameter=1.0]
+           -> done in 1.80 s | score=0.665 | return=10.59% | max DD=-25.96% | profit=10,589.27
+[STAGE 2/2] Subset 1: best TwoBarContinuationStrategy -> score=3.618 | TwoBarContinuationStrategy[buy_parameter=0.1, sell_parameter=1.0]
+[STAGE 2/2] Subset 1/1 | strategy 8/12: SwingLevelBreakoutStrategy | grid 162 variants | MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+MovingAverageCrossoverStrategy+TwoBarContinuationStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+StopLossStrategy+TakeProfitStrategy
+[RUN 00441] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 1/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.5, breakout_gauge=0.03, effective_span=60, pivot_width=7]
+           -> done in 1.88 s | score=0.223 | return=4.53% | max DD=-24.66% | profit=4,525.48
+[RUN 00442] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 2/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.5, breakout_gauge=0.03, effective_span=60, pivot_width=10]
+           -> done in 1.85 s | score=-0.591 | return=-4.74% | max DD=-25.97% | profit=-4,741.71
+[RUN 00443] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 3/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.5, breakout_gauge=0.03, effective_span=60, pivot_width=15]
+           -> done in 1.82 s | score=0.127 | return=3.18% | max DD=-23.90% | profit=3,184.31
+[RUN 00444] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 4/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.5, breakout_gauge=0.03, effective_span=120, pivot_width=7]
+           -> done in 1.85 s | score=1.123 | return=13.94% | max DD=-20.47% | profit=13,938.74
+[RUN 00445] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 5/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.5, breakout_gauge=0.03, effective_span=120, pivot_width=10]
+           -> done in 1.78 s | score=0.858 | return=11.99% | max DD=-24.39% | profit=11,991.12
+[RUN 00446] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 6/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.5, breakout_gauge=0.03, effective_span=120, pivot_width=15]
+           -> done in 1.87 s | score=-0.121 | return=-0.02% | max DD=-23.15% | profit=-15.82
+[RUN 00447] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 7/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.5, breakout_gauge=0.05, effective_span=60, pivot_width=7]
+           -> done in 1.80 s | score=0.296 | return=4.68% | max DD=-23.01% | profit=4,682.81
+[RUN 00448] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 8/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.5, breakout_gauge=0.05, effective_span=60, pivot_width=10]
+           -> done in 1.86 s | score=-0.362 | return=-1.81% | max DD=-26.13% | profit=-1,812.57
+[RUN 00449] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 9/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.5, breakout_gauge=0.05, effective_span=60, pivot_width=15]
+           -> done in 1.80 s | score=-0.259 | return=-1.19% | max DD=-24.72% | profit=-1,193.57
+[RUN 00450] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 10/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.5, breakout_gauge=0.05, effective_span=120, pivot_width=7]
+           -> done in 1.92 s | score=1.445 | return=17.62% | max DD=-20.24% | profit=17,618.59
+[RUN 00451] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 11/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.5, breakout_gauge=0.05, effective_span=120, pivot_width=10]
+           -> done in 1.79 s | score=-0.090 | return=0.57% | max DD=-24.33% | profit=567.40
+[RUN 00452] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 12/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.5, breakout_gauge=0.05, effective_span=120, pivot_width=15]
+           -> done in 1.85 s | score=-0.553 | return=-5.05% | max DD=-23.37% | profit=-5,050.59
+[RUN 00453] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 13/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.5, breakout_gauge=0.07, effective_span=60, pivot_width=7]
+           -> done in 1.76 s | score=-0.738 | return=-5.03% | max DD=-30.11% | profit=-5,025.57
+[RUN 00454] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 14/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.5, breakout_gauge=0.07, effective_span=60, pivot_width=10]
+           -> done in 1.82 s | score=-1.192 | return=-11.78% | max DD=-25.19% | profit=-11,784.12
+[RUN 00455] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 15/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.5, breakout_gauge=0.07, effective_span=60, pivot_width=15]
+           -> done in 1.73 s | score=-0.612 | return=-5.00% | max DD=-25.70% | profit=-5,000.01
+[RUN 00456] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 16/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.5, breakout_gauge=0.07, effective_span=120, pivot_width=7]
+           -> done in 1.95 s | score=-1.290 | return=-12.82% | max DD=-25.74% | profit=-12,820.90
+[RUN 00457] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 17/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.5, breakout_gauge=0.07, effective_span=120, pivot_width=10]
+           -> done in 1.72 s | score=-0.567 | return=-5.01% | max DD=-23.78% | profit=-5,006.36
+[RUN 00458] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 18/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.5, breakout_gauge=0.07, effective_span=120, pivot_width=15]
+           -> done in 1.88 s | score=-0.475 | return=-4.03% | max DD=-23.53% | profit=-4,029.74
+[RUN 00459] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 19/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.8, breakout_gauge=0.03, effective_span=60, pivot_width=7]
+           -> done in 1.75 s | score=-0.561 | return=-4.25% | max DD=-25.88% | profit=-4,254.64
+[RUN 00460] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 20/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.8, breakout_gauge=0.03, effective_span=60, pivot_width=10]
+           -> done in 1.79 s | score=0.251 | return=4.81% | max DD=-24.36% | profit=4,808.88
+[RUN 00461] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 21/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.8, breakout_gauge=0.03, effective_span=60, pivot_width=15]
+           -> done in 1.89 s | score=-0.250 | return=-1.10% | max DD=-24.41% | profit=-1,095.66
+[RUN 00462] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 22/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.8, breakout_gauge=0.03, effective_span=120, pivot_width=7]
+           -> done in 1.84 s | score=1.026 | return=12.13% | max DD=-18.95% | profit=12,126.05
+[RUN 00463] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 23/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.8, breakout_gauge=0.03, effective_span=120, pivot_width=10]
+           -> done in 1.78 s | score=1.508 | return=19.38% | max DD=-22.77% | profit=19,384.73
+[RUN 00464] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 24/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.8, breakout_gauge=0.03, effective_span=120, pivot_width=15]
+           -> done in 1.97 s | score=0.800 | return=9.84% | max DD=-20.24% | profit=9,838.04
+[RUN 00465] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 25/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.8, breakout_gauge=0.05, effective_span=60, pivot_width=7]
+           -> done in 1.86 s | score=-0.479 | return=-4.07% | max DD=-23.85% | profit=-4,067.85
+[RUN 00466] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 26/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.8, breakout_gauge=0.05, effective_span=60, pivot_width=10]
+           -> done in 1.77 s | score=-0.404 | return=-2.93% | max DD=-25.21% | profit=-2,933.30
+[RUN 00467] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 27/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.8, breakout_gauge=0.05, effective_span=60, pivot_width=15]
+           -> done in 1.87 s | score=-0.138 | return=0.29% | max DD=-24.72% | profit=290.68
+[RUN 00468] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 28/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.8, breakout_gauge=0.05, effective_span=120, pivot_width=7]
+           -> done in 1.91 s | score=-0.433 | return=-3.35% | max DD=-24.34% | profit=-3,347.92
+[RUN 00469] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 29/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.8, breakout_gauge=0.05, effective_span=120, pivot_width=10]
+           -> done in 2.02 s | score=-0.267 | return=-1.35% | max DD=-24.28% | profit=-1,348.40
+[RUN 00470] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 30/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.8, breakout_gauge=0.05, effective_span=120, pivot_width=15]
+           -> done in 1.88 s | score=-0.786 | return=-7.79% | max DD=-23.27% | profit=-7,794.23
+[RUN 00471] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 31/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.8, breakout_gauge=0.07, effective_span=60, pivot_width=7]
+           -> done in 1.97 s | score=-0.208 | return=-0.54% | max DD=-24.35% | profit=-540.74
+[RUN 00472] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 32/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.8, breakout_gauge=0.07, effective_span=60, pivot_width=10]
+           -> done in 1.89 s | score=-0.291 | return=-1.71% | max DD=-23.89% | profit=-1,710.00
+[RUN 00473] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 33/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.8, breakout_gauge=0.07, effective_span=60, pivot_width=15]
+           -> done in 1.86 s | score=-0.382 | return=-2.28% | max DD=-25.70% | profit=-2,277.01
+[RUN 00474] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 34/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.8, breakout_gauge=0.07, effective_span=120, pivot_width=7]
+           -> done in 1.88 s | score=-1.640 | return=-15.29% | max DD=-29.65% | profit=-15,291.13
+[RUN 00475] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 35/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.8, breakout_gauge=0.07, effective_span=120, pivot_width=10]
+           -> done in 1.87 s | score=-1.726 | return=-16.63% | max DD=-28.37% | profit=-16,625.69
+[RUN 00476] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 36/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=0.8, breakout_gauge=0.07, effective_span=120, pivot_width=15]
+           -> done in 1.87 s | score=-0.297 | return=-1.93% | max DD=-23.53% | profit=-1,927.95
+[RUN 00477] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 37/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=1.0, breakout_gauge=0.03, effective_span=60, pivot_width=7]
+           -> done in 1.83 s | score=0.091 | return=2.69% | max DD=-24.01% | profit=2,694.92
+[RUN 00478] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 38/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=1.0, breakout_gauge=0.03, effective_span=60, pivot_width=10]
+           -> done in 1.80 s | score=0.299 | return=5.40% | max DD=-24.18% | profit=5,403.17
+[RUN 00479] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 39/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=1.0, breakout_gauge=0.03, effective_span=60, pivot_width=15]
+           -> done in 1.73 s | score=1.119 | return=15.21% | max DD=-23.95% | profit=15,210.36
+[RUN 00480] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 40/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=1.0, breakout_gauge=0.03, effective_span=120, pivot_width=7]
+           -> done in 2.01 s | score=2.425 | return=29.01% | max DD=-17.69% | profit=29,011.86
+[RUN 00481] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 41/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=1.0, breakout_gauge=0.03, effective_span=120, pivot_width=10]
+           -> done in 1.88 s | score=1.012 | return=12.94% | max DD=-21.47% | profit=12,940.91
+[RUN 00482] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 42/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=1.0, breakout_gauge=0.03, effective_span=120, pivot_width=15]
+           -> done in 1.85 s | score=0.132 | return=2.83% | max DD=-22.97% | profit=2,834.00
+[RUN 00483] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 43/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=1.0, breakout_gauge=0.05, effective_span=60, pivot_width=7]
+           -> done in 1.93 s | score=-0.378 | return=-1.95% | max DD=-26.51% | profit=-1,947.91
+[RUN 00484] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 44/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=1.0, breakout_gauge=0.05, effective_span=60, pivot_width=10]
+           -> done in 1.81 s | score=0.062 | return=2.24% | max DD=-24.17% | profit=2,237.69
+[RUN 00485] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 45/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=1.0, breakout_gauge=0.05, effective_span=60, pivot_width=15]
+           -> done in 1.90 s | score=-0.161 | return=-0.05% | max DD=-24.72% | profit=-45.45
+[RUN 00486] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 46/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=1.0, breakout_gauge=0.05, effective_span=120, pivot_width=7]
+           -> done in 1.79 s | score=0.208 | return=3.45% | max DD=-21.90% | profit=3,452.67
+[RUN 00487] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 47/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=1.0, breakout_gauge=0.05, effective_span=120, pivot_width=10]
+           -> done in 1.85 s | score=1.083 | return=13.94% | max DD=-21.96% | profit=13,935.36
+[RUN 00488] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 48/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=1.0, breakout_gauge=0.05, effective_span=120, pivot_width=15]
+           -> done in 1.94 s | score=-0.011 | return=1.19% | max DD=-23.63% | profit=1,191.57
+[RUN 00489] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 49/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=1.0, breakout_gauge=0.07, effective_span=60, pivot_width=7]
+           -> done in 1.88 s | score=-0.211 | return=0.17% | max DD=-26.96% | profit=165.56
+[RUN 00490] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 50/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=1.0, breakout_gauge=0.07, effective_span=60, pivot_width=10]
+           -> done in 1.81 s | score=-1.295 | return=-12.32% | max DD=-27.74% | profit=-12,318.78
+[RUN 00491] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 51/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=1.0, breakout_gauge=0.07, effective_span=60, pivot_width=15]
+           -> done in 2.34 s | score=0.070 | return=3.13% | max DD=-26.03% | profit=3,128.87
+[RUN 00492] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 52/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=1.0, breakout_gauge=0.07, effective_span=120, pivot_width=7]
+           -> done in 2.28 s | score=-0.500 | return=-4.25% | max DD=-24.34% | profit=-4,248.00
+[RUN 00493] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 53/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=1.0, breakout_gauge=0.07, effective_span=120, pivot_width=10]
+           -> done in 2.14 s | score=-1.194 | return=-11.31% | max DD=-26.25% | profit=-11,313.22
+[RUN 00494] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 54/162 | SwingLevelBreakoutStrategy[buy=0.1, sell=1.0, breakout_gauge=0.07, effective_span=120, pivot_width=15]
+           -> done in 2.03 s | score=-0.848 | return=-8.42% | max DD=-23.58% | profit=-8,422.93
+[RUN 00495] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 55/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.5, breakout_gauge=0.03, effective_span=60, pivot_width=7]
+           -> done in 2.08 s | score=-0.500 | return=-4.02% | max DD=-24.64% | profit=-4,018.94
+[RUN 00496] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 56/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.5, breakout_gauge=0.03, effective_span=60, pivot_width=10]
+           -> done in 2.06 s | score=0.232 | return=5.46% | max DD=-26.76% | profit=5,464.13
+[RUN 00497] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 57/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.5, breakout_gauge=0.03, effective_span=60, pivot_width=15]
+           -> done in 2.06 s | score=-0.028 | return=1.72% | max DD=-24.82% | profit=1,717.16
+[RUN 00498] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 58/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.5, breakout_gauge=0.03, effective_span=120, pivot_width=7]
+           -> done in 1.92 s | score=1.144 | return=14.76% | max DD=-22.44% | profit=14,761.94
+[RUN 00499] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 59/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.5, breakout_gauge=0.03, effective_span=120, pivot_width=10]
+           -> done in 1.77 s | score=-0.144 | return=0.32% | max DD=-24.92% | profit=317.87
+[RUN 00500] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 60/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.5, breakout_gauge=0.03, effective_span=120, pivot_width=15]
+           -> done in 1.88 s | score=-0.096 | return=0.47% | max DD=-23.77% | profit=468.83
+[RUN 00501] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 61/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.5, breakout_gauge=0.05, effective_span=60, pivot_width=7]
+           -> done in 2.05 s | score=-0.500 | return=-3.11% | max DD=-27.52% | profit=-3,114.25
+[RUN 00502] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 62/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.5, breakout_gauge=0.05, effective_span=60, pivot_width=10]
+           -> done in 1.78 s | score=-0.488 | return=-4.11% | max DD=-23.82% | profit=-4,105.09
+[RUN 00503] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 63/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.5, breakout_gauge=0.05, effective_span=60, pivot_width=15]
+           -> done in 1.80 s | score=-0.692 | return=-6.07% | max DD=-25.21% | profit=-6,066.09
+[RUN 00504] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 64/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.5, breakout_gauge=0.05, effective_span=120, pivot_width=7]
+           -> done in 1.90 s | score=-0.519 | return=-2.62% | max DD=-28.56% | profit=-2,623.41
+[RUN 00505] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 65/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.5, breakout_gauge=0.05, effective_span=120, pivot_width=10]
+           -> done in 27.26 s | score=-0.548 | return=-4.96% | max DD=-23.52% | profit=-4,964.14
+[RUN 00506] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 66/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.5, breakout_gauge=0.05, effective_span=120, pivot_width=15]
+           -> done in 1.99 s | score=0.013 | return=1.58% | max DD=-23.40% | profit=1,577.40
+[RUN 00507] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 67/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.5, breakout_gauge=0.07, effective_span=60, pivot_width=7]
+           -> done in 1.79 s | score=-1.117 | return=-10.19% | max DD=-27.45% | profit=-10,193.36
+[RUN 00508] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 68/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.5, breakout_gauge=0.07, effective_span=60, pivot_width=10]
+           -> done in 1.90 s | score=0.011 | return=0.83% | max DD=-21.41% | profit=834.77
+[RUN 00509] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 69/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.5, breakout_gauge=0.07, effective_span=60, pivot_width=15]
+           -> done in 1.97 s | score=-0.903 | return=-8.40% | max DD=-25.44% | profit=-8,397.94
+[RUN 00510] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 70/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.5, breakout_gauge=0.07, effective_span=120, pivot_width=7]
+           -> done in 2.37 s | score=-1.340 | return=-12.40% | max DD=-27.23% | profit=-12,398.58
+[RUN 00511] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 71/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.5, breakout_gauge=0.07, effective_span=120, pivot_width=10]
+           -> done in 2.06 s | score=-1.580 | return=-15.23% | max DD=-28.18% | profit=-15,228.12
+[RUN 00512] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 72/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.5, breakout_gauge=0.07, effective_span=120, pivot_width=15]
+           -> done in 2.15 s | score=-0.834 | return=-7.99% | max DD=-24.50% | profit=-7,993.31
+[RUN 00513] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 73/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.8, breakout_gauge=0.03, effective_span=60, pivot_width=7]
+           -> done in 2.65 s | score=-0.560 | return=-4.64% | max DD=-25.21% | profit=-4,638.54
+[RUN 00514] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 74/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.8, breakout_gauge=0.03, effective_span=60, pivot_width=10]
+           -> done in 2.45 s | score=0.039 | return=2.46% | max DD=-25.04% | profit=2,457.65
+[RUN 00515] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 75/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.8, breakout_gauge=0.03, effective_span=60, pivot_width=15]
+           -> done in 2.62 s | score=-0.102 | return=0.84% | max DD=-25.07% | profit=841.82
+[RUN 00516] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 76/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.8, breakout_gauge=0.03, effective_span=120, pivot_width=7]
+           -> done in 2.63 s | score=2.830 | return=34.42% | max DD=-18.21% | profit=34,419.34
+[RUN 00517] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 77/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.8, breakout_gauge=0.03, effective_span=120, pivot_width=10]
+           -> done in 1.98 s | score=1.096 | return=15.01% | max DD=-24.29% | profit=15,013.64
+[RUN 00518] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 78/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.8, breakout_gauge=0.03, effective_span=120, pivot_width=15]
+           -> done in 1.76 s | score=-0.051 | return=1.47% | max DD=-24.47% | profit=1,473.13
+[RUN 00519] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 79/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.8, breakout_gauge=0.05, effective_span=60, pivot_width=7]
+           -> done in 1.88 s | score=0.023 | return=1.05% | max DD=-21.90% | profit=1,053.50
+[RUN 00520] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 80/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.8, breakout_gauge=0.05, effective_span=60, pivot_width=10]
+           -> done in 1.75 s | score=-0.644 | return=-5.51% | max DD=-25.05% | profit=-5,508.91
+[RUN 00521] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 81/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.8, breakout_gauge=0.05, effective_span=60, pivot_width=15]
+           -> done in 1.82 s | score=-0.805 | return=-7.25% | max DD=-25.79% | profit=-7,247.43
+[RUN 00522] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 82/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.8, breakout_gauge=0.05, effective_span=120, pivot_width=7]
+           -> done in 1.72 s | score=0.084 | return=2.13% | max DD=-22.22% | profit=2,130.03
+[RUN 00523] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 83/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.8, breakout_gauge=0.05, effective_span=120, pivot_width=10]
+           -> done in 1.82 s | score=0.812 | return=10.22% | max DD=-20.37% | profit=10,217.61
+[RUN 00524] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 84/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.8, breakout_gauge=0.05, effective_span=120, pivot_width=15]
+           -> done in 1.73 s | score=-1.269 | return=-12.97% | max DD=-24.43% | profit=-12,968.68
+[RUN 00525] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 85/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.8, breakout_gauge=0.07, effective_span=60, pivot_width=7]
+           -> done in 1.71 s | score=-0.983 | return=-8.47% | max DD=-27.45% | profit=-8,470.09
+[RUN 00526] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 86/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.8, breakout_gauge=0.07, effective_span=60, pivot_width=10]
+           -> done in 1.71 s | score=-0.564 | return=-4.41% | max DD=-25.60% | profit=-4,413.13
+[RUN 00527] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 87/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.8, breakout_gauge=0.07, effective_span=60, pivot_width=15]
+           -> done in 1.93 s | score=0.163 | return=4.28% | max DD=-25.44% | profit=4,284.34
+[RUN 00528] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 88/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.8, breakout_gauge=0.07, effective_span=120, pivot_width=7]
+           -> done in 1.93 s | score=-0.406 | return=-2.88% | max DD=-24.50% | profit=-2,879.51
+[RUN 00529] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 89/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.8, breakout_gauge=0.07, effective_span=120, pivot_width=10]
+           -> done in 1.76 s | score=-1.588 | return=-15.37% | max DD=-27.47% | profit=-15,367.82
+[RUN 00530] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 90/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.8, breakout_gauge=0.07, effective_span=120, pivot_width=15]
+           -> done in 1.98 s | score=-1.242 | return=-12.15% | max DD=-24.96% | profit=-12,145.51
+[RUN 00531] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 91/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=1.0, breakout_gauge=0.03, effective_span=60, pivot_width=7]
+           -> done in 2.04 s | score=-0.913 | return=-8.62% | max DD=-25.40% | profit=-8,621.01
+[RUN 00532] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 92/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=1.0, breakout_gauge=0.03, effective_span=60, pivot_width=10]
+           -> done in 2.08 s | score=-0.179 | return=-0.04% | max DD=-24.82% | profit=-44.14
+[RUN 00533] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 93/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=1.0, breakout_gauge=0.03, effective_span=60, pivot_width=15]
+           -> done in 2.02 s | score=-0.662 | return=-6.07% | max DD=-24.36% | profit=-6,072.69
+[RUN 00534] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 94/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=1.0, breakout_gauge=0.03, effective_span=120, pivot_width=7]
+           -> done in 2.17 s | score=2.767 | return=34.06% | max DD=-19.04% | profit=34,059.40
+[RUN 00535] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 95/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=1.0, breakout_gauge=0.03, effective_span=120, pivot_width=10]
+           -> done in 2.00 s | score=0.953 | return=12.70% | max DD=-22.66% | profit=12,698.47
+[RUN 00536] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 96/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=1.0, breakout_gauge=0.03, effective_span=120, pivot_width=15]
+           -> done in 2.07 s | score=-0.075 | return=1.35% | max DD=-25.49% | profit=1,350.51
+[RUN 00537] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 97/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=1.0, breakout_gauge=0.05, effective_span=60, pivot_width=7]
+           -> done in 2.06 s | score=-0.347 | return=-2.18% | max DD=-25.06% | profit=-2,182.06
+[RUN 00538] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 98/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=1.0, breakout_gauge=0.05, effective_span=60, pivot_width=10]
+           -> done in 2.01 s | score=-0.874 | return=-7.33% | max DD=-27.70% | profit=-7,332.94
+[RUN 00539] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 99/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=1.0, breakout_gauge=0.05, effective_span=60, pivot_width=15]
+           -> done in 1.95 s | score=-1.257 | return=-11.53% | max DD=-28.94% | profit=-11,533.17
+[RUN 00540] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 100/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=1.0, breakout_gauge=0.05, effective_span=120, pivot_width=7]
+           -> done in 1.96 s | score=0.266 | return=5.71% | max DD=-26.34% | profit=5,711.51
+[RUN 00541] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 101/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=1.0, breakout_gauge=0.05, effective_span=120, pivot_width=10]
+           -> done in 2.05 s | score=0.750 | return=10.18% | max DD=-22.53% | profit=10,181.36
+[RUN 00542] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 102/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=1.0, breakout_gauge=0.05, effective_span=120, pivot_width=15]
+           -> done in 2.02 s | score=-1.466 | return=-14.14% | max DD=-27.28% | profit=-14,143.96
+[RUN 00543] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 103/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=1.0, breakout_gauge=0.07, effective_span=60, pivot_width=7]
+           -> done in 2.03 s | score=-1.213 | return=-10.69% | max DD=-28.97% | profit=-10,686.84
+[RUN 00544] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 104/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=1.0, breakout_gauge=0.07, effective_span=60, pivot_width=10]
+           -> done in 1.98 s | score=-0.508 | return=-3.74% | max DD=-25.21% | profit=-3,743.71
+[RUN 00545] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 105/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=1.0, breakout_gauge=0.07, effective_span=60, pivot_width=15]
+           -> done in 2.05 s | score=-0.219 | return=-0.47% | max DD=-25.44% | profit=-465.96
+[RUN 00546] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 106/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=1.0, breakout_gauge=0.07, effective_span=120, pivot_width=7]
+           -> done in 2.04 s | score=-1.969 | return=-18.72% | max DD=-30.41% | profit=-18,718.32
+[RUN 00547] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 107/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=1.0, breakout_gauge=0.07, effective_span=120, pivot_width=10]
+           -> done in 1.97 s | score=-1.506 | return=-15.66% | max DD=-24.26% | profit=-15,655.85
+[RUN 00548] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 108/162 | SwingLevelBreakoutStrategy[buy=0.2, sell=1.0, breakout_gauge=0.07, effective_span=120, pivot_width=15]
+           -> done in 2.02 s | score=-0.143 | return=-0.17% | max DD=-23.62% | profit=-167.05
+[RUN 00549] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 109/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.5, breakout_gauge=0.03, effective_span=60, pivot_width=7]
+           -> done in 2.16 s | score=0.288 | return=5.09% | max DD=-23.81% | profit=5,093.59
+[RUN 00550] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 110/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.5, breakout_gauge=0.03, effective_span=60, pivot_width=10]
+           -> done in 1.99 s | score=-0.120 | return=1.08% | max DD=-26.76% | profit=1,084.29
+[RUN 00551] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 111/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.5, breakout_gauge=0.03, effective_span=60, pivot_width=15]
+           -> done in 2.01 s | score=-0.508 | return=-4.20% | max DD=-24.82% | profit=-4,196.10
+[RUN 00552] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 112/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.5, breakout_gauge=0.03, effective_span=120, pivot_width=7]
+           -> done in 2.05 s | score=1.765 | return=22.34% | max DD=-21.27% | profit=22,335.80
+[RUN 00553] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 113/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.5, breakout_gauge=0.03, effective_span=120, pivot_width=10]
+           -> done in 1.91 s | score=0.258 | return=5.07% | max DD=-25.17% | profit=5,066.09
+[RUN 00554] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 114/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.5, breakout_gauge=0.03, effective_span=120, pivot_width=15]
+           -> done in 1.88 s | score=-0.061 | return=1.06% | max DD=-24.09% | profit=1,058.60
+[RUN 00555] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 115/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.5, breakout_gauge=0.05, effective_span=60, pivot_width=7]
+           -> done in 2.03 s | score=-0.178 | return=-0.29% | max DD=-24.48% | profit=-292.20
+[RUN 00556] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 116/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.5, breakout_gauge=0.05, effective_span=60, pivot_width=10]
+           -> done in 1.89 s | score=-0.099 | return=0.42% | max DD=-23.58% | profit=417.67
+[RUN 00557] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 117/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.5, breakout_gauge=0.05, effective_span=60, pivot_width=15]
+           -> done in 2.01 s | score=0.012 | return=1.83% | max DD=-23.92% | profit=1,829.43
+[RUN 00558] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 118/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.5, breakout_gauge=0.05, effective_span=120, pivot_width=7]
+           -> done in 1.88 s | score=0.306 | return=4.94% | max DD=-22.91% | profit=4,943.06
+[RUN 00559] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 119/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.5, breakout_gauge=0.05, effective_span=120, pivot_width=10]
+           -> done in 1.89 s | score=-0.440 | return=-2.37% | max DD=-27.12% | profit=-2,369.65
+[RUN 00560] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 120/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.5, breakout_gauge=0.05, effective_span=120, pivot_width=15]
+           -> done in 1.81 s | score=-0.256 | return=-1.49% | max DD=-23.54% | profit=-1,493.97
+[RUN 00561] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 121/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.5, breakout_gauge=0.07, effective_span=60, pivot_width=7]
+           -> done in 1.88 s | score=-1.494 | return=-13.69% | max DD=-29.72% | profit=-13,690.21
+[RUN 00562] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 122/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.5, breakout_gauge=0.07, effective_span=60, pivot_width=10]
+           -> done in 1.88 s | score=-0.113 | return=0.84% | max DD=-25.24% | profit=839.35
+[RUN 00563] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 123/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.5, breakout_gauge=0.07, effective_span=60, pivot_width=15]
+           -> done in 1.78 s | score=-0.925 | return=-8.91% | max DD=-24.52% | profit=-8,906.17
+[RUN 00564] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 124/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.5, breakout_gauge=0.07, effective_span=120, pivot_width=7]
+           -> done in 1.87 s | score=-1.203 | return=-10.68% | max DD=-28.58% | profit=-10,679.87
+[RUN 00565] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 125/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.5, breakout_gauge=0.07, effective_span=120, pivot_width=10]
+           -> done in 1.84 s | score=-1.812 | return=-17.19% | max DD=-29.49% | profit=-17,191.26
+[RUN 00566] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 126/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.5, breakout_gauge=0.07, effective_span=120, pivot_width=15]
+           -> done in 1.88 s | score=-0.890 | return=-7.93% | max DD=-25.92% | profit=-7,932.23
+[RUN 00567] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 127/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.8, breakout_gauge=0.03, effective_span=60, pivot_width=7]
+           -> done in 1.97 s | score=-0.671 | return=-5.97% | max DD=-25.21% | profit=-5,974.74
+[RUN 00568] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 128/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.8, breakout_gauge=0.03, effective_span=60, pivot_width=10]
+           -> done in 1.83 s | score=0.229 | return=4.79% | max DD=-25.04% | profit=4,794.13
+[RUN 00569] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 129/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.8, breakout_gauge=0.03, effective_span=60, pivot_width=15]
+           -> done in 1.88 s | score=0.054 | return=2.74% | max DD=-25.07% | profit=2,741.17
+[RUN 00570] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 130/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.8, breakout_gauge=0.03, effective_span=120, pivot_width=7]
+           -> done in 2.04 s | score=2.464 | return=31.29% | max DD=-21.29% | profit=31,287.39
+[RUN 00571] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 131/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.8, breakout_gauge=0.03, effective_span=120, pivot_width=10]
+           -> done in 1.86 s | score=1.680 | return=21.35% | max DD=-21.21% | profit=21,353.87
+[RUN 00572] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 132/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.8, breakout_gauge=0.03, effective_span=120, pivot_width=15]
+           -> done in 1.85 s | score=0.234 | return=3.52% | max DD=-21.82% | profit=3,515.82
+[RUN 00573] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 133/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.8, breakout_gauge=0.05, effective_span=60, pivot_width=7]
+           -> done in 2.03 s | score=-0.553 | return=-3.57% | max DD=-27.34% | profit=-3,565.93
+[RUN 00574] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 134/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.8, breakout_gauge=0.05, effective_span=60, pivot_width=10]
+           -> done in 1.91 s | score=-0.533 | return=-4.52% | max DD=-24.29% | profit=-4,517.92
+[RUN 00575] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 135/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.8, breakout_gauge=0.05, effective_span=60, pivot_width=15]
+           -> done in 1.91 s | score=-0.560 | return=-4.29% | max DD=-25.84% | profit=-4,286.88
+[RUN 00576] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 136/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.8, breakout_gauge=0.05, effective_span=120, pivot_width=7]
+           -> done in 2.06 s | score=0.799 | return=10.67% | max DD=-21.97% | profit=10,665.49
+[RUN 00577] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 137/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.8, breakout_gauge=0.05, effective_span=120, pivot_width=10]
+           -> done in 2.07 s | score=1.597 | return=20.40% | max DD=-21.37% | profit=20,400.29
+[RUN 00578] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 138/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.8, breakout_gauge=0.05, effective_span=120, pivot_width=15]
+           -> done in 2.02 s | score=-0.527 | return=-4.83% | max DD=-23.09% | profit=-4,825.54
+[RUN 00579] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 139/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.8, breakout_gauge=0.07, effective_span=60, pivot_width=7]
+           -> done in 2.03 s | score=-0.389 | return=-1.81% | max DD=-26.85% | profit=-1,810.09
+[RUN 00580] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 140/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.8, breakout_gauge=0.07, effective_span=60, pivot_width=10]
+           -> done in 2.10 s | score=-0.276 | return=-2.01% | max DD=-23.00% | profit=-2,013.62
+[RUN 00581] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 141/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.8, breakout_gauge=0.07, effective_span=60, pivot_width=15]
+           -> done in 1.99 s | score=-1.118 | return=-11.13% | max DD=-24.52% | profit=-11,130.83
+[RUN 00582] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 142/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.8, breakout_gauge=0.07, effective_span=120, pivot_width=7]
+           -> done in 1.97 s | score=-1.406 | return=-13.71% | max DD=-26.22% | profit=-13,713.59
+[RUN 00583] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 143/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.8, breakout_gauge=0.07, effective_span=120, pivot_width=10]
+           -> done in 1.93 s | score=-1.415 | return=-14.29% | max DD=-24.84% | profit=-14,285.40
+[RUN 00584] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 144/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=0.8, breakout_gauge=0.07, effective_span=120, pivot_width=15]
+           -> done in 2.03 s | score=0.070 | return=2.29% | max DD=-23.58% | profit=2,293.29
+[RUN 00585] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 145/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=1.0, breakout_gauge=0.03, effective_span=60, pivot_width=7]
+           -> done in 2.02 s | score=-0.786 | return=-7.06% | max DD=-25.40% | profit=-7,059.66
+[RUN 00586] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 146/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=1.0, breakout_gauge=0.03, effective_span=60, pivot_width=10]
+           -> done in 1.99 s | score=0.155 | return=3.89% | max DD=-24.82% | profit=3,892.13
+[RUN 00587] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 147/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=1.0, breakout_gauge=0.03, effective_span=60, pivot_width=15]
+           -> done in 1.97 s | score=0.596 | return=8.85% | max DD=-24.36% | profit=8,853.21
+[RUN 00588] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 148/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=1.0, breakout_gauge=0.03, effective_span=120, pivot_width=7]
+           -> done in 2.12 s | score=1.623 | return=20.43% | max DD=-20.50% | profit=20,430.38
+[RUN 00589] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 149/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=1.0, breakout_gauge=0.03, effective_span=120, pivot_width=10]
+           -> done in 2.09 s | score=0.865 | return=11.96% | max DD=-24.01% | profit=11,961.05
+[RUN 00590] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 150/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=1.0, breakout_gauge=0.03, effective_span=120, pivot_width=15]
+           -> done in 2.03 s | score=1.101 | return=13.91% | max DD=-21.08% | profit=13,907.00
+[RUN 00591] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 151/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=1.0, breakout_gauge=0.05, effective_span=60, pivot_width=7]
+           -> done in 1.85 s | score=-0.588 | return=-5.11% | max DD=-24.67% | profit=-5,105.33
+[RUN 00592] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 152/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=1.0, breakout_gauge=0.05, effective_span=60, pivot_width=10]
+           -> done in 1.81 s | score=-0.709 | return=-5.70% | max DD=-26.62% | profit=-5,695.90
+[RUN 00593] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 153/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=1.0, breakout_gauge=0.05, effective_span=60, pivot_width=15]
+           -> done in 1.84 s | score=-0.929 | return=-8.16% | max DD=-27.19% | profit=-8,161.99
+[RUN 00594] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 154/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=1.0, breakout_gauge=0.05, effective_span=120, pivot_width=7]
+           -> done in 1.84 s | score=0.606 | return=8.87% | max DD=-23.23% | profit=8,866.74
+[RUN 00595] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 155/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=1.0, breakout_gauge=0.05, effective_span=120, pivot_width=10]
+           -> done in 1.84 s | score=-0.616 | return=-5.01% | max DD=-25.68% | profit=-5,013.40
+[RUN 00596] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 156/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=1.0, breakout_gauge=0.05, effective_span=120, pivot_width=15]
+           -> done in 1.84 s | score=-0.195 | return=-0.65% | max DD=-24.00% | profit=-647.99
+[RUN 00597] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 157/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=1.0, breakout_gauge=0.07, effective_span=60, pivot_width=7]
+           -> done in 1.91 s | score=-0.927 | return=-7.40% | max DD=-28.75% | profit=-7,403.77
+[RUN 00598] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 158/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=1.0, breakout_gauge=0.07, effective_span=60, pivot_width=10]
+           -> done in 1.84 s | score=-0.534 | return=-4.37% | max DD=-24.71% | profit=-4,373.44
+[RUN 00599] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 159/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=1.0, breakout_gauge=0.07, effective_span=60, pivot_width=15]
+           -> done in 1.98 s | score=-0.802 | return=-7.40% | max DD=-24.52% | profit=-7,404.72
+[RUN 00600] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 160/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=1.0, breakout_gauge=0.07, effective_span=120, pivot_width=7]
+           -> done in 2.04 s | score=-0.311 | return=-1.53% | max DD=-25.16% | profit=-1,531.93
+[RUN 00601] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 161/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=1.0, breakout_gauge=0.07, effective_span=120, pivot_width=10]
+           -> done in 1.90 s | score=-1.447 | return=-13.39% | max DD=-29.11% | profit=-13,393.48
+[RUN 00602] STAGE 2/2 | subset 1/1 | strategy 8/12 SwingLevelBreakoutStrategy | variant 162/162 | SwingLevelBreakoutStrategy[buy=0.3, sell=1.0, breakout_gauge=0.07, effective_span=120, pivot_width=15]
+           -> done in 1.85 s | score=-0.905 | return=-8.90% | max DD=-23.63% | profit=-8,900.14
+[STAGE 2/2] Subset 1: best SwingLevelBreakoutStrategy -> score=2.830 | SwingLevelBreakoutStrategy[buy=0.2, sell=0.8, breakout_gauge=0.03, effective_span=120, pivot_width=7]
+[STAGE 2/2] Subset 1/1 | strategy 9/12: DownGapBreakoutStrategy | grid 18 variants | MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+MovingAverageCrossoverStrategy+TwoBarContinuationStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+StopLossStrategy+TakeProfitStrategy
+[RUN 00603] STAGE 2/2 | subset 1/1 | strategy 9/12 DownGapBreakoutStrategy | variant 1/18 | DownGapBreakoutStrategy[buy=0.1, gauge=0.01, effective_span=40]
+           -> done in 1.82 s | score=1.530 | return=18.76% | max DD=-19.64% | profit=18,762.95
+[RUN 00604] STAGE 2/2 | subset 1/1 | strategy 9/12 DownGapBreakoutStrategy | variant 2/18 | DownGapBreakoutStrategy[buy=0.1, gauge=0.01, effective_span=100]
+           -> done in 1.97 s | score=2.545 | return=31.19% | max DD=-18.82% | profit=31,192.73
+[RUN 00605] STAGE 2/2 | subset 1/1 | strategy 9/12 DownGapBreakoutStrategy | variant 3/18 | DownGapBreakoutStrategy[buy=0.1, gauge=0.02, effective_span=40]
+           -> done in 1.73 s | score=2.373 | return=29.58% | max DD=-20.02% | profit=29,578.23
+[RUN 00606] STAGE 2/2 | subset 1/1 | strategy 9/12 DownGapBreakoutStrategy | variant 4/18 | DownGapBreakoutStrategy[buy=0.1, gauge=0.02, effective_span=100]
+           -> done in 1.78 s | score=1.502 | return=19.19% | max DD=-21.10% | profit=19,186.99
+[RUN 00607] STAGE 2/2 | subset 1/1 | strategy 9/12 DownGapBreakoutStrategy | variant 5/18 | DownGapBreakoutStrategy[buy=0.1, gauge=0.03, effective_span=40]
+           -> done in 1.75 s | score=2.073 | return=26.05% | max DD=-20.59% | profit=26,053.76
+[RUN 00608] STAGE 2/2 | subset 1/1 | strategy 9/12 DownGapBreakoutStrategy | variant 6/18 | DownGapBreakoutStrategy[buy=0.1, gauge=0.03, effective_span=100]
+           -> done in 1.85 s | score=2.037 | return=25.71% | max DD=-20.59% | profit=25,707.95
+[RUN 00609] STAGE 2/2 | subset 1/1 | strategy 9/12 DownGapBreakoutStrategy | variant 7/18 | DownGapBreakoutStrategy[buy=0.2, gauge=0.01, effective_span=40]
+           -> done in 1.74 s | score=1.717 | return=20.86% | max DD=-18.86% | profit=20,863.22
+[RUN 00610] STAGE 2/2 | subset 1/1 | strategy 9/12 DownGapBreakoutStrategy | variant 8/18 | DownGapBreakoutStrategy[buy=0.2, gauge=0.01, effective_span=100]
+           -> done in 1.76 s | score=1.480 | return=18.18% | max DD=-19.44% | profit=18,175.17
+[RUN 00611] STAGE 2/2 | subset 1/1 | strategy 9/12 DownGapBreakoutStrategy | variant 9/18 | DownGapBreakoutStrategy[buy=0.2, gauge=0.02, effective_span=40]
+           -> done in 1.71 s | score=1.654 | return=21.00% | max DD=-21.20% | profit=21,003.94
+[RUN 00612] STAGE 2/2 | subset 1/1 | strategy 9/12 DownGapBreakoutStrategy | variant 10/18 | DownGapBreakoutStrategy[buy=0.2, gauge=0.02, effective_span=100]
+           -> done in 1.84 s | score=1.876 | return=23.87% | max DD=-21.35% | profit=23,869.00
+[RUN 00613] STAGE 2/2 | subset 1/1 | strategy 9/12 DownGapBreakoutStrategy | variant 11/18 | DownGapBreakoutStrategy[buy=0.2, gauge=0.03, effective_span=40]
+           -> done in 1.62 s | score=2.605 | return=32.83% | max DD=-20.59% | profit=32,826.33
+[RUN 00614] STAGE 2/2 | subset 1/1 | strategy 9/12 DownGapBreakoutStrategy | variant 12/18 | DownGapBreakoutStrategy[buy=0.2, gauge=0.03, effective_span=100]
+           -> done in 1.94 s | score=2.001 | return=25.22% | max DD=-20.59% | profit=25,222.55
+[RUN 00615] STAGE 2/2 | subset 1/1 | strategy 9/12 DownGapBreakoutStrategy | variant 13/18 | DownGapBreakoutStrategy[buy=0.3, gauge=0.01, effective_span=40]
+           -> done in 1.69 s | score=1.834 | return=22.19% | max DD=-18.37% | profit=22,190.52
+[RUN 00616] STAGE 2/2 | subset 1/1 | strategy 9/12 DownGapBreakoutStrategy | variant 14/18 | DownGapBreakoutStrategy[buy=0.3, gauge=0.01, effective_span=100]
+           -> done in 1.97 s | score=2.785 | return=34.44% | max DD=-18.12% | profit=34,444.03
+[RUN 00617] STAGE 2/2 | subset 1/1 | strategy 9/12 DownGapBreakoutStrategy | variant 15/18 | DownGapBreakoutStrategy[buy=0.3, gauge=0.02, effective_span=40]
+           -> done in 1.79 s | score=1.816 | return=23.19% | max DD=-21.17% | profit=23,192.30
+[RUN 00618] STAGE 2/2 | subset 1/1 | strategy 9/12 DownGapBreakoutStrategy | variant 16/18 | DownGapBreakoutStrategy[buy=0.3, gauge=0.02, effective_span=100]
+           -> done in 1.91 s | score=1.049 | return=13.75% | max DD=-21.91% | profit=13,752.52
+[RUN 00619] STAGE 2/2 | subset 1/1 | strategy 9/12 DownGapBreakoutStrategy | variant 17/18 | DownGapBreakoutStrategy[buy=0.3, gauge=0.03, effective_span=40]
+           -> done in 1.85 s | score=2.174 | return=27.42% | max DD=-20.59% | profit=27,418.84
+[RUN 00620] STAGE 2/2 | subset 1/1 | strategy 9/12 DownGapBreakoutStrategy | variant 18/18 | DownGapBreakoutStrategy[buy=0.3, gauge=0.03, effective_span=100]
+           -> done in 2.00 s | score=2.174 | return=27.42% | max DD=-20.59% | profit=27,418.84
+[STAGE 2/2] Subset 1: best DownGapBreakoutStrategy -> score=2.785 | DownGapBreakoutStrategy[buy=0.3, gauge=0.01, effective_span=100]
+[STAGE 2/2] Subset 1/1 | strategy 10/12: OpeningGapStrategy | grid 36 variants | MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+MovingAverageCrossoverStrategy+TwoBarContinuationStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+StopLossStrategy+TakeProfitStrategy
+[RUN 00621] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 1/36 | OpeningGapStrategy[buy=0.05, sell=0.5, gauge=0.03]
+           -> done in 1.89 s | score=2.934 | return=36.47% | max DD=-19.72% | profit=36,466.32
+[RUN 00622] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 2/36 | OpeningGapStrategy[buy=0.05, sell=0.5, gauge=0.05]
+           -> done in 1.90 s | score=3.068 | return=39.41% | max DD=-22.30% | profit=39,408.23
+[RUN 00623] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 3/36 | OpeningGapStrategy[buy=0.05, sell=0.5, gauge=0.07]
+           -> done in 45.86 s | score=2.937 | return=38.01% | max DD=-22.12% | profit=38,014.09
+[RUN 00624] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 4/36 | OpeningGapStrategy[buy=0.05, sell=0.8, gauge=0.03]
+           -> done in 1.79 s | score=1.727 | return=21.35% | max DD=-20.27% | profit=21,354.90
+[RUN 00625] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 5/36 | OpeningGapStrategy[buy=0.05, sell=0.8, gauge=0.05]
+           -> done in 1.75 s | score=2.811 | return=36.39% | max DD=-22.91% | profit=36,392.51
+[RUN 00626] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 6/36 | OpeningGapStrategy[buy=0.05, sell=0.8, gauge=0.07]
+           -> done in 1.89 s | score=2.115 | return=27.27% | max DD=-22.56% | profit=27,267.38
+[RUN 00627] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 7/36 | OpeningGapStrategy[buy=0.05, sell=1.0, gauge=0.03]
+           -> done in 1.92 s | score=1.027 | return=12.91% | max DD=-20.71% | profit=12,915.00
+[RUN 00628] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 8/36 | OpeningGapStrategy[buy=0.05, sell=1.0, gauge=0.05]
+           -> done in 2.54 s | score=2.812 | return=36.92% | max DD=-23.65% | profit=36,923.18
+[RUN 00629] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 9/36 | OpeningGapStrategy[buy=0.05, sell=1.0, gauge=0.07]
+           -> done in 2.18 s | score=2.761 | return=36.05% | max DD=-23.14% | profit=36,051.16
+[RUN 00630] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 10/36 | OpeningGapStrategy[buy=0.1, sell=0.5, gauge=0.03]
+           -> done in 2.51 s | score=3.162 | return=38.84% | max DD=-18.41% | profit=38,836.84
+[RUN 00631] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 11/36 | OpeningGapStrategy[buy=0.1, sell=0.5, gauge=0.05]
+           -> done in 2.12 s | score=2.338 | return=29.98% | max DD=-22.30% | profit=29,983.10
+[RUN 00632] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 12/36 | OpeningGapStrategy[buy=0.1, sell=0.5, gauge=0.07]
+           -> done in 2.46 s | score=2.937 | return=38.01% | max DD=-22.12% | profit=38,014.09
+[RUN 00633] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 13/36 | OpeningGapStrategy[buy=0.1, sell=0.8, gauge=0.03]
+           -> done in 1.82 s | score=1.117 | return=13.87% | max DD=-20.20% | profit=13,866.22
+[RUN 00634] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 14/36 | OpeningGapStrategy[buy=0.1, sell=0.8, gauge=0.05]
+           -> done in 1.94 s | score=2.537 | return=32.79% | max DD=-22.91% | profit=32,791.43
+[RUN 00635] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 15/36 | OpeningGapStrategy[buy=0.1, sell=0.8, gauge=0.07]
+           -> done in 2.03 s | score=2.226 | return=28.79% | max DD=-22.56% | profit=28,786.32
+[RUN 00636] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 16/36 | OpeningGapStrategy[buy=0.1, sell=1.0, gauge=0.03]
+           -> done in 1.98 s | score=1.375 | return=16.76% | max DD=-19.29% | profit=16,760.19
+[RUN 00637] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 17/36 | OpeningGapStrategy[buy=0.1, sell=1.0, gauge=0.05]
+           -> done in 1.97 s | score=2.407 | return=31.62% | max DD=-23.65% | profit=31,625.00
+[RUN 00638] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 18/36 | OpeningGapStrategy[buy=0.1, sell=1.0, gauge=0.07]
+           -> done in 2.07 s | score=2.761 | return=36.05% | max DD=-23.14% | profit=36,051.16
+[RUN 00639] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 19/36 | OpeningGapStrategy[buy=0.2, sell=0.5, gauge=0.03]
+           -> done in 2.01 s | score=2.834 | return=34.60% | max DD=-18.30% | profit=34,600.35
+[RUN 00640] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 20/36 | OpeningGapStrategy[buy=0.2, sell=0.5, gauge=0.05]
+           -> done in 2.00 s | score=3.204 | return=41.34% | max DD=-22.30% | profit=41,335.46
+[RUN 00641] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 21/36 | OpeningGapStrategy[buy=0.2, sell=0.5, gauge=0.07]
+           -> done in 1.97 s | score=2.937 | return=38.01% | max DD=-22.12% | profit=38,014.09
+[RUN 00642] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 22/36 | OpeningGapStrategy[buy=0.2, sell=0.8, gauge=0.03]
+           -> done in 1.88 s | score=2.257 | return=28.14% | max DD=-19.78% | profit=28,142.88
+[RUN 00643] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 23/36 | OpeningGapStrategy[buy=0.2, sell=0.8, gauge=0.05]
+           -> done in 2.18 s | score=1.679 | return=21.85% | max DD=-22.91% | profit=21,850.54
+[RUN 00644] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 24/36 | OpeningGapStrategy[buy=0.2, sell=0.8, gauge=0.07]
+           -> done in 1.91 s | score=2.226 | return=28.79% | max DD=-22.56% | profit=28,786.32
+[RUN 00645] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 25/36 | OpeningGapStrategy[buy=0.2, sell=1.0, gauge=0.03]
+           -> done in 1.95 s | score=1.020 | return=12.73% | max DD=-20.16% | profit=12,725.07
+[RUN 00646] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 26/36 | OpeningGapStrategy[buy=0.2, sell=1.0, gauge=0.05]
+           -> done in 1.85 s | score=2.433 | return=32.00% | max DD=-23.65% | profit=31,999.42
+[RUN 00647] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 27/36 | OpeningGapStrategy[buy=0.2, sell=1.0, gauge=0.07]
+           -> done in 1.97 s | score=2.761 | return=36.05% | max DD=-23.14% | profit=36,051.16
+[RUN 00648] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 28/36 | OpeningGapStrategy[buy=0.3, sell=0.5, gauge=0.03]
+           -> done in 1.99 s | score=2.025 | return=24.60% | max DD=-19.25% | profit=24,596.15
+[RUN 00649] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 29/36 | OpeningGapStrategy[buy=0.3, sell=0.5, gauge=0.05]
+           -> done in 2.02 s | score=3.204 | return=41.34% | max DD=-22.30% | profit=41,335.46
+[RUN 00650] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 30/36 | OpeningGapStrategy[buy=0.3, sell=0.5, gauge=0.07]
+           -> done in 2.06 s | score=2.937 | return=38.01% | max DD=-22.12% | profit=38,014.09
+[RUN 00651] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 31/36 | OpeningGapStrategy[buy=0.3, sell=0.8, gauge=0.03]
+           -> done in 2.04 s | score=2.260 | return=28.11% | max DD=-20.21% | profit=28,109.63
+[RUN 00652] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 32/36 | OpeningGapStrategy[buy=0.3, sell=0.8, gauge=0.05]
+           -> done in 2.04 s | score=1.679 | return=21.85% | max DD=-22.91% | profit=21,850.54
+[RUN 00653] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 33/36 | OpeningGapStrategy[buy=0.3, sell=0.8, gauge=0.07]
+           -> done in 2.06 s | score=2.226 | return=28.79% | max DD=-22.56% | profit=28,786.32
+[RUN 00654] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 34/36 | OpeningGapStrategy[buy=0.3, sell=1.0, gauge=0.03]
+           -> done in 1.92 s | score=2.069 | return=25.52% | max DD=-19.80% | profit=25,518.16
+[RUN 00655] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 35/36 | OpeningGapStrategy[buy=0.3, sell=1.0, gauge=0.05]
+           -> done in 1.95 s | score=2.373 | return=31.10% | max DD=-23.65% | profit=31,098.98
+[RUN 00656] STAGE 2/2 | subset 1/1 | strategy 10/12 OpeningGapStrategy | variant 36/36 | OpeningGapStrategy[buy=0.3, sell=1.0, gauge=0.07]
+           -> done in 2.05 s | score=2.761 | return=36.05% | max DD=-23.14% | profit=36,051.16
+[STAGE 2/2] Subset 1: best OpeningGapStrategy -> score=3.204 | OpeningGapStrategy[buy=0.2, sell=0.5, gauge=0.05]
+[STAGE 2/2] Subset 1/1 | strategy 11/12: StopLossStrategy | grid 8 variants | MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+MovingAverageCrossoverStrategy+TwoBarContinuationStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+StopLossStrategy+TakeProfitStrategy
+[RUN 00657] STAGE 2/2 | subset 1/1 | strategy 11/12 StopLossStrategy | variant 1/8 | StopLossStrategy[selllimit=0.82]
+           -> done in 2.09 s | score=1.411 | return=17.87% | max DD=-21.00% | profit=17,866.51
+[RUN 00658] STAGE 2/2 | subset 1/1 | strategy 11/12 StopLossStrategy | variant 2/8 | StopLossStrategy[selllimit=0.85]
+           -> done in 2.20 s | score=1.411 | return=17.87% | max DD=-21.00% | profit=17,866.51
+[RUN 00659] STAGE 2/2 | subset 1/1 | strategy 11/12 StopLossStrategy | variant 3/8 | StopLossStrategy[selllimit=0.88]
+           -> done in 2.00 s | score=1.117 | return=13.87% | max DD=-20.20% | profit=13,866.22
+[RUN 00660] STAGE 2/2 | subset 1/1 | strategy 11/12 StopLossStrategy | variant 4/8 | StopLossStrategy[selllimit=0.9]
+           -> done in 2.07 s | score=2.635 | return=32.70% | max DD=-19.88% | profit=32,695.70
+[RUN 00661] STAGE 2/2 | subset 1/1 | strategy 11/12 StopLossStrategy | variant 5/8 | StopLossStrategy[selllimit=0.92]
+           -> done in 1.90 s | score=1.634 | return=20.22% | max DD=-20.39% | profit=20,224.57
+[RUN 00662] STAGE 2/2 | subset 1/1 | strategy 11/12 StopLossStrategy | variant 6/8 | StopLossStrategy[selllimit=0.94]
+           -> done in 1.98 s | score=2.714 | return=31.41% | max DD=-14.76% | profit=31,406.52
+[RUN 00663] STAGE 2/2 | subset 1/1 | strategy 11/12 StopLossStrategy | variant 7/8 | StopLossStrategy[selllimit=0.95]
+           -> done in 1.97 s | score=3.076 | return=35.52% | max DD=-13.48% | profit=35,515.72
+[RUN 00664] STAGE 2/2 | subset 1/1 | strategy 11/12 StopLossStrategy | variant 8/8 | StopLossStrategy[selllimit=0.96]
+           -> done in 1.94 s | score=4.732 | return=57.11% | max DD=-13.17% | profit=57,108.80 | *** NEW GLOBAL BEST ***
+[STAGE 2/2] Subset 1: best StopLossStrategy -> score=4.732 | StopLossStrategy[selllimit=0.96]
+[STAGE 2/2] Subset 1/1 | strategy 12/12: TakeProfitStrategy | grid 21 variants | MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+MovingAverageCrossoverStrategy+TwoBarContinuationStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+StopLossStrategy+TakeProfitStrategy
+[RUN 00665] STAGE 2/2 | subset 1/1 | strategy 12/12 TakeProfitStrategy | variant 1/21 | TakeProfitStrategy[selllimit=0.5, run_profit=1.15]
+           -> done in 2.18 s | score=1.923 | return=23.80% | max DD=-20.89% | profit=23,801.13
+[RUN 00666] STAGE 2/2 | subset 1/1 | strategy 12/12 TakeProfitStrategy | variant 2/21 | TakeProfitStrategy[selllimit=0.5, run_profit=1.2]
+           -> done in 2.15 s | score=2.659 | return=32.45% | max DD=-19.22% | profit=32,445.50
+[RUN 00667] STAGE 2/2 | subset 1/1 | strategy 12/12 TakeProfitStrategy | variant 3/21 | TakeProfitStrategy[selllimit=0.5, run_profit=1.25]
+           -> done in 2.06 s | score=2.869 | return=35.33% | max DD=-19.35% | profit=35,331.63
+[RUN 00668] STAGE 2/2 | subset 1/1 | strategy 12/12 TakeProfitStrategy | variant 4/21 | TakeProfitStrategy[selllimit=0.5, run_profit=1.3]
+           -> done in 2.12 s | score=2.330 | return=29.19% | max DD=-21.08% | profit=29,192.10
+[RUN 00669] STAGE 2/2 | subset 1/1 | strategy 12/12 TakeProfitStrategy | variant 5/21 | TakeProfitStrategy[selllimit=0.5, run_profit=1.4]
+           -> done in 1.93 s | score=1.390 | return=17.44% | max DD=-20.84% | profit=17,442.27
+[RUN 00670] STAGE 2/2 | subset 1/1 | strategy 12/12 TakeProfitStrategy | variant 6/21 | TakeProfitStrategy[selllimit=0.5, run_profit=1.5]
+           -> done in 1.92 s | score=1.168 | return=14.51% | max DD=-20.25% | profit=14,514.87
+[RUN 00671] STAGE 2/2 | subset 1/1 | strategy 12/12 TakeProfitStrategy | variant 7/21 | TakeProfitStrategy[selllimit=0.5, run_profit=1.6]
+           -> done in 1.90 s | score=2.158 | return=26.81% | max DD=-20.49% | profit=26,814.78
+[RUN 00672] STAGE 2/2 | subset 1/1 | strategy 12/12 TakeProfitStrategy | variant 8/21 | TakeProfitStrategy[selllimit=0.67, run_profit=1.15]
+           -> done in 2.02 s | score=1.966 | return=24.54% | max DD=-21.62% | profit=24,536.96
+[RUN 00673] STAGE 2/2 | subset 1/1 | strategy 12/12 TakeProfitStrategy | variant 9/21 | TakeProfitStrategy[selllimit=0.67, run_profit=1.2]
+           -> done in 2.11 s | score=3.035 | return=37.28% | max DD=-19.22% | profit=37,277.96
+[RUN 00674] STAGE 2/2 | subset 1/1 | strategy 12/12 TakeProfitStrategy | variant 10/21 | TakeProfitStrategy[selllimit=0.67, run_profit=1.25]
+           -> done in 1.94 s | score=3.346 | return=41.54% | max DD=-19.35% | profit=41,539.35
+[RUN 00675] STAGE 2/2 | subset 1/1 | strategy 12/12 TakeProfitStrategy | variant 11/21 | TakeProfitStrategy[selllimit=0.67, run_profit=1.3]
+           -> done in 1.93 s | score=3.860 | return=49.36% | max DD=-21.08% | profit=49,358.47
+[RUN 00676] STAGE 2/2 | subset 1/1 | strategy 12/12 TakeProfitStrategy | variant 12/21 | TakeProfitStrategy[selllimit=0.67, run_profit=1.4]
+           -> done in 1.78 s | score=1.202 | return=15.03% | max DD=-20.84% | profit=15,026.36
+[RUN 00677] STAGE 2/2 | subset 1/1 | strategy 12/12 TakeProfitStrategy | variant 13/21 | TakeProfitStrategy[selllimit=0.67, run_profit=1.5]
+           -> done in 1.84 s | score=0.987 | return=12.40% | max DD=-20.25% | profit=12,396.75
+[RUN 00678] STAGE 2/2 | subset 1/1 | strategy 12/12 TakeProfitStrategy | variant 14/21 | TakeProfitStrategy[selllimit=0.67, run_profit=1.6]
+           -> done in 1.81 s | score=2.389 | return=29.99% | max DD=-20.49% | profit=29,986.96
+[RUN 00679] STAGE 2/2 | subset 1/1 | strategy 12/12 TakeProfitStrategy | variant 15/21 | TakeProfitStrategy[selllimit=1.0, run_profit=1.15]
+           -> done in 1.82 s | score=1.807 | return=22.35% | max DD=-21.47% | profit=22,351.49
+[RUN 00680] STAGE 2/2 | subset 1/1 | strategy 12/12 TakeProfitStrategy | variant 16/21 | TakeProfitStrategy[selllimit=1.0, run_profit=1.2]
+           -> done in 1.89 s | score=2.732 | return=34.35% | max DD=-21.24% | profit=34,351.71
+[RUN 00681] STAGE 2/2 | subset 1/1 | strategy 12/12 TakeProfitStrategy | variant 17/21 | TakeProfitStrategy[selllimit=1.0, run_profit=1.25]
+           -> done in 1.98 s | score=2.953 | return=37.21% | max DD=-21.98% | profit=37,205.14
+[RUN 00682] STAGE 2/2 | subset 1/1 | strategy 12/12 TakeProfitStrategy | variant 18/21 | TakeProfitStrategy[selllimit=1.0, run_profit=1.3]
+           -> done in 2.09 s | score=3.418 | return=43.65% | max DD=-22.22% | profit=43,652.62
+[RUN 00683] STAGE 2/2 | subset 1/1 | strategy 12/12 TakeProfitStrategy | variant 19/21 | TakeProfitStrategy[selllimit=1.0, run_profit=1.4]
+           -> done in 1.97 s | score=1.781 | return=22.41% | max DD=-21.32% | profit=22,412.05
+[RUN 00684] STAGE 2/2 | subset 1/1 | strategy 12/12 TakeProfitStrategy | variant 20/21 | TakeProfitStrategy[selllimit=1.0, run_profit=1.5]
+           -> done in 1.95 s | score=1.117 | return=13.87% | max DD=-20.20% | profit=13,866.22
+[RUN 00685] STAGE 2/2 | subset 1/1 | strategy 12/12 TakeProfitStrategy | variant 21/21 | TakeProfitStrategy[selllimit=1.0, run_profit=1.6]
+           -> done in 1.98 s | score=2.389 | return=30.10% | max DD=-20.49% | profit=30,100.05
+[STAGE 2/2] Subset 1: best TakeProfitStrategy -> score=3.860 | TakeProfitStrategy[selllimit=0.67, run_profit=1.3]
+[RUN 00686] STAGE 2/2 | subset 1/1 | combined per-strategy winners | MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+MovingAverageCrossoverStrategy+TwoBarContinuationStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+StopLossStrategy+TakeProfitStrategy
+           -> done in 1.75 s | score=3.913 | return=49.32% | max DD=-17.81% | profit=49,323.87
+
+[SAVE] Writing leaderboard, best files and curves to C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\backtest_results\studio-output\20261227_114346_135731\runs\20261227_114347_328325...
+
+==============================================================================
+[DONE] 686 backtests finished in 1588.9 s (26.5 min).
+[BEST] run 00664 | score=4.732 | return=57.11% | max DD=-13.17% | MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+MovingAverageCrossoverStrategy+TwoBarContinuationStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+StopLossStrategy+TakeProfitStrategy
+==============================================================================
+[STUDIO] Completed in 1588.96 s: 20261227_114347_328325

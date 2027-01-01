@@ -115,6 +115,8 @@ class Analyzer:
 
         equity = self.equity_curve["portfolio_value"].dropna().sort_index()
         running_peak = equity.cummax()
+        if "profit" in self.equity_curve:
+            running_peak = running_peak.clip(lower=equity.iloc[0] - self.equity_curve.loc[equity.index[0], "profit"])
         drawdown = equity / running_peak - 1
         result = {
             "value": float(drawdown.min()),
@@ -145,71 +147,20 @@ class Analyzer:
 
     ##parameter example: "szzs" : 0.8, "szcz": 0.2
     def monthly_performance_comparison_index_related(self, parameter: dict[str, float]):
-        if self.equity_curve is None or self.equity_curve.empty:
-            raise ValueError("No equity curve")
-        if not isinstance(self.equity_curve.index, pd.DatetimeIndex):
-            raise ValueError("must use datatime index")
-        if not self.indexstock:
-            raise ValueError("No indexstock")
-        start_date = self.equity_curve.index.min()
-        end_date = self.equity_curve.index.max()
-        portfolio_value = self.equity_curve["portfolio_value"].copy().sort_index()
-        daily_return = portfolio_value.pct_change(fill_method=None)
-        monthly_return = (1 + daily_return).resample("YE").prod() - 1
-        indexstock_return = {}
-        weight_index_name = []
-        for ind in self.indexstock:
-            if ind.name not in parameter.keys():
-                continue
-            weight_index_name.append(ind.name)
-            ind_dailyreturn = ind.data.loc[start_date:end_date, "Close"].pct_change(fill_method=None)
-            ind_monthlyreturn = (1 + ind_dailyreturn).resample("YE").prod() - 1
-            indexstock_return[ind.name] = ind_monthlyreturn
-        if not indexstock_return:
-            raise ValueError("No indexstock")
+        from quant_trading.analyze import monthly_performance_comparison_index_related
 
-        indexstock_return = pd.concat(indexstock_return, axis=1)
-        if indexstock_return.empty:
-            raise ValueError("No index return data")
-        weights = pd.Series(data=parameter, index=weight_index_name, dtype="float64")
-        if weights.isna().any() or weights.sum() == 0:
-            raise ValueError("No weights")
-        weights = weights / weights.sum()
-        available_weights = weights.reindex(indexstock_return.columns)
-        weighted_index_return = indexstock_return.mul(available_weights, axis=1).sum(axis=1,
-                                                                                     min_count=len(available_weights))
-        comparison = pd.concat([weighted_index_return.rename("index_return"), monthly_return.rename("port_return")],
-                               axis=1)
-        comparison["excess_return"] = (
-                comparison["port_return"] - comparison["index_return"]
-        )
+        comparison = monthly_performance_comparison_index_related(self.equity_curve, self.indexstock, parameter)
         self.result["monthly_return_comparison"] = comparison
-        self.result["weighted_indexstock_return"] = weighted_index_return
+        self.result["weighted_indexstock_return"] = comparison["index_return"]
         return comparison
 
     def yearly_returnrate(self):
-        if self.equity_curve is None or self.equity_curve.empty:
-            raise ValueError("No equity curve")
-        if not isinstance(self.equity_curve.index, pd.DatetimeIndex):
-            raise ValueError("must use datatime index")
-        portfolio_value = self.equity_curve["portfolio_value"].copy().sort_index()
-        return(
-            portfolio_value.resample("YE").last().pct_change(fill_method=None).rename("yearly_return")
-        )
+        from quant_trading.analyze import yearly_returnrate
+        return yearly_returnrate(self.equity_curve)
 
     def monthly_returnrate(self):
-        if self.equity_curve is None or self.equity_curve.empty:
-            raise ValueError("No equity curve")
-        if not isinstance(self.equity_curve.index, pd.DatetimeIndex):
-            raise ValueError("must use datatime index")
-        portfolio_value = self.equity_curve["portfolio_value"].copy().sort_index()
-        return (
-            portfolio_value
-            .resample("ME")
-            .last()
-            .pct_change(fill_method=None)
-            .rename("monthly_returnrate")
-        )
+        from quant_trading.analyze import monthly_returnrate
+        return monthly_returnrate(self.equity_curve)
 
     def compare_index(self):
         if self.equity_curve is None or self.equity_curve.empty:

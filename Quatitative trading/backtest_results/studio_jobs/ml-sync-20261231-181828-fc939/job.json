@@ -1,0 +1,25 @@
+{
+  "job_id": "ml-sync-20261231-181828-fc939",
+  "kind": "ml_sync",
+  "label": "ML data sync",
+  "status": "failed",
+  "created_at": "2026-12-31T18:18:28+08:00",
+  "started_at": "2026-12-31T18:18:28+08:00",
+  "completed_at": "2026-12-31T18:18:32+08:00",
+  "updated_at": "2026-12-31T18:18:32+08:00",
+  "pid": 58840,
+  "run_id": null,
+  "error": "TypeError: string indices must be integers, not 'str'",
+  "log_file": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading\\backtest_results\\studio_jobs\\ml-sync-20261231-181828-fc939\\output.log",
+  "output_directory": null,
+  "worker_protocol": 1,
+  "refresh": false,
+  "stage": null,
+  "elapsed_seconds": 3.972,
+  "job_source": "ml",
+  "model_id": null,
+  "model_name": null,
+  "progress": {
+    "phase": "failed"
+  }
+}

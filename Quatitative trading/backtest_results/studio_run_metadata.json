@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "runs": {
+    "search:20261220_125432_058106": {
+      "favorite": true,
+      "archived": false,
+      "tags": [],
+      "notes": "",
+      "updated_at": "2026-12-23T20:49:25+08:00"
+    },
+    "search:20261219_174104_848387": {
+      "favorite": true,
+      "archived": false,
+      "tags": [],
+      "notes": "",
+      "updated_at": "2026-12-23T20:49:26+08:00"
+    },
+    "search:20261217_215359_989700": {
+      "favorite": true,
+      "archived": false,
+      "tags": [],
+      "notes": "",
+      "updated_at": "2026-12-23T20:49:27+08:00"
+    },
+    "legacy:legacy-root": {
+      "favorite": true,
+      "archived": false,
+      "tags": [],
+      "notes": "",
+      "updated_at": "2026-12-23T20:49:28+08:00"
+    },
+    "replay:20261223_204848_552719": {
+      "favorite": true,
+      "archived": false,
+      "tags": [],
+      "notes": "",
+      "updated_at": "2026-12-23T20:49:32+08:00"
+    },
+    "replay:20261223_213907_455544": {
+      "favorite": true,
+      "archived": false,
+      "tags": [],
+      "notes": "",
+      "updated_at": "2026-12-23T21:39:31+08:00"
+    },
+    "studio:20261226_122244_052426": {
+      "favorite": true,
+      "archived": false,
+      "tags": [],
+      "notes": "",
+      "updated_at": "2026-12-26T12:25:09+08:00"
+    },
+    "search:20261226_113832_545496": {
+      "favorite": true,
+      "archived": false,
+      "tags": [],
+      "notes": "",
+      "updated_at": "2026-12-26T12:25:10+08:00"
+    },
+    "search:20261227_214923_377564": {
+      "favorite": true,
+      "archived": false,
+      "tags": [],
+      "notes": "",
+      "updated_at": "2026-12-27T22:50:25+08:00"
+    }
+  }
+}

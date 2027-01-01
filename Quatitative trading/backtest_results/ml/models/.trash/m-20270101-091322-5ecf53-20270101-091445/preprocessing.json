@@ -1,0 +1,211 @@
+{
+  "preprocessor": {
+    "channels": [
+      {
+        "name": "ohlcv_open",
+        "label": "Open",
+        "base": "ohlcv_open",
+        "group": "candles",
+        "is_flag": false,
+        "requires": "market"
+      },
+      {
+        "name": "ohlcv_high",
+        "label": "High",
+        "base": "ohlcv_high",
+        "group": "candles",
+        "is_flag": false,
+        "requires": "market"
+      },
+      {
+        "name": "ohlcv_low",
+        "label": "Low",
+        "base": "ohlcv_low",
+        "group": "candles",
+        "is_flag": false,
+        "requires": "market"
+      },
+      {
+        "name": "ohlcv_close",
+        "label": "Close",
+        "base": "ohlcv_close",
+        "group": "candles",
+        "is_flag": false,
+        "requires": "market"
+      },
+      {
+        "name": "ohlcv_volume",
+        "label": "Volume",
+        "base": "ohlcv_volume",
+        "group": "candles",
+        "is_flag": false,
+        "requires": "market"
+      },
+      {
+        "name": "open_gap",
+        "label": "Opening gap",
+        "base": "open_gap",
+        "group": "market",
+        "is_flag": false,
+        "requires": "market"
+      }
+    ],
+    "normalization": "train_zscore",
+    "winsorize": true,
+    "winsor_lower": 0.01,
+    "winsor_upper": 0.99,
+    "missing_policy": "median_impute",
+    "mean": [
+      -0.00013039056205957377,
+      0.0175849508860667,
+      -0.01480643508276656,
+      0.0012060217395434409,
+      55064028.74548747,
+      -0.000135269620386529
+    ],
+    "std": [
+      0.0117961331707722,
+      0.022077886895901934,
+      0.017294344606039357,
+      0.02537438585166537,
+      95861285.33687402,
+      0.011794133080829204
+    ],
+    "median": [
+      0.0,
+      0.011461318470537663,
+      -0.011398963630199432,
+      0.0,
+      24492386.0,
+      0.0
+    ],
+    "q_low": [
+      -0.029417745843529703,
+      -0.014712699763476849,
+      -0.07760242432355881,
+      -0.062124248147010806,
+      898133.27,
+      -0.029404521659016608
+    ],
+    "q_high": [
+      0.039938715994358165,
+      0.10000000149011612,
+      0.01897972047328958,
+      0.09068515658378613,
+      443953749.1199995,
+      0.03993513569235826
+    ],
+    "q25": [
+      -0.0039840638637542725,
+      0.0044247787445783615,
+      -0.021019771695137024,
+      -0.01149425283074379,
+      9586929.25,
+      -0.003985488787293434
+    ],
+    "q75": [
+      0.0024972253013402224,
+      0.023968372493982315,
+      -0.004926108289510012,
+      0.011579818092286587,
+      58984706.0,
+      0.0024919824209064245
+    ],
+    "fitted": true
+  },
+  "channels": [
+    {
+      "name": "ohlcv_open",
+      "label": "Open",
+      "base": "ohlcv_open",
+      "group": "candles",
+      "is_flag": false,
+      "requires": "market"
+    },
+    {
+      "name": "ohlcv_high",
+      "label": "High",
+      "base": "ohlcv_high",
+      "group": "candles",
+      "is_flag": false,
+      "requires": "market"
+    },
+    {
+      "name": "ohlcv_low",
+      "label": "Low",
+      "base": "ohlcv_low",
+      "group": "candles",
+      "is_flag": false,
+      "requires": "market"
+    },
+    {
+      "name": "ohlcv_close",
+      "label": "Close",
+      "base": "ohlcv_close",
+      "group": "candles",
+      "is_flag": false,
+      "requires": "market"
+    },
+    {
+      "name": "ohlcv_volume",
+      "label": "Volume",
+      "base": "ohlcv_volume",
+      "group": "candles",
+      "is_flag": false,
+      "requires": "market"
+    },
+    {
+      "name": "open_gap",
+      "label": "Opening gap",
+      "base": "open_gap",
+      "group": "market",
+      "is_flag": false,
+      "requires": "market"
+    }
+  ],
+  "input_design": {
+    "version": 1,
+    "mode": "gru_sequence_v1",
+    "lookback": 7,
+    "channels": [
+      "ohlcv_open",
+      "ohlcv_high",
+      "ohlcv_low",
+      "ohlcv_close",
+      "ohlcv_volume",
+      "open_gap"
+    ],
+    "columns": [
+      "ohlcv_open",
+      "ohlcv_high",
+      "ohlcv_low",
+      "ohlcv_close",
+      "ohlcv_volume",
+      "open_gap"
+    ],
+    "width": 6,
+    "candle_contract": {
+      "version": 1,
+      "price_encoding": "previous_close_relative",
+      "volume_encoding": "raw_volume",
+      "price_basis": "tushare_causal_adjusted",
+      "observation_policy": "valid_bar_before_fill_v1"
+    }
+  },
+  "target_type": "simple_return",
+  "target_spec": {
+    "version": 1,
+    "decision_phase": "open",
+    "output": "close",
+    "horizon_sessions": 1,
+    "encoding": "simple_return",
+    "reference_field": "open",
+    "target_field": "close",
+    "units": "stored_price_basis"
+  },
+  "target_mean": 0.002559565547880029,
+  "target_std": 0.03515137515060999,
+  "target_clip": 0.4,
+  "lookback": 7,
+  "horizon": 1
+}

@@ -2,6 +2,8 @@ from __future__ import annotations
 import pandas as pd
 from ..utils import Helper
 from . import Stock
+from .corporate_actions import DividendLedger
+from decimal import Decimal
 
 
 class Portfolio:
@@ -43,6 +45,76 @@ class Portfolio:
         self._operation_records_by_stock = {}
         self._remaining_lots_cache = {}
         self._equity_records = []
+        self.dividend_ledger = None
+        self._pending_bonus = {}
+        self._share_awards = {}
+
+    def configure_dividends(self, snapshots, policy='gross'):
+        self.dividend_ledger = DividendLedger(snapshots, policy) if snapshots else None
+        self._pending_bonus = {}
+        self._share_awards = {}
+
+    @property
+    def dividend_receivable(self):
+        return float(self.dividend_ledger.receivable) if self.dividend_ledger else 0.0
+
+    def before_session(self, date):
+        self.session_date = date
+        if self.dividend_ledger is None:
+            return
+        before = self.dividend_ledger.income
+        self.cash += float(self.dividend_ledger.before_session(date, self._apply_bonus))
+        self.total_realized_profit += float(self.dividend_ledger.income - before)
+
+    def after_session(self, date):
+        if self.dividend_ledger is not None:
+            ledger = self.dividend_ledger
+            holdings = {stock.name: stock.held_volume for stock in self.stocks} if ledger.tax or ledger.has_record(date) else {}
+            debit = float(ledger.after_session(date, holdings))
+            self.cash -= debit
+            self.total_realized_profit -= debit
+
+    def _apply_bonus(self, phase, name, event, quantity):
+        stock = next(s for s in self.stocks if s.name == name)
+        key = (name,event.event_id)
+        if phase == "entitlement":
+            exact = Decimal(quantity) * event.bonus
+            # Exact fractional allocation requires the clearing house's full
+            # shareholder ledger. Use a conservative whole-share floor.
+            shares = int(exact)
+            held = int(stock.held_volume)
+            if held != quantity:
+                raise ValueError(f"Position changed between record and ex date: {event.event_id}")
+            cost = float(self.transactions.at[stock,"averageprice"]) * held
+            unit = cost / (held + shares)
+            self.transactions.at[stock,"averageprice"] = unit
+            self._pending_bonus[key] = (stock, shares, shares*unit)
+            return shares
+        stock, shares, cost = self._pending_bonus.pop(key)
+        if not shares:
+            return 0
+        held = int(stock.held_volume)
+        old_basis = held * float(self.transactions.at[stock,"averageprice"])
+        self.transactions.at[stock,"averageprice"] = (old_basis+cost)/(held+shares)
+        self.transactions.at[stock,"volume"] = held+shares
+        if not held:
+            self.transactions.at[stock,"date"] = pd.Timestamp(event.listing_date)
+        stock.addvolume(shares)
+        self._share_awards.setdefault(name, []).append({
+            "date":pd.Timestamp(event.listing_date),"volume":shares,"buy":True,"available_same_day":True,
+        })
+        self._remaining_lots_cache.clear()
+        return shares
+
+    def pending_bonus_value(self, date, field="Close"):
+        value = basis = 0.0
+        for stock, shares, cost in self._pending_bonus.values():
+            price = stock.latest_price(field,date)
+            if pd.isna(price):
+                raise ValueError(f"No valuation price for pending bonus shares in {stock.name}")
+            value += float(price)*shares
+            basis += cost
+        return value, basis
 
     ## add stocks into portfolio
     def addStock(self, stock):
@@ -95,12 +167,16 @@ class Portfolio:
         stock_operations = self._operation_records_by_stock.get(
             stock.name, ()
         )
+        awards = self._share_awards.get(stock.name, ())
+        if awards:
+            stock_operations = sorted([*stock_operations,*awards], key=lambda op: (
+                pd.Timestamp(op["date"]), not op.get("available_same_day", False)))
         cache_key = (stock.name, cutoff, len(stock_operations))
         cached = self._remaining_lots_cache.get(cache_key)
         if cached is not None:
             return [
-                {"date": lot_date, "volume": lot_volume}
-                for lot_date, lot_volume in cached
+                {"date": lot_date, "volume": lot_volume, **({"available_same_day":True} if listed else {})}
+                for lot_date, lot_volume, listed in cached
             ]
 
         lots = []
@@ -113,6 +189,7 @@ class Portfolio:
                 lots.append({
                     "date": pd.Timestamp(operation["date"]),
                     "volume": int(operation["volume"]),
+                    **({"available_same_day":True} if operation.get("available_same_day") else {}),
                 })
                 continue
 
@@ -128,14 +205,14 @@ class Portfolio:
                     updated_lots.append({**lot, "volume": lot_volume})
             lots = updated_lots
         cached = tuple(
-            (lot["date"], lot["volume"]) for lot in lots
+            (lot["date"], lot["volume"], bool(lot.get("available_same_day"))) for lot in lots
         )
         if len(self._remaining_lots_cache) >= 2048:
             self._remaining_lots_cache.clear()
         self._remaining_lots_cache[cache_key] = cached
         return [
-            {"date": lot_date, "volume": lot_volume}
-            for lot_date, lot_volume in cached
+            {"date": lot_date, "volume": lot_volume, **({"available_same_day":True} if listed else {})}
+            for lot_date, lot_volume, listed in cached
         ]
 
     def get_sellable_volume(self, stock, date: pd.Timestamp) -> int:
@@ -149,7 +226,7 @@ class Portfolio:
         return sum(
             int(lot["volume"])
             for lot in self._remaining_lots(stock, sale_day)
-            if pd.Timestamp(lot["date"]).normalize() < sale_day
+            if pd.Timestamp(lot["date"]).normalize() < sale_day or lot.get("available_same_day")
         )
 
     def can_close_position(self, stock, date: pd.Timestamp) -> bool:
@@ -361,6 +438,9 @@ class Portfolio:
         self._operation_records_by_stock = {}
         self._remaining_lots_cache = {}
         self._equity_records = []
+        self.dividend_ledger = None
+        self._pending_bonus = {}
+        self._share_awards = {}
         self.operations = self.operations.iloc[0:0].copy()
 
     def addstrategy(self, strategy):
@@ -412,9 +492,12 @@ class Portfolio:
             self.transactions.at[stock, "unrealizedprofit"] = unrealized
             position_value += close * volume
             unrealized_profit += unrealized
+        pending_value, pending_basis = self.pending_bonus_value(date)
+        position_value += pending_value
+        unrealized_profit += pending_value - pending_basis
         realized_profit = self.total_realized_profit
         self.totalprofit = realized_profit + unrealized_profit
-        portfolio_value = self.cash + position_value
+        portfolio_value = self.cash + position_value + self.dividend_receivable
         row = [
             self.cash,
             position_value,

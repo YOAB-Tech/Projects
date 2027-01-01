@@ -90,6 +90,42 @@ def close_location(high: float, low: float, close_price: float) -> float:
     return (float(close_price) - float(low)) / span if span > 0 else 0.5
 
 
+def is_crossstar(
+    open_price: float, close_price: float, high: float, low: float, min_wick_pct: float = 0.005
+) -> bool:
+    """Require a body under 0.5% and two wicks measured relative to the open."""
+    min_wick = open_price * min_wick_pct
+    max_body = open_price * 0.006
+    return (
+        open_price - max_body < close_price < open_price + max_body
+        and high >= max(open_price, close_price) + min_wick
+        and low <= min(open_price, close_price) - min_wick
+    )
+
+
+def is_trend(
+    start_date: int, end_date: int, data: pd.DataFrame, direction: int, min_daily_pct: float
+) -> bool:
+    """Compare the fitted slope per bar to mean price, using inclusive row indices."""
+    if direction not in (0, 1):
+        return False
+    window = data.iloc[start_date:end_date + 1]
+    prices = (window["Open"].to_numpy(dtype=float) + window["Close"].to_numpy(dtype=float)) / 2
+    bars = np.flatnonzero(np.isfinite(prices))
+    if len(bars) < 2:
+        return False
+    prices = prices[bars]
+    mean_price = prices.mean()
+    if mean_price <= 0:
+        return False
+    # Least-squares slope with an intercept, keeping the original bar spacing.
+    x = bars - bars.mean()
+    slope = (x @ (prices - mean_price)) / (x @ x)
+    if direction == 0:
+        return bool(slope / mean_price < min_daily_pct < 0)
+    return bool(slope / mean_price > min_daily_pct > 0)
+
+
 def _clean(values) -> np.ndarray:
     array = np.asarray(values, dtype=float)
     if array.ndim != 1:

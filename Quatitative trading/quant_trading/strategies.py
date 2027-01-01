@@ -5,6 +5,7 @@ The signal formulas and execution phases are inherited from the original
 deliberately omitted: Monte Carlo simulation is outside this search.
 """
 
+
 from __future__ import annotations
 
 from copy import deepcopy
@@ -16,6 +17,8 @@ from fool.strategy import Strategy
 from fool.utils import Helper
 from .kline_patterns import (
     gap_buying_signal_at,
+    is_crossstar,
+    is_trend,
     make_gap_info,
     precompute_swing_level_signals,
 )
@@ -46,6 +49,7 @@ LEGACY_PARAMETER_ALIASES = {
 }
 
 __all__ = [
+    "CrossStarStrategy",
     "DownGapBreakoutStrategy",
     "LEGACY_PARAMETER_ALIASES",
     "LEGACY_STRATEGY_ALIASES",
@@ -60,6 +64,7 @@ __all__ = [
     "TakeProfitStrategy",
     "TwoBarContinuationStrategy",
     "VolumeSurgeMomentumStrategy",
+    "BullishSellingStrategy",
     "canonical_strategy_name",
     "canonical_strategy_subset_label",
     "normalize_strategy_configuration",
@@ -388,7 +393,7 @@ class OutsideBarReversalStrategy(Strategy.Strategy):
     juncture = "open"
     param = ("single", "signal")
     sizerparameter = {"sell_parameter": 1, "buy_parameter": 0.35}
-    functionparameter = {}
+    functionparameter = {"body_length": 0.04}
 
     def applystrategy(self, parameter: dict, product, date: pd.Timestamp):
         if not product:
@@ -400,8 +405,11 @@ class OutsideBarReversalStrategy(Strategy.Strategy):
         iindex = self.getiindex(st, date)
         if iindex is None or iindex < 2:
             return
+        gauge = self.functionparameter["body_length"]
         previousopen = st.openprice(iindex - 1)
         previousclose = st.closeprice(iindex - 1)
+        if previousopen*(1-gauge) < previousclose < previousopen*(1+gauge):
+            return
         beforeprevioushigh = st.highprice(iindex - 2)
         beforepreviouslow = st.lowprice(iindex - 2)
         signal = (
@@ -639,6 +647,82 @@ class MonthlyDipBuyStrategy(Strategy.Strategy):
                 parameter=self.sizerparameter["buy"],
             )
 
+
+class CrossStarStrategy(Strategy.Strategy):
+    """Trade at the open after a gapped cross star and a reversal candle."""
+
+    juncture = "open"
+    name = "Cross-Star"
+    param = ("single", "signal")
+    phase = "entry"
+    sizerparameter = {"buy": 0.1, "sell": 0.5}
+    functionparameter = {
+        "effective_span": 15,
+        "up_pct": 0.1,
+        "down_pct": -0.1,
+        "body_size": 0.03,
+        "min_wick_pct": 0.005,
+    }
+    priority = 12
+
+    def applystrategy(self, parameter, product, date):
+        if not product:
+            return
+        date = pd.Timestamp(date)
+        st: Stock.Stock = product[0]
+        if st.data is None or not st.hasdate(date):
+            return
+        realindex = st.getiindex(date)
+        params = self.functionparameter
+        span = params["effective_span"]
+        trend_end = realindex - 3
+        if trend_end < span:
+            return
+
+        star = realindex - 2
+        star_high = st.highprice(star)
+        star_low = st.lowprice(star)
+        prior_close = st.closeprice(trend_end)
+        if star_low <= prior_close <= star_high:
+            return
+        if not is_crossstar(
+            st.openprice(star), st.closeprice(star), star_high, star_low, params["min_wick_pct"]
+        ):
+            return
+
+        previous_open = st.openprice(realindex - 1)
+        previous_close = st.closeprice(realindex - 1)
+        change = st.window_return(trend_end, span)
+        buysignal = (
+            star_high < prior_close
+            and previous_open > star_high
+            and previous_close > previous_open * (1 + params["body_size"])
+            and change < params["down_pct"]
+            and is_trend(trend_end - span, trend_end, st.data, 0, params["down_pct"] / span)
+        )
+        sellsignal = (
+            star_low > prior_close
+            and previous_open < star_low
+            and previous_close < previous_open * (1 - params["body_size"])
+            and change > params["up_pct"]
+            and is_trend(trend_end - span, trend_end, st.data, 1, params["up_pct"] / span)
+        )
+        if buysignal:
+            self.order(
+                st,
+                date,
+                st.openprice(realindex),
+                parameter=self.sizerparameter["buy"],
+            )
+        elif sellsignal:
+            self.close(
+                st,
+                date,
+                st.openprice(realindex),
+                parameter=self.sizerparameter["sell"],
+            )
+
+
 class SwingLevelBreakoutStrategy(Strategy.Strategy):
     """Trade openings that break through prior confirmed swing levels.
 
@@ -789,6 +873,40 @@ class OpeningGapStrategy(Strategy.Strategy):
                 open,
                 parameter=sell_parameter,
             )
+
+class BullishSellingStrategy(Strategy.Strategy):
+    phase = "exit"
+    juncture = 'open'
+    name = "Bullish Selling"
+    priority = 10
+    param = ("single", "signal")
+    sizerparameter = {"sell": 1}
+    functionparameter = {'pct_change':0.05}
+    def applystrategy(self, parameter, product, date):
+        if not product:
+            return
+        date = pd.Timestamp(date)
+        st: Stock.Stock = product[0]
+        if st.data is None or not st.hasdate(date):
+            return
+        gauge = self.functionparameter["pct_change"]
+        current_index = st.getiindex(date)
+        if current_index < 1:
+            return
+        previousclose = st.closeprice(current_index-1)
+        previousopen = st.openprice(current_index-1)
+        open = st.openprice(current_index)
+        signal = (
+            previousopen <= previousclose * (1 - gauge)
+        )
+        if signal:
+            self.close(
+                st,
+                date,
+                open,
+                parameter = self.sizerparameter["sell"],
+            )
+        return
 
 class DownGapBreakoutStrategy(Strategy.Strategy):
     """Buy when an opening price breaks upward through a prior down gap.

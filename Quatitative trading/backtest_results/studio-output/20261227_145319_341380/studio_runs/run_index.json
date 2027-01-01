@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "latest_run_id": "20261227_145320_572905",
+  "runs": [
+    {
+      "run_id": "20261227_145320_572905",
+      "created_at": "2026-12-27T14:53:20+08:00",
+      "directory": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading\\backtest_results\\studio-output\\20261227_145319_341380\\studio_runs\\runs\\20261227_145320_572905",
+      "status": "completed",
+      "completed_at": "2026-12-27T14:53:34+08:00",
+      "strategy": "MACDStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+OpeningGapStrategy+StopLossStrategy+TakeProfitStrategy",
+      "updated_at": "2026-12-27T14:53:34+08:00",
+      "configuration_origin": {
+        "type": "run",
+        "source": "search",
+        "id": "20261219_174104_848387",
+        "tuned": true,
+        "candidate": 1384
+      },
+      "score": 5.892411217049607,
+      "total_return": 0.7861736008337117,
+      "max_drawdown": -0.21250057832068137
+    }
+  ],
+  "updated_at": "2026-12-27T14:53:34+08:00"
+}

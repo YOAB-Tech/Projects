@@ -1,0 +1,18 @@
+{
+  "checksums": {
+    "corporate_actions.json": "e577cd59a43c14f3724ac7f3e26e29d3a19ed51aa3dcf85c469b7706367579f4",
+    "equity_curve.csv": "8143df0987194e8b7c764a2443949533dcc8dca8ea288ab2156bfb70e5726cbe",
+    "market_inputs.npz": "b51ed4716b9477725704f73fd610d500b228dde60cbdd30ef9daa8359b13b16c",
+    "operations.csv": "6ed12a4d7e21e92748733ac6f311176ab5a444467f94780d26df7a790b0252ce",
+    "result.json": "377122ccd65d6a75b4de08af8cf47c7998d3df1976829fc75f0cfd7567277662",
+    "run_config.json": "4cbea9c2e5394eaaafc97b8568a32bdd2666841e5c07f080ae1fe0978d2cee60"
+  },
+  "required": [
+    "equity_curve.csv",
+    "operations.csv",
+    "result.json",
+    "run_config.json",
+    "market_inputs.npz"
+  ],
+  "version": 1
+}

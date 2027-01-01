@@ -1,0 +1,45 @@
+[STUDIO] QUICK job 20261225_190327_765233
+[QUICK] Run 20261225_190328_896870 | MACDStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+StopLossStrategy+TakeProfitStrategy
+[QUICK] 78 products | score: final_profit/initial_cash - abs(max_drawdown)*3 + win_day_rate + sharpe + 5*excess_return
+Traceback (most recent call last):
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 598, in run_request
+    run_id = _run_quick(options, output_directory)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 408, in _run_quick
+    stock_templates, index_templates = execute._prepare_data_templates(settings)
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\execute.py", line 151, in _prepare_data_templates
+    stocklist, indexes = _make_stock_universe(run_settings=run_settings)
+                         ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\execute.py", line 135, in _make_stock_universe
+    market_data.load_tushare(stock, run_settings.ENGINE_SETTINGS, is_index=stock in indexstocklist)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\market_data.py", line 100, in load_tushare
+    bars = download_daily(stock.symbol, start, end, is_index=is_index)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\market_data.py", line 81, in download_daily
+    raise RuntimeError(f"Tushare {endpoint} failed for {code} (code {payload.get('code')}). Check token, quota and permissions.")
+RuntimeError: Tushare daily failed for 601138.SH (code 40101). Check token, quota and permissions.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 201, in _run_module_as_main
+  File "<frozen runpy>", line 87, in _run_code
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 648, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 644, in main
+    run_request(request)
+    ~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 598, in run_request
+    run_id = _run_quick(options, output_directory)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 408, in _run_quick
+    stock_templates, index_templates = execute._prepare_data_templates(settings)
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\execute.py", line 151, in _prepare_data_templates
+    stocklist, indexes = _make_stock_universe(run_settings=run_settings)
+                         ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\execute.py", line 135, in _make_stock_universe
+    market_data.load_tushare(stock, run_settings.ENGINE_SETTINGS, is_index=stock in indexstocklist)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\market_data.py", line 100, in load_tushare
+    bars = download_daily(stock.symbol, start, end, is_index=is_index)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\market_data.py", line 81, in download_daily
+    raise RuntimeError(f"Tushare {endpoint} failed for {code} (code {payload.get('code')}). Check token, quota and permissions.")
+RuntimeError: Tushare daily failed for 601138.SH (code 40101). Check token, quota and permissions.

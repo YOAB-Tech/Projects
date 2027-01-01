@@ -330,6 +330,7 @@ await check("Replay step, slider, play and pause work", async () => {
 });
 
 await check("Run exports generate real downloads", async () => {
+  await page.click("#runExportMenu summary");
   const jsonPromise = page.waitForEvent("download");
   await page.click("#exportRunJson");
   const jsonDownload = await jsonPromise;
@@ -337,6 +338,7 @@ await check("Run exports generate real downloads", async () => {
     jsonDownload.suggestedFilename().endsWith(".json"),
     "run report was not JSON",
   );
+  await page.click("#runExportMenu summary");
   const csvPromise = page.waitForEvent("download");
   await page.click("#exportTradesCsv");
   const csvDownload = await csvPromise;

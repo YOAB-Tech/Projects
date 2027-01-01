@@ -1,0 +1,249 @@
+{
+  "method": "permutation_validation_mse",
+  "features": [
+    {
+      "feature": "range_vol",
+      "label": "High-low range volatility",
+      "importance": 0.0022930171332097497
+    },
+    {
+      "feature": "ret_5d",
+      "label": "5-session return",
+      "importance": 0.0019080901284124797
+    },
+    {
+      "feature": "sma_short",
+      "label": "Price vs short SMA",
+      "importance": 0.0008103191501545321
+    },
+    {
+      "feature": "turnover_ratio",
+      "label": "Turnover ratio",
+      "importance": 0.0006642655766343516
+    },
+    {
+      "feature": "macd_hist",
+      "label": "MACD histogram",
+      "importance": 0.0006600478947117523
+    },
+    {
+      "feature": "mkt_ret_1d",
+      "label": "Market return 1d",
+      "importance": 0.0005621175401663997
+    },
+    {
+      "feature": "mkt_ret_20d",
+      "label": "Market return 20d",
+      "importance": 0.0005237334529261759
+    },
+    {
+      "feature": "ohlcv_high",
+      "label": "High",
+      "importance": 0.0003422766529423303
+    },
+    {
+      "feature": "ohlcv_open",
+      "label": "Open",
+      "importance": 0.00031309191329743425
+    },
+    {
+      "feature": "bollinger_pos",
+      "label": "Bollinger position",
+      "importance": 0.00017444788231479286
+    },
+    {
+      "feature": "volume_ratio",
+      "label": "Volume ratio",
+      "importance": 0.00013547936359652887
+    },
+    {
+      "feature": "ohlcv_low",
+      "label": "Low",
+      "importance": 0.00011188675997699218
+    },
+    {
+      "feature": "atr_pct",
+      "label": "ATR / close",
+      "importance": 0.00010884401839772665
+    },
+    {
+      "feature": "gap_open",
+      "label": "Overnight gap",
+      "importance": 0.00010712084429791003
+    },
+    {
+      "feature": "volume_z",
+      "label": "Volume z-score",
+      "importance": 6.355040659434451e-05
+    },
+    {
+      "feature": "ema_ratio",
+      "label": "EMA spread",
+      "importance": 6.184257101889217e-05
+    }
+  ],
+  "detail": [
+    {
+      "name": "ohlcv_open",
+      "base": "ohlcv_open",
+      "label": "Open",
+      "stat": "",
+      "importance": 0.00031309191329743425
+    },
+    {
+      "name": "ohlcv_high",
+      "base": "ohlcv_high",
+      "label": "High",
+      "stat": "",
+      "importance": 0.0003422766529423303
+    },
+    {
+      "name": "ohlcv_low",
+      "base": "ohlcv_low",
+      "label": "Low",
+      "stat": "",
+      "importance": 0.00011188675997699218
+    },
+    {
+      "name": "ohlcv_close",
+      "base": "ohlcv_close",
+      "label": "Close",
+      "stat": "",
+      "importance": -0.00036368733332792143
+    },
+    {
+      "name": "ohlcv_volume",
+      "base": "ohlcv_volume",
+      "label": "Volume",
+      "stat": "",
+      "importance": -0.0005797227342905958
+    },
+    {
+      "name": "ret_5d",
+      "base": "ret_5d",
+      "label": "5-session return",
+      "stat": "",
+      "importance": 0.0019080901284124797
+    },
+    {
+      "name": "mom_60_5",
+      "base": "mom_60_5",
+      "label": "Momentum (skip recent)",
+      "stat": "",
+      "importance": -0.000469355196844571
+    },
+    {
+      "name": "gap_open",
+      "base": "gap_open",
+      "label": "Overnight gap",
+      "stat": "",
+      "importance": 0.00010712084429791003
+    },
+    {
+      "name": "intraday_ret",
+      "base": "intraday_ret",
+      "label": "Intraday return",
+      "stat": "",
+      "importance": -0.00017497755595343164
+    },
+    {
+      "name": "sma_short",
+      "base": "sma_short",
+      "label": "Price vs short SMA",
+      "stat": "",
+      "importance": 0.0008103191501545321
+    },
+    {
+      "name": "sma_long",
+      "base": "sma_long",
+      "label": "Price vs long SMA",
+      "stat": "",
+      "importance": -0.0002706681002632135
+    },
+    {
+      "name": "ema_ratio",
+      "base": "ema_ratio",
+      "label": "EMA spread",
+      "stat": "",
+      "importance": 6.184257101889217e-05
+    },
+    {
+      "name": "macd_hist",
+      "base": "macd_hist",
+      "label": "MACD histogram",
+      "stat": "",
+      "importance": 0.0006600478947117523
+    },
+    {
+      "name": "rsi_norm",
+      "base": "rsi_norm",
+      "label": "RSI (centred)",
+      "stat": "",
+      "importance": -7.448991227203531e-05
+    },
+    {
+      "name": "bollinger_pos",
+      "base": "bollinger_pos",
+      "label": "Bollinger position",
+      "stat": "",
+      "importance": 0.00017444788231479286
+    },
+    {
+      "name": "atr_pct",
+      "base": "atr_pct",
+      "label": "ATR / close",
+      "stat": "",
+      "importance": 0.00010884401839772665
+    },
+    {
+      "name": "range_vol",
+      "base": "range_vol",
+      "label": "High-low range volatility",
+      "stat": "",
+      "importance": 0.0022930171332097497
+    },
+    {
+      "name": "volume_ratio",
+      "base": "volume_ratio",
+      "label": "Volume ratio",
+      "stat": "",
+      "importance": 0.00013547936359652887
+    },
+    {
+      "name": "volume_z",
+      "base": "volume_z",
+      "label": "Volume z-score",
+      "stat": "",
+      "importance": 6.355040659434451e-05
+    },
+    {
+      "name": "turnover_ratio",
+      "base": "turnover_ratio",
+      "label": "Turnover ratio",
+      "stat": "",
+      "importance": 0.0006642655766343516
+    },
+    {
+      "name": "mkt_ret_1d",
+      "base": "mkt_ret_1d",
+      "label": "Market return 1d",
+      "stat": "",
+      "importance": 0.0005621175401663997
+    },
+    {
+      "name": "mkt_ret_20d",
+      "base": "mkt_ret_20d",
+      "label": "Market return 20d",
+      "stat": "",
+      "importance": 0.0005237334529261759
+    },
+    {
+      "name": "open_gap",
+      "base": "open_gap",
+      "label": "Opening gap",
+      "stat": "",
+      "importance": -5.624809521120961e-05
+    }
+  ],
+  "n": 2400
+}

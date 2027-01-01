@@ -1,0 +1,199 @@
+{
+  "test": {
+    "n": 15604,
+    "mae": 0.03135696,
+    "rmse": 0.04412823,
+    "r2": -0.0165003,
+    "directional_accuracy": 0.4870546,
+    "ic": -0.06444874,
+    "ic_pooled": -0.00139502,
+    "rank_ic": -0.07893179,
+    "rank_icir": -0.21179722,
+    "ic_positive_share": 0.43835616,
+    "price_mae": 3.58843499,
+    "price_rmse": 12.61576341,
+    "valid_decoded_predictions": 15604,
+    "requested_predictions": 15604,
+    "ranking": {
+      "top_decile_mean_label": -0.0066699768752528,
+      "top_minus_bottom_label": -0.010800407713523755,
+      "precision_at_5": 0.07534246575342465,
+      "precision_at_10": 0.14657534246575343,
+      "rank_ic_monthly": {
+        "2026-05": -0.2124405364892892,
+        "2026-06": 0.06357498546198108,
+        "2026-07": -0.2514871067221033,
+        "2026-08": 0.07910657324457734,
+        "2026-09": -0.09665305736124319,
+        "2026-10": -0.2775522921400326,
+        "2026-11": 0.042815424474879425,
+        "2026-12": -0.11318942486090622
+      },
+      "valid_dates": 146,
+      "decile_dates": 146,
+      "precision_at_5_dates": 146,
+      "precision_at_10_dates": 146,
+      "mean_cohort": 106.87671232876713,
+      "policy": "Equal date weights; deterministic symbol tie-break; realized top-K intersection; not investable returns."
+    }
+  },
+  "validation": {
+    "n": 9844,
+    "mae": 0.02462658,
+    "rmse": 0.03476959,
+    "r2": -0.00043289,
+    "directional_accuracy": 0.50893946,
+    "ic": 0.05438797,
+    "ic_pooled": 0.03215076,
+    "rank_ic": 0.03567418,
+    "rank_icir": 0.11881012,
+    "ic_positive_share": 0.59782609
+  },
+  "walk_forward_validation": null,
+  "folds": [
+    {
+      "fold": 1,
+      "train_sessions": 673,
+      "validation_sessions": 92,
+      "epochs_run": 9,
+      "best_epoch": 1,
+      "best_validation_loss": 0.9783956852316802,
+      "validation_metrics": {
+        "n": 9844,
+        "mae": 0.02462658,
+        "rmse": 0.03476959,
+        "r2": -0.00043289,
+        "directional_accuracy": 0.50893946,
+        "ic": 0.05438797,
+        "ic_pooled": 0.03215076,
+        "rank_ic": 0.03567418,
+        "rank_icir": 0.11881012,
+        "ic_positive_share": 0.59782609
+      },
+      "duration_seconds": 28.935
+    }
+  ],
+  "baselines": {
+    "zero_return": {
+      "label": "Zero return",
+      "description": "Predict no change; predicted close = reference close.",
+      "predictions": null,
+      "metrics": {
+        "n": 15603,
+        "mae": 0.03098936,
+        "rmse": 0.04376093,
+        "r2": -0.00025063,
+        "directional_accuracy": 0.00903672,
+        "ic": null,
+        "ic_pooled": null,
+        "rank_ic": null,
+        "rank_icir": null,
+        "ic_positive_share": null
+      },
+      "cohort_n": 15603
+    },
+    "persistence": {
+      "label": "Previous return",
+      "description": "Persist the most recent horizon-length return.",
+      "predictions": null,
+      "metrics": {
+        "n": 15603,
+        "mae": 0.03942165,
+        "rmse": 0.05515612,
+        "r2": -0.58899729,
+        "directional_accuracy": 0.49221304,
+        "ic": 0.00219941,
+        "ic_pooled": -0.01896886,
+        "rank_ic": -0.00764094,
+        "rank_icir": -0.0260578,
+        "ic_positive_share": 0.51369863
+      },
+      "cohort_n": 15603
+    },
+    "train_mean": {
+      "label": "Training mean",
+      "description": "Constant mean of the training target.",
+      "predictions": null,
+      "metrics": {
+        "n": 15603,
+        "mae": 0.03112373,
+        "rmse": 0.04387617,
+        "r2": -0.00552548,
+        "directional_accuracy": 0.48670128,
+        "ic": null,
+        "ic_pooled": null,
+        "rank_ic": null,
+        "rank_icir": null,
+        "ic_positive_share": null
+      },
+      "cohort_n": 15603
+    },
+    "ridge": {
+      "label": "Ridge regression",
+      "description": "Closed-form ridge on the latest transformed features.",
+      "predictions": null,
+      "metrics": {
+        "n": 15603,
+        "mae": 0.03139158,
+        "rmse": 0.04425934,
+        "r2": -0.02316456,
+        "directional_accuracy": 0.50009614,
+        "ic": -0.02241995,
+        "ic_pooled": 0.03264455,
+        "rank_ic": -0.02410473,
+        "rank_icir": -0.07508795,
+        "ic_positive_share": 0.47260274
+      },
+      "cohort_n": 15603
+    },
+    "model_common_cohort": {
+      "label": "Model on shared cohort",
+      "description": "Same finite date-symbol rows as all available baselines",
+      "predictions": null,
+      "metrics": {
+        "n": 15603,
+        "mae": 0.03134973,
+        "rmse": 0.04411453,
+        "r2": -0.01648051,
+        "directional_accuracy": 0.48708582,
+        "ic": -0.0648888,
+        "ic_pooled": -0.00156823,
+        "rank_ic": -0.07910729,
+        "rank_icir": -0.21224413,
+        "ic_positive_share": 0.43835616
+      },
+      "cohort_n": 15603
+    }
+  },
+  "calibration": {
+    "level": 0.9,
+    "half_width": 0.06289187233216056,
+    "n": 5346,
+    "rank": 4813,
+    "supported": true,
+    "method": "independent chronological absolute residuals",
+    "limitation": "Correlated market observations do not guarantee nominal coverage.",
+    "test_coverage": 0.8686234298897718,
+    "test_width": 0.12578374466432113,
+    "test_n": 15604
+  },
+  "evaluated_in": "relative_move",
+  "target_spec": {
+    "version": 1,
+    "decision_phase": "open",
+    "output": "close",
+    "horizon_sessions": 1,
+    "encoding": "simple_return",
+    "reference_field": "open",
+    "target_field": "close",
+    "units": "stored_price_basis"
+  },
+  "target_type": "simple_return",
+  "counts": {
+    "train_samples": 71927,
+    "validation_samples": 9844,
+    "test_samples": 15604,
+    "train_dates": 673,
+    "validation_dates": 92
+  }
+}

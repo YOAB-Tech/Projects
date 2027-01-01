@@ -8,58 +8,59 @@ import os
 from pathlib import Path
 
 from quant_trading import config
+from studio.persistence import serialized_update
 
 
 PREFERENCES_PATH = Path(config.RESULTS_ROOT) / "studio_preferences.json"
 DEFAULTS = {
-    "theme": "oled",
-    "background": "#000000",
-    "surface": "#121212",
-    "selection_color": "#0a0e27",
-    "text_color": "#e5e7eb",
-    "border_color": "#1f2937",
-    "grid_color": "#1f2937",
-    "accent_glow": True,
+    "theme": "graphite-ember",
+    "background": "#101114",
+    "surface": "#191b20",
+    "selection_color": "#22252c",
+    "text_color": "#e4e6eb",
+    "border_color": "#292d35",
+    "grid_color": "#242830",
+    "accent_glow": False,
     "jobs_position": "bottom",
     "jobs_wrap": True,
-    "jobs_font_size": 13,
-    "crosshair_color": "#8d9eb8",
-    "candle_up": "#26c281",
-    "candle_down": "#f05d68",
-    "wick_up": "#26c281",
-    "wick_down": "#f05d68",
-    "entry_color": "#38bdf8",
-    "exit_color": "#e6ac54",
+    "jobs_font_size": 12,
+    "crosshair_color": "#8b909b",
+    "candle_up": "#35b98a",
+    "candle_down": "#e06370",
+    "wick_up": "#35b98a",
+    "wick_down": "#e06370",
+    "entry_color": "#8aa7d0",
+    "exit_color": "#e8a35d",
     "entry_shape": "arrowUp",
     "exit_shape": "arrowDown",
     "marker_labels": True,
     "strategy_colors": True,
     "indicators": True,
     "area_fill": True,
-    "radius": 4,
-    "row_height": 36,
-    "nav_width": 200,
+    "radius": 3,
+    "row_height": 34,
+    "nav_width": 212,
     "interface_font": "system",
     "data_font": "cascadia",
     "workspace_backdrop": "solid",
     "text_scale": 1.0,
-    "style_version": 3,
+    "style_version": 5,
     "density": "balanced",
     "gain_loss_colors": "international",
     "start_workspace": "home",
     "chart_grid": True,
     "reduce_motion": False,
     "show_hints": True,
-    "chart_font_size": 12,
-    "table_font_size": 13,
-    "number_size": 18,
-    "accent_color": "#39ff14",
-    "profit_color": "#39ff14",
-    "loss_color": "#ff687c",
-    "chart_background": "#000000",
+    "chart_font_size": 11,
+    "table_font_size": 12,
+    "number_size": 22,
+    "accent_color": "#e8a35d",
+    "profit_color": "#35b98a",
+    "loss_color": "#e06370",
+    "chart_background": "#101114",
     "chart_line_width": 2.0,
     "panel_spacing": 12,
-    "sidebar_width": 278,
+    "sidebar_width": 356,
     "date_format": "iso",
     "number_format": "full",
     "timezone": "local",
@@ -81,7 +82,7 @@ ALLOWED = {
     "workspace_backdrop": {"solid", "profit_loss"},
     "entry_shape": {"arrowUp", "circle", "square"},
     "exit_shape": {"arrowDown", "circle", "square"},
-    "theme": {"oled", "navy", "obsidian", "modern", "ember", "midnight", "graphite"},
+    "theme": {"graphite-ember", "deep-navy", "carbon-teal"},
     "jobs_position": {"bottom", "left", "right", "floating"},
     "density": {"comfortable", "compact", "balanced"},
     "gain_loss_colors": {"international", "china"},
@@ -196,11 +197,14 @@ def load():
     try:
         stored = json.loads(PREFERENCES_PATH.read_text(encoding="utf-8"))
         if isinstance(stored, dict):
-            if int(stored.get("style_version") or 0) < 1:
+            if stored.get("theme", DEFAULTS["theme"]) not in ALLOWED["theme"] or int(stored.get("style_version") or 0) < 5:
+                # Palette-only migration: preserve workspace, formatting, layouts and job settings.
                 migrated = {**DEFAULTS, **stored}
-                migrated["theme"] = "modern"
-                migrated["text_scale"] = 1.36
-                migrated["style_version"] = 1
+                for key, value in DEFAULTS.items():
+                    if key in {"theme", "accent_glow", "style_version"} or (
+                        isinstance(value, str) and value.startswith("#")
+                    ):
+                        migrated[key] = value
                 validated = validate(migrated, base=DEFAULTS)
                 try:
                     _atomic_json(PREFERENCES_PATH, validated)
@@ -213,6 +217,7 @@ def load():
     return dict(DEFAULTS)
 
 
+@serialized_update
 def save(values: dict):
     updated = validate(values, base=load())
     _atomic_json(PREFERENCES_PATH, updated)

@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 
 from quant_trading import config
+from studio.persistence import serialized_update
 
 
 METADATA_PATH = Path(config.RESULTS_ROOT) / "studio_run_metadata.json"
@@ -55,6 +56,7 @@ def empty():
     return {"favorite": False, "archived": False, "tags": [], "notes": ""}
 
 
+@serialized_update
 def update(source, run_id, changes):
     identity = _key(source, run_id)
     payload = load_all()

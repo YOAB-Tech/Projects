@@ -1,0 +1,1564 @@
+{
+  "job_id": "ml-sync-20261231-233016-8c0f6",
+  "kind": "ml_sync",
+  "label": "ML data sync",
+  "status": "completed",
+  "created_at": "2026-12-31T23:30:16+08:00",
+  "started_at": "2026-12-31T23:30:16+08:00",
+  "completed_at": "2026-12-31T23:36:33+08:00",
+  "updated_at": "2026-12-31T23:36:33+08:00",
+  "pid": 73712,
+  "run_id": null,
+  "error": null,
+  "log_file": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading\\backtest_results\\studio_jobs\\ml-sync-20261231-233016-8c0f6\\output.log",
+  "output_directory": null,
+  "worker_protocol": 1,
+  "refresh": false,
+  "stage": null,
+  "elapsed_seconds": 376.307,
+  "job_source": "ml",
+  "model_id": null,
+  "model_name": null,
+  "progress": {
+    "phase": "aux_sync",
+    "done": 108,
+    "total": 108,
+    "percent": 100.0
+  },
+  "result": {
+    "aux": {
+      "daily": {
+        "total": 107,
+        "ready": 107,
+        "failed": 0,
+        "fields": {
+          "000333.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "000725.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "000795.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "000807.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "000831.SZ": {
+            "turnover_rate": {
+              "usable": 842,
+              "sessions": 847,
+              "coverage": 0.9940968122786304,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "000880.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "000938.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "000951.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "000960.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "000977.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "000988.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002001.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002028.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002130.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002138.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002156.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002185.SZ": {
+            "turnover_rate": {
+              "usable": 842,
+              "sessions": 847,
+              "coverage": 0.9940968122786304,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002241.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002273.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002281.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002352.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002384.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002463.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002472.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002475.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002532.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002736.SZ": {
+            "turnover_rate": {
+              "usable": 842,
+              "sessions": 847,
+              "coverage": 0.9940968122786304,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002906.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002920.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "002938.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "300001.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "300059.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "300124.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "300308.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "300373.SZ": {
+            "turnover_rate": {
+              "usable": 842,
+              "sessions": 847,
+              "coverage": 0.9940968122786304,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "300502.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "300724.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "300750.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "300790.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "301200.SZ": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600025.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600030.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600031.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600036.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600111.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600150.SH": {
+            "turnover_rate": {
+              "usable": 842,
+              "sessions": 847,
+              "coverage": 0.9940968122786304,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600160.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600183.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600258.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600309.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600362.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600415.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600489.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600547.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600549.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600563.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600710.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600900.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600919.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600926.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600968.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600980.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600988.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600989.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "600999.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601117.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601128.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601138.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601168.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601211.SH": {
+            "turnover_rate": {
+              "usable": 835,
+              "sessions": 847,
+              "coverage": 0.9858323494687131,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601233.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601288.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601328.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601398.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601600.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601628.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601688.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601766.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601799.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601808.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601838.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601857.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601872.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601881.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601899.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601939.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601965.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601988.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "601998.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603039.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603236.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603259.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603288.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603379.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603596.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603799.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603920.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603979.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603986.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "603993.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "605020.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "605111.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "605117.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "688111.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "688127.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "688187.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          },
+          "688213.SH": {
+            "turnover_rate": {
+              "usable": 847,
+              "sessions": 847,
+              "coverage": 1.0,
+              "first_date": "2023-07-03",
+              "last_date": "2026-12-25"
+            }
+          }
+        },
+        "required_fields": [
+          "turnover_rate"
+        ],
+        "state": "ready"
+      },
+      "fundamentals": {
+        "total": 107,
+        "ready": 0,
+        "failed": 0,
+        "fields": {},
+        "required_fields": [],
+        "state": "not_required"
+      },
+      "outcome": "partial_cached_coverage",
+      "sync": {
+        "symbols": 108,
+        "daily_rows": 97763,
+        "fundamental_rows": 0,
+        "errors": [
+          {
+            "symbol": "000333.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.000333&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "000725.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.000725&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "000795.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.000795&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "000807.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.000807&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "000831.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.000831&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "000880.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.000880&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "000938.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.000938&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "000951.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.000951&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "000960.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.000960&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "000977.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.000977&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "000988.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.000988&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "002001.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.002001&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "002028.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.002028&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "002130.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.002130&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "002138.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.002138&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "002156.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.002156&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "002185.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.002185&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "002241.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.002241&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "002273.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.002273&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "002281.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.002281&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "002352.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.002352&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "002384.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.002384&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "002463.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.002463&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "002472.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.002472&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "002475.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.002475&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "002532.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.002532&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "002736.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.002736&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "002906.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.002906&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "002920.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.002920&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "002938.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.002938&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "300001.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.300001&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "300059.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.300059&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "300124.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.300124&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "300308.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.300308&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "300373.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.300373&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "300502.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.300502&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "300724.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.300724&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "300750.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.300750&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "300790.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.300790&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "301200.SZ",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=0.301200&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600025.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600025&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600030.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600030&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600031.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600031&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600036.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600036&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600111.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600111&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600150.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600150&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600160.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600160&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600183.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600183&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600258.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600258&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600309.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600309&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600362.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600362&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600415.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600415&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600489.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600489&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600547.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600547&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600549.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600549&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600563.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600563&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600710.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600710&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600900.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600900&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600919.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600919&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600926.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600926&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600968.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600968&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600980.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600980&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600988.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600988&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600989.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600989&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "600999.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.600999&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601117.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601117&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601128.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601128&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601138.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601138&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601168.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601168&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601211.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601211&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601233.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601233&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601288.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601288&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601328.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601328&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601398.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601398&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601600.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601600&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601628.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601628&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601688.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601688&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601766.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601766&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601799.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601799&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601808.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601808&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601838.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601838&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601857.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601857&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601872.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601872&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601881.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601881&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601899.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601899&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601939.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601939&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601965.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601965&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601988.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601988&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "601998.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.601998&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "603039.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.603039&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "603236.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.603236&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "603259.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.603259&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "603288.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.603288&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "603296.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.603296&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "603379.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.603379&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "603596.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.603596&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "603799.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.603799&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "603920.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.603920&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "603979.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.603979&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "603986.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.603986&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "603993.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.603993&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "605020.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.605020&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "605111.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.605111&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "605117.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.605117&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "688111.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.688111&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "688127.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.688127&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "688187.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.688187&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          },
+          {
+            "symbol": "688213.SH",
+            "source": "kline",
+            "error": "ProxyError: HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.688213&klt=101&fqt=1&lmt=10000&end=20500101&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+          }
+        ],
+        "started_at": "2026-12-31T23:30:22+08:00",
+        "finished_at": "2026-12-31T23:36:31+08:00"
+      }
+    }
+  }
+}

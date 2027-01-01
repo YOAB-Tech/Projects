@@ -3,10 +3,12 @@ from __future__ import annotations
 from contextlib import closing, contextmanager
 from datetime import date
 import json
+import os
 from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import pandas as pd
 
@@ -150,12 +152,16 @@ class ForwardEngineTests(unittest.TestCase):
         slippage=0.001,
         benchmark_key="bench",
         symbols=("alpha",),
+        stock_tags=None,
+        strategy_scopes=None,
         activate=True,
     ):
         service = self.service()
         instance = service.create_instance(
             instance_id=instance_id,
             strategy_ids=list(strategies),
+            stock_tags=stock_tags,
+            strategy_scopes=strategy_scopes,
             parameter_overrides=parameter_overrides,
             symbols=list(symbols),
             market="custom",
@@ -177,6 +183,174 @@ class ForwardEngineTests(unittest.TestCase):
         if activate:
             service.start_instance(instance_id)
         return service, instance
+
+    def test_delete_archived_accounts_removes_only_their_history(self):
+        service, _ = self.create()
+        revised = baseline_frame()
+        revised.loc[pd.Timestamp(DAYS[1]), "Close"] = 10.0
+        write_table(self.market_db, "alpha", revised)
+        service.sync_instance_data("account", as_of=DAYS[2])
+        self.assertTrue(service.store.list_corrections("account"))
+        service.process_next_session("account", as_of=DAYS[2])
+        service.clone_instance("account", instance_id_override="keep")
+        service.clone_instance("account", instance_id_override="second")
+        service.pause_instance("account")
+        service.archive_instance("account")
+        service.archive_instance("second")
+        service.ingest_market(product_keys=["alpha"], as_of=DAYS[3])
+        store = service.store
+        history = (
+            store.get_instance, store.get_products, store.load_market_bars,
+            store.list_sessions, store.list_signals, store.list_orders, store.list_order_events,
+            store.list_executions, store.list_snapshots, store.list_position_snapshots,
+        )
+        survivor = [read("keep") for read in history]
+        self.assertTrue(all(survivor))
+        ingestion = (store.list_ingestion_runs(), store.list_ingestion_products())
+        self.assertTrue(all(ingestion))
+        market = self.market_db.read_bytes()
+
+        store.delete_archived_instances(["account", "second"])
+
+        for identifier in ("account", "second"):
+            self.assertFalse(store.list_corrections(identifier))
+            for read in history:
+                self.assertFalse(read(identifier), read.__name__)
+        self.assertEqual([read("keep") for read in history], survivor)
+        self.assertEqual((store.list_ingestion_runs(), store.list_ingestion_products()), ingestion)
+        self.assertEqual(self.market_db.read_bytes(), market)
+
+    def test_delete_archived_accounts_rolls_back_on_failure(self):
+        service, _ = self.create(activate=False)
+        self.create(instance_id="second", activate=False)
+        service.archive_instance("account")
+        service.archive_instance("second")
+        store = service.store
+        before = store.load_market_bars("account")
+        with store.transaction() as db:
+            db.execute("""
+                CREATE TRIGGER fail_second BEFORE DELETE ON instances
+                WHEN OLD.instance_id = 'second'
+                BEGIN SELECT RAISE(ABORT, 'forced failure'); END
+            """)
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "forced failure"):
+            store.delete_archived_instances(["account", "second"])
+        self.assertEqual(store.load_market_bars("account"), before)
+        self.assertEqual({row["instance_id"] for row in service.list_instances()}, {"account", "second"})
+
+    def test_delete_api_requires_confirmation_and_an_all_archived_batch(self):
+        from quant_trading import config
+        from studio import forward_api
+
+        service, _ = self.create(activate=False)
+        service.archive_instance("account")
+        self.create(instance_id="other", activate=False)
+        backtest = self.root / "runs" / "account" / "metrics.json"
+        backtest.parent.mkdir(parents=True)
+        backtest.write_bytes(b'{"equity": 125000}')
+        payload = {"instance_ids": ["account"], "confirmed": True}
+        with patch.multiple(config, FORWARD_DATABASE_PATH=self.forward_db, DATABASE_PATH=self.market_db,
+                            RESULTS_ROOT=self.root):
+            for invalid in (None, {}, {"instance_ids": ["account"]}, {**payload, "confirmed": 1},
+                            {**payload, "confirmed": "true"}):
+                with self.subTest(body=invalid), self.assertRaises(ValueError):
+                    forward_api.delete_instances(invalid)
+            for ids in ([], "account", [None], [" "], ["account", "account"], ["account", "missing"]):
+                with self.subTest(ids=ids), self.assertRaises(ValueError):
+                    forward_api.delete_instances({**payload, "instance_ids": ids})
+            for transition in (None, service.start_instance, service.pause_instance, service.stop_instance):
+                if transition:
+                    transition("other")
+                with self.assertRaisesRegex(ValueError, "archived"):
+                    forward_api.delete_instances({**payload, "instance_ids": ["account", "other"]})
+                self.assertIsNotNone(service.store.get_instance("account"))
+            self.assertEqual(forward_api.delete_instances(payload), {"deleted": ["account"]})
+            self.assertEqual([row["instance_id"] for row in service.list_instances()], ["other"])
+            self.assertEqual(backtest.read_bytes(), b'{"equity": 125000}')
+
+    def test_delete_api_rejects_mixed_databases_and_ambiguous_ids(self):
+        from quant_trading import config
+        from studio import forward_api, storage
+
+        first, _ = self.create(activate=False)
+        first.archive_instance("account")
+        other_db = self.root / "other" / "forward.db"
+        with patch.object(self, "forward_db", other_db):
+            second, _ = self.create(instance_id="other", activate=False)
+            second.archive_instance("other")
+        with patch.multiple(config, FORWARD_DATABASE_PATH=self.forward_db, DATABASE_PATH=self.market_db,
+                            RESULTS_ROOT=self.root):
+            storage.register_forward_database(other_db)
+            with self.assertRaisesRegex(ValueError, "single database"):
+                forward_api.delete_instances({"instance_ids": ["account", "other"], "confirmed": True})
+            second.clone_instance("other", config_only=True, instance_id_override="account")
+            second.archive_instance("account")
+            with self.assertRaisesRegex(ValueError, "single database"):
+                forward_api.delete_instances({"instance_ids": ["account"], "confirmed": True})
+            self.assertEqual(len(first.list_instances()), 1)
+            self.assertEqual(len(second.list_instances()), 2)
+
+    def test_inspection_with_large_history_and_unavailable_temp_directory(self):
+        service, _ = self.create(activate=False)
+        service.archive_instance("account")
+        # Enough distinct dates to exceed SQLite's default temporary sort buffer.
+        with service.store.transaction() as db:
+            db.execute("""
+                WITH RECURSIVE days(n) AS (
+                    VALUES(1) UNION ALL SELECT n + 1 FROM days WHERE n < 150000
+                )
+                INSERT INTO instance_market_bars (
+                    instance_id, product_key, date, open, high, low, close, volume,
+                    source, first_seen_at, fingerprint
+                )
+                SELECT 'account', 'alpha', date('2025-12-31', '+' || n || ' days'),
+                       10, 11, 9, 10, 1000, 'test', '2025-12-31', 'test'
+                FROM days
+            """)
+        missing = str(self.root / "missing")
+        with patch.dict(os.environ, TMP=missing, TEMP=missing):
+            account = service.inspect_instance("account", as_of="2026-01-03")
+        self.assertEqual(account["next_available_session"], DAYS[2])
+        self.assertEqual(account["remaining_available_sessions"], 7)
+
+    def test_session_dates_include_start_and_exclude_processed_dates(self):
+        write_table(self.market_db, "alpha", baseline_frame().drop(pd.Timestamp(DAYS[3])))
+        write_table(self.market_db, "bench", benchmark_frame().drop(pd.Timestamp(DAYS[4])))
+        service, _ = self.create()
+        dates = service.store.session_dates
+        self.assertEqual(dates("account", start_date=DAYS[2]), [DAYS[2], *DAYS[4:]])
+        self.assertEqual(
+            dates("account", benchmark_key="bench", start_date=DAYS[2], after_date=DAYS[2]),
+            DAYS[3:],
+        )
+        service.process_next_session("account", as_of=DAYS[2])
+        account = service.inspect_instance("account", as_of=DAYS[4])
+        self.assertEqual(account["next_available_session"], DAYS[3])
+        self.assertEqual(account["remaining_available_sessions"], 2)
+
+    def test_engine_change_rejected_before_claim(self):
+        from quant_trading.forward.execution import StrategyCompatibilityError
+
+        service, _ = self.create()
+        with patch("quant_trading.forward.service.engine_fingerprint", return_value="changed"):
+            with self.assertRaises(StrategyCompatibilityError):
+                service.process_next_session("account", as_of=DAYS[2])
+        self.assertEqual(service.list_sessions("account"), [])
+
+    def test_replaced_session_cannot_write_or_finish(self):
+        service, _ = self.create()
+        store = service.store
+        store.claim_session("account", DAYS[2], "old")
+        with store.transaction() as db:
+            db.execute("UPDATE sessions SET updated_at='2000-01-01' WHERE instance_id='account'")
+        store.claim_session("account", DAYS[2], "new")
+        with self.assertRaisesRegex(RuntimeError, "claim"):
+            store.mark_session("account", DAYS[2], "failed", owner="old")
+        with self.assertRaisesRegex(RuntimeError, "claim"):
+            store.commit_session("account", DAYS[2], owner="old", signals=[], orders=[],
+                                 order_events=[], executions=[], snapshot={}, positions=[],
+                                 report={}, instance_updates={}, processing_ms=0, data_timestamp=None)
+        self.assertEqual(store.get_session("account", DAYS[2])["processing_owner"], "new")
 
     def test_buy_accounting_and_daily_report(self):
         service, _ = self.create()
@@ -537,6 +711,15 @@ class ForwardEngineTests(unittest.TestCase):
         self.assertIn("executions.csv", exported["files"])
         self.assertTrue((output / "reports" / f"{DAYS[2]}.md").is_file())
         self.assertTrue((output / "analytics.json").is_file())
+
+    def test_scoped_reference_uses_frozen_tags(self):
+        service, _ = self.create(stock_tags={"alpha": ["growth"]},
+                                 strategy_scopes={"VolumeSurgeMomentumStrategy": ["growth"]})
+        service.catch_up("account", as_of=DAYS[3])
+        comparison = service.compare_backtest("account", end_date=DAYS[2])
+        reference = comparison["reference_backtest"]["metrics"]
+        self.assertGreater(reference["buys"], 0)
+        self.assertAlmostEqual(reference["final_value"], comparison["forward"]["ending_equity"])
 
     def test_reference_backtest_matches_forward_when_assumptions_are_identical(self):
         service, _ = self.create()

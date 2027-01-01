@@ -15,7 +15,7 @@ import subprocess
 import sys
 import threading
 
-from quant_trading import config
+from quant_trading import config, optimizers
 from studio import instruments, storage
 
 
@@ -48,6 +48,47 @@ def _job_paths(job_id: str) -> tuple[Path, Path, Path]:
         raise KeyError("Invalid job id")
     directory = JOBS_ROOT / job_id
     return directory / "job.json", directory / "request.json", directory / "output.log"
+
+
+def job_settings():
+    """Studio overrides apply at submission time, independently of CLI defaults."""
+    defaults = {
+        "saved_equity_count": config.SAVED_EQUITY_COUNT,
+        "max_concurrent_jobs": config.STUDIO_MAX_CONCURRENT_JOBS,
+        "search_memory_diagnostics": config.SEARCH_MEMORY_DIAGNOSTICS,
+    }
+    overrides = _read_job_file(JOBS_ROOT / "settings.json")
+    if not overrides:
+        return defaults
+    try:
+        return _validate_job_settings(overrides)
+    except ValueError:
+        return defaults
+
+
+def _validate_job_settings(values):
+    if not isinstance(values, dict) or set(values) != {
+        "saved_equity_count", "max_concurrent_jobs", "search_memory_diagnostics"
+    }:
+        raise ValueError("Expected all three job settings")
+    curves = values["saved_equity_count"]
+    limit = values["max_concurrent_jobs"]
+    if type(curves) is not int or not 0 <= curves <= 100:
+        raise ValueError("Saved equity curves must be an integer from 0 to 100")
+    if type(limit) is not int or limit < 1:
+        raise ValueError("Maximum concurrent jobs must be a positive integer")
+    if type(values["search_memory_diagnostics"]) is not bool:
+        raise ValueError("Search memory diagnostics must be true or false")
+    return values
+
+
+def save_job_settings(values):
+    with _CREATE_LOCK:
+        if isinstance(values, dict) and set(values) == {"reset"} and values["reset"] is True:
+            (JOBS_ROOT / "settings.json").unlink(missing_ok=True)
+        else:
+            _atomic_json(JOBS_ROOT / "settings.json", _validate_job_settings(values))
+        return job_settings()
 
 
 def _pid_is_running(pid) -> bool:
@@ -102,11 +143,54 @@ def update_job(job_id: str, **changes):
     return job
 
 
+def _recover_result(job):
+    """Read only the unique output reserved for this job, even without an index."""
+    from quant_trading import publication
+
+    kinds = {
+        "quick": ("studio_runs/runs", ("equity_curve.csv", "operations.csv", "result.json",
+                                       "run_config.json", "market_inputs.npz")),
+        "search": (config.RUNS_SUBDIR, publication.SEARCH_REQUIRED),
+        "replay": ("custom_replays/runs", ("replayed_leaderboard.csv", "replay_config.json")),
+    }
+    if job.get("kind") not in kinds or not job.get("output_directory"):
+        return job
+    root = Path(job["output_directory"]).resolve()
+    if root.name != job["job_id"] or root.parent.name != "studio-output":
+        return job
+    folder, required = kinds[job["kind"]]
+    runs = root / folder
+    candidates = [p for p in runs.glob("*") if p.is_dir() and not p.name.startswith(".")]
+    if len(candidates) != 1:
+        return job
+    directory = candidates[0]
+    if directory.resolve() != directory or job.get("run_id") not in (None, directory.name):
+        return job
+    try:
+        if publication.committed(directory, required):
+            return {**job, "status": "completed", "stage": None, "error": None,
+                    "run_id": directory.name, "recovered_directory": str(directory),
+                    "cancellation_too_late": cancellation_requested(job["job_id"])}
+    except (ValueError, OSError) as error:
+        return {**job, "status": "failed", "error": f"Publication verification failed: {error}"}
+    if job["kind"] == "search" and all((directory / name).is_file()
+                                       for name in ("candidates.jsonl", "run_config.json")):
+        return {**job, "run_id": directory.name, "recovered_directory": str(directory)}
+    return job
+
+
+def _valid_job_record(record, job_id):
+    # Stage-only records (e.g. orphaned worker updates) are not submitted jobs.
+    return (isinstance(record, dict) and record.get("job_id") == job_id
+            and all(isinstance(record.get(key), str) and record[key].strip()
+                    for key in ("kind", "status")))
+
+
 def get_job(job_id: str):
     job_path, _, _ = _job_paths(job_id)
     job = _read_job_file(job_path)
-    if not isinstance(job, dict):
-        raise KeyError(f"Job not found: {job_id}")
+    if not _valid_job_record(job, job_id):
+        raise KeyError(f"Job not found or incomplete: {job_id}")
     if job.get("status") in ACTIVE_STATUSES:
         process = _PROCESSES.get(job_id)
         if process is not None:
@@ -124,6 +208,8 @@ def get_job(job_id: str):
                        "error": "The worker exited before writing a final status."}
         elif cancellation_requested(job_id):
             job["status"] = "cancellation_requested"
+    if job.get("status") in {"interrupted", "failed", "cancelled"}:
+        job = _recover_result(job)
     job["cancellable"] = bool(
         job.get("worker_protocol") == 1 and job.get("status") in {"queued", "running"}
     )
@@ -151,23 +237,35 @@ def job_records():
     if JOBS_ROOT.exists():
         for path in JOBS_ROOT.glob("*/job.json"):
             record = _read_job_file(path)
-            if isinstance(record, dict):
+            if _valid_job_record(record, path.parent.name):
                 yield record
 
 
-def list_jobs(limit: int = 30):
+def job_order_key(job):
+    """Active jobs first; compare creation instants, not opaque IDs."""
+    instant = float("-inf")
+    for field in ("created_at", "updated_at"):
+        try:
+            stamp = datetime.fromisoformat(str(job.get(field) or ""))
+            # Legacy naive records were written in local time.
+            instant = stamp.timestamp()
+            break
+        except (ValueError, TypeError, OverflowError, OSError):
+            continue
+    return (job.get("status") in ACTIVE_STATUSES, instant, str(job.get("job_id") or ""))
+
+
+def list_jobs(limit: int = 30, *, kinds=None):
     items = []
-    records = sorted(
-        job_records(),
-        key=lambda job: (job.get("status") in ACTIVE_STATUSES, job.get("job_id", "")),
-        reverse=True,
-    )
-    for record in records[:limit]:
+    for record in job_records():
+        if kinds is not None and record.get("kind") not in kinds:
+            continue
         try:
             items.append(get_job(record["job_id"]))
-        except KeyError:
+        except (KeyError, ValueError):
             continue
-    return items
+    items.sort(key=job_order_key, reverse=True)
+    return items[:max(0, int(limit))]
 
 
 def read_log(job_id: str, tail_bytes: int = 48_000) -> str:
@@ -218,6 +316,9 @@ def retry_job(job_id: str):
     options = request.get("options")
     if not isinstance(options, dict):
         raise ValueError("Stored job request has no valid options")
+    if str(request.get("kind") or "").startswith("ml_"):
+        from studio.ml import jobs as ml_jobs
+        return ml_jobs.retry_ml_job(job_id)
     if request.get("kind") == "refresh":
         # Jobs saved before benchmark support refreshed stocks only.
         options.setdefault("benchmarks", [])
@@ -258,22 +359,64 @@ def refresh_options(options):
             "benchmarks": list(dict.fromkeys(benchmarks)), "data_provider": provider}
 
 
+def launch_worker(job_id,entrypoint,request_path,log_path,*,log_mode="xb"):
+    """Shared subprocess/log/reaping lifecycle; caller holds the creation lock."""
+    if entrypoint not in {"studio.worker","studio.ml.worker"}:
+        raise ValueError("Unknown Studio worker entrypoint")
+    creation_flags=0
+    if os.name=="nt":
+        creation_flags=getattr(subprocess,"CREATE_NEW_PROCESS_GROUP",0)|getattr(subprocess,"CREATE_NO_WINDOW",0)
+    environment=os.environ.copy()
+    environment.update(PYTHONUNBUFFERED="1",PYTHONIOENCODING="utf-8")
+    try:
+        with Path(log_path).open(log_mode) as output,open(os.devnull,"rb") as input_stream:
+            process=subprocess.Popen([sys.executable,"-u","-m",entrypoint,str(Path(request_path).resolve())],
+                cwd=str(PROJECT_ROOT),stdin=input_stream,stdout=output,stderr=subprocess.STDOUT,
+                env=environment,creationflags=creation_flags,close_fds=True)
+    except Exception as error:
+        update_job(job_id,status="failed",completed_at=_now(),stage=None,error=f"{type(error).__name__}: {error}")
+        raise RuntimeError(f"Could not start the background worker: {error}") from error
+    _PROCESSES[job_id]=process
+    def reap():
+        process.wait()
+        _PROCESSES.pop(job_id,None)
+    threading.Thread(target=reap,daemon=True).start()
+    return process
+
+
 def create_job(kind: str, options: dict):
     """Start one isolated worker and return its persistent job record."""
     with _CREATE_LOCK:
         if kind not in ALLOWED_JOB_KINDS:
             raise ValueError(f"Unsupported job kind: {kind}")
 
+        settings = job_settings()
+        if kind == "search":
+            options = {
+                "saved_equities": settings["saved_equity_count"],
+                **options, **optimizers.options(config, options),
+                "search_memory_diagnostics": settings["search_memory_diagnostics"],
+            }
         if kind == "refresh":
             options = refresh_options(options)
+        else:
+            engine = dict(options.get("engine") or {})
+            refresh = engine.get("refresh", config.ENGINE_SETTINGS.get("refresh", False))
+            if kind == "replay" and "cost_scenario" in options:
+                refresh = False
+            if not isinstance(refresh, bool):
+                raise ValueError("Refresh must be true or false")
+            options = {**options, "engine": {**engine, "refresh": refresh}}
         active = _active_jobs()
-        engine = options.get("engine")
-        refresh = kind == "refresh" or (isinstance(engine, dict) and engine.get("refresh"))
-        if len(active) >= 2 or (active and refresh) or any(job.get("refresh") for job in active):
+        refresh = kind == "refresh" or options["engine"]["refresh"]
+        limit = settings["max_concurrent_jobs"]
+        if type(limit) is not int or limit < 1:
+            raise ValueError("STUDIO_MAX_CONCURRENT_JOBS must be a positive integer")
+        if len(active) >= limit or (active and refresh) or any(job.get("refresh") for job in active):
             current = active[0]
             raise RuntimeError(
                 f"Worker capacity is in use by {current['job_id']}. "
-                "Studio runs up to two cached jobs or one cache-refresh job at a time."
+                f"Cached job limit is {limit}. Refresh jobs require exclusive access."
             )
         override = options.get("output_directory", "")
         if not isinstance(override, str):
@@ -338,41 +481,5 @@ def create_job(kind: str, options: dict):
         _atomic_json(job_path, job)
         _atomic_json(request_path, request)
 
-        creation_flags = 0
-        if os.name == "nt":
-            creation_flags = (
-                getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-                | getattr(subprocess, "CREATE_NO_WINDOW", 0)
-            )
-        environment = os.environ.copy()
-        environment["PYTHONUNBUFFERED"] = "1"
-        environment["PYTHONIOENCODING"] = "utf-8"
-        try:
-            with log_path.open("xb") as output, open(os.devnull, "rb") as input_stream:
-                process = subprocess.Popen(
-                    [sys.executable, "-u", "-m", "studio.worker", str(request_path)],
-                    cwd=str(PROJECT_ROOT),
-                    stdin=input_stream,
-                    stdout=output,
-                    stderr=subprocess.STDOUT,
-                    env=environment,
-                    creationflags=creation_flags,
-                    close_fds=True,
-                )
-        except Exception as error:
-            job = update_job(
-                job_id,
-                status="failed",
-                completed_at=_now(),
-                error=f"{type(error).__name__}: {error}",
-            )
-            raise RuntimeError(f"Could not start the background worker: {error}") from error
-
-        _PROCESSES[job_id] = process
-
-        def reap():
-            process.wait()
-            _PROCESSES.pop(job_id, None)
-
-        threading.Thread(target=reap, daemon=True).start()
+        launch_worker(job_id,"studio.worker",request_path,log_path,log_mode="xb")
         return get_job(job_id)

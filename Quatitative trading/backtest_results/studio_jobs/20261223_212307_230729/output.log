@@ -1,0 +1,27 @@
+[STUDIO] QUICK job 20261223_212307_230729
+Traceback (most recent call last):
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 577, in run_request
+    run_id = _run_quick(options, output_directory)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 375, in _run_quick
+    _merge_configuration(configuration, options.get("strategy_parameters"))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 288, in _merge_configuration
+    raise ValueError(f"Parameter override is for an inactive strategy: {name}")
+ValueError: Parameter override is for an inactive strategy: MonthlyDipBuyStrategy
+Traceback (most recent call last):
+  File "<frozen runpy>", line 201, in _run_module_as_main
+  File "<frozen runpy>", line 87, in _run_code
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 627, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 623, in main
+    run_request(request)
+    ~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 577, in run_request
+    run_id = _run_quick(options, output_directory)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 375, in _run_quick
+    _merge_configuration(configuration, options.get("strategy_parameters"))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 288, in _merge_configuration
+    raise ValueError(f"Parameter override is for an inactive strategy: {name}")
+ValueError: Parameter override is for an inactive strategy: MonthlyDipBuyStrategy

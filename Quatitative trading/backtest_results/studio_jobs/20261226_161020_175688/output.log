@@ -1,0 +1,5 @@
+[STUDIO] QUICK job 20261226_161020_175688
+[QUICK] Run 20261226_161022_441454 | MACDStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+StopLossStrategy+TakeProfitStrategy
+[QUICK] 90 products | score: final_profit/initial_cash - abs(max_drawdown)*3 + win_day_rate + sharpe + 5*excess_return
+[Market data] Yahoo rate-limited 601138.SS. Waiting 60 seconds before one retry.
+[STUDIO] Stopped at a safe checkpoint.

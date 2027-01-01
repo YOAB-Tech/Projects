@@ -1,0 +1,45 @@
+/* V7 feature 2: chart-first Market Lab. Layout only; all current theme tokens and chart colors remain unchanged. */
+#marketPage .market-compact-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 16px;
+  flex-wrap: wrap; flex: 0 0 auto; padding: 4px 12px; min-height: 36px;
+  border-bottom: 1px solid var(--line);
+}
+#marketPage .market-compact-header h1 { font-size: .88rem; line-height: 1.3; margin: 0; white-space: nowrap; }
+.market-compact-title, .market-compact-meta, .market-chart-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; min-width: 0; }
+.market-compact-title .page-lede { margin: 0; font-size: var(--type-caption); }
+.market-compact-meta #marketSnapshot { font-size: var(--type-caption); }
+.market-compact-meta .button { min-height: 26px; padding-block: 3px; }
+#marketPage .market-chart-toolbar { flex: 0 0 auto; padding: 6px 12px; gap: 6px 10px; }
+#marketPage .market-symbol-summary { gap: 7px; }
+#marketPage .symbol-avatar { width: 32px; height: 32px; }
+#marketPage #marketSymbolName { font-size: .98rem; }
+#marketPage #marketSymbolPrice { font-size: 1.2rem; }
+#marketPage .market-chart-actions { gap: 6px; }
+#marketPage .market-chart-legend { flex: 0 0 auto; padding: 3px 10px; gap: 4px 8px; }
+#marketPage .market-overlay-button { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; min-height: 24px; }
+#marketPage .market-chart-footer { flex: 0 0 auto; padding: 4px 10px; gap: 4px 14px; }
+#marketPage .market-chart-stage { min-height: 300px; overflow: hidden; }
+#marketPage #marketChart { width: 100%; height: clamp(300px, 57dvh, 540px); }
+.market-breadth-dock { flex: 0 0 auto; min-width: 0; border-top: 1px solid var(--line); }
+.market-breadth-dock > summary { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 5px 12px; cursor: pointer; list-style: none; }
+.market-breadth-dock > summary::-webkit-details-marker { display: none; }
+.market-breadth-dock > summary strong { font-size: .8rem; }
+.market-breadth-dock > summary .panel-hint { margin-left: auto; }
+.market-dock-content { min-width: 0; }
+@media (min-width: 901px) {
+  #marketPage:not([hidden]) { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow-y: auto; }
+  #marketPage .market-workspace-grid { flex: 1 1 0; min-height: 420px; grid-template-columns: minmax(0,1fr) minmax(255px,320px); }
+  #marketPage .market-chart-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  #marketPage .watchlist-panel { max-height: none; min-height: 0; }
+  #marketPage .market-chart-stage { display: flex; flex: 1 1 0; min-height: 300px; }
+  #marketPage #marketChart { flex: 1 1 0; width: 100%; height: auto; min-height: 0; overflow: hidden; }
+  .market-breadth-dock[open] { display: flex; flex-direction: column; flex: 0 0 clamp(150px,27dvh,270px); min-height: 0; overflow: hidden; }
+  .market-breadth-dock > summary { flex: 0 0 auto; }
+  .market-breadth-dock .market-dock-content { min-height: 0; overflow: auto; }
+}
+@media (max-width: 900px) {
+  #marketPage .market-compact-header { align-items: flex-start; }
+  #marketPage .market-symbol-summary { flex-basis: 100%; }
+  #marketPage .market-chart-actions { flex-basis: 100%; }
+  .market-breadth-dock > summary .panel-hint { display: none; }
+}

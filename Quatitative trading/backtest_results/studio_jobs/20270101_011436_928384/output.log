@@ -1,0 +1,16 @@
+[STUDIO] QUICK job 20270101_011436_928384
+[QUICK] Run 20270101_011438_374933 | CrossStarStrategy+StopLossStrategy+TakeProfitStrategy
+[QUICK] 109 products | score: final_profit/initial_cash - abs(max_drawdown)*3 + win_day_rate + sharpe + 5*excess_return
+[Market data] 300373.SZ has 1 unresolved price gap(s) starting 2025-03-13. Possible suspension or missing provider data.
+[Market data] 002185.SZ has 1 unresolved price gap(s) starting 2025-09-25. Possible suspension or missing provider data.
+[Market data] 002906.SZ has 1 unresolved price gap(s) starting 2026-08-18. Possible suspension or missing provider data.
+[Market data] 600988.SS has 1 unresolved price gap(s) starting 2026-03-19. Possible suspension or missing provider data.
+[Market data] 002736.SZ has 1 unresolved price gap(s) starting 2024-08-22. Possible suspension or missing provider data.
+[Market data] 601211.SS has 2 unresolved price gap(s) starting 2024-09-06. Possible suspension or missing provider data.
+[Market data] 600150.SS has 2 unresolved price gap(s) starting 2024-09-03. Possible suspension or missing provider data.
+[Market data] 000831.SZ has 1 unresolved price gap(s) starting 2026-11-02. Possible suspension or missing provider data.
+[Market data] 688012.SS has 1 unresolved price gap(s) starting 2025-12-19. Possible suspension or missing provider data.
+[Market data] Saved 0 daily bar(s). Last simulation session: 2026-12-31.
+[QUICK] Price data and indicators ready; running one backtest.
+[DONE] score=0.778 | return=2.35% | max DD=-4.27%
+[STUDIO] Completed in 19.72 s: 20270101_011438_374933

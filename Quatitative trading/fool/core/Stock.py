@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from contextvars import ContextVar
 from dataclasses import dataclass
+from functools import cache
 import os
 from pathlib import Path
 import re
@@ -16,6 +17,7 @@ from numbers import Integral
 from typing import Any, TYPE_CHECKING
 from yfinance.exceptions import YFPricesMissingError, YFRateLimitError
 from ..utils import Helper
+from . import corporate_actions
 
 if TYPE_CHECKING:
     from .Engine import Engine
@@ -28,6 +30,15 @@ DAY = pd.Timedelta(days=1)
 YAHOO_RETRY_SECONDS = 60
 YAHOO_SESSION = ContextVar("yahoo_session", default=None)
 _YAHOO_LOCK = threading.Lock()
+_YAHOO_CACHE_DIR = Path(__file__).resolve().parents[2] / "data" / "yfinance"
+
+
+@cache
+def _configure_yahoo_cache():
+    # yfinance opens process-wide timezone and cookie databases on first use.
+    # Studio workers may lack write access to the default Windows profile cache.
+    _YAHOO_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    yf.set_tz_cache_location(str(_YAHOO_CACHE_DIR))
 
 
 class ProviderUnavailable(RuntimeError):
@@ -221,6 +232,8 @@ class Stock:
             is_index: bool = False,
     ):
         self.data = data
+        self.causal_signals = data is not None and "RawOpen" in data
+        self.cash_quotes = False
         self._column_cache: dict[str, pd.Series] = {}
         self._array_cache: dict[str, np.ndarray] = {}
         self._date_position_cache: dict[pd.Timestamp, int] | None = None
@@ -305,8 +318,44 @@ class Stock:
         self._last_lookup_date = None
         self._last_lookup_position = -1
 
+    def use_causal_signals(self):
+        """Use one stable signal scale for scalar, array and DataFrame consumers."""
+        if "RawOpen" not in self.data:
+            raw = self.data
+            if self.database_activation:
+                factors = corporate_actions.load_factors(self.database_path, self.symbol, raw.index)
+            elif "AdjFactor" in raw:
+                factors = raw["AdjFactor"]
+            else:
+                raise ValueError("Missing frozen adjustment factors")
+            research = corporate_actions.causal_adjusted_prices(raw, factors)
+            research["AdjFactor"] = factors
+            for field in corporate_actions.PRICE_COLUMNS:
+                research["Raw" + field] = raw[field]
+            self.adddata(research)
+
+    def signal_scale(self, date):
+        if not self.causal_signals:
+            return 1.0
+        factors = self._array("AdjFactor")
+        return float(factors[self.getiindex(pd.Timestamp(date))] / factors[0])
+
+    def execution_price(self, field, position):
+        return float(self._scalar("Raw" + field if self.causal_signals else field, position))
+
+    def order_quote(self, price, date):
+        if not self.causal_signals or self.cash_quotes:
+            return price
+        pos = self.getiindex(pd.Timestamp(date))
+        # Preserve exact exchange prints at lot/cash boundaries.
+        if price == self._scalar("Open", pos):
+            return self.execution_price("Open", pos)
+        return price / self.signal_scale(date)
+
     def latest_price(self, column: str, date: pd.Timestamp) -> float:
-        """Return the latest value at or before ``date`` using a cached Series."""
+        """Return the latest valuation price in execution units."""
+        if self.causal_signals and column in ("Open", "High", "Low", "Close"):
+            column = "Raw" + column
         if (
             date is self._last_lookup_date
             or (
@@ -331,6 +380,8 @@ class Stock:
 
     ##commit current data to database
     def committodatabase(self) -> None:
+        if self.causal_signals:
+            raise ValueError("Cannot persist research prices to the raw cache")
         if self.conn is None or self.data is None or self.data.empty:
             return
         self.data.to_sql(self.table_name, self.conn, if_exists='replace', index=True, index_label="Date")
@@ -350,6 +401,7 @@ class Stock:
             # yfinance shares its active session across tickers in a process.
             # Keep concurrent forward requests on their own selected route.
             with _YAHOO_LOCK:
+                _configure_yahoo_cache()
                 frame = yf.Ticker(self.symbol, session=YAHOO_SESSION.get()).history(
                     auto_adjust=True, actions=False, timeout=12, raise_errors=True, **window
                 )
@@ -654,13 +706,21 @@ class Stock:
         self._insert_bars(connection, prices)
         return retained
 
-    def _save_downloads(self, downloaded):
+    def _save_downloads(self, downloaded, pro=None):
         """Merge new sessions under a write lock and preserve existing cache rows."""
         new = pd.concat(downloaded, verify_integrity=True).sort_index()
         current = self.data
         if self.conn is not None:
-            with self.conn:
-                self.conn.execute("BEGIN IMMEDIATE")
+            staged = None
+            if self.provider == "tushare" and not self.is_index:
+                dates = new.index
+                if current is not None and not current.empty:
+                    try:
+                        corporate_actions.load_factors(self.database_path, self.symbol, current.index)
+                    except corporate_actions.CoverageError:
+                        dates = current.index.union(dates)
+                staged = corporate_actions.stage_metadata(self, pro or tushare_pro(), dates)
+            with corporate_actions.price_transaction(self.conn, self.database_path, staged is not None):
                 raw = self._read_price_cache()
                 if raw is None:
                     current = None
@@ -677,6 +737,8 @@ class Stock:
                         )
                 if not new.empty:
                     self._insert_bars(self.conn, new)
+                if staged:
+                    corporate_actions.publish_metadata(self.conn, self, staged)
         if current is None or current.empty:
             self.adddata(new)
         else:
@@ -689,6 +751,8 @@ class Stock:
         """Refresh missing sessions through the stock's configured provider."""
         if self.data is None:
             self.loadfromdatabase()
+        if self.causal_signals:
+            raise ValueError('Refresh raw bars before calculating signals')
         ranges = self._missing_ranges(start_date, end_date)
         if not ranges:
             return False
@@ -708,10 +772,11 @@ class Stock:
                 frame for first, last in ranges
                 if not (frame := self._fetch_range(first, last, pro=pro, allow_empty=has_cache)).empty
             ]
-        return self._save_downloads(downloaded) if downloaded else False
+        return self._save_downloads(downloaded, pro) if downloaded else False
 
     def adddata(self, data: pd.DataFrame) -> None:
         self.data = data
+        self.causal_signals = data is not None and "RawOpen" in data
         self._clear_data_caches()
 
     def _history_window(self, timespan, start_date, end_date, warmup_days):
@@ -864,6 +929,8 @@ class Stock:
         return float(self._scalar("Close", date))
 
     def openprice(self, date: int) -> float:
+        if self.cash_quotes:
+            return self.execution_price("Open", date)
         return float(self._scalar("Open", date))
 
     def highprice(self, date: int) -> float:
@@ -1046,6 +1113,16 @@ class Stock:
     def time_series_forecast(self, date, parameter=14):
         return self.indicator(date, f"TSF{parameter}")
 
+    def window_return(self, date: int, window_length: int) -> float:
+        """Close-to-close decimal return over the preceding trading bars."""
+        if isinstance(window_length, bool) or not isinstance(window_length, Integral):
+            raise TypeError("Window length must be an integer")
+        if window_length <= 0:
+            raise ValueError("Window length must be positive")
+        current = self.closeprice(date)
+        previous = self.closeprice(int(date) - int(window_length))
+        return current / previous - 1.0
+
     def daily_pct_change(self, date):
         return self._scalar("Daily_pct_change", date)
 
@@ -1061,7 +1138,9 @@ class Stock:
     def getboughtprice(self) -> float:
         if self.Engine is None:
             raise RuntimeError(f"No engine attached to {self.symbol}")
-        return float(self.Engine.portfolio.getboughtprice(self))
+        portfolio = self.Engine.portfolio
+        cost = float(portfolio.getboughtprice(self))
+        return cost * self.signal_scale(portfolio.session_date) if self.causal_signals else cost
 
     def getboughtdate(self) -> pd.Timestamp:
         if self.Engine is None:

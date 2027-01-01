@@ -1,0 +1,316 @@
+{
+  "job_id": "20261227_132415_876770",
+  "kind": "quick",
+  "options": {
+    "data_provider": "yfinance",
+    "stock_tags": {
+      "工业富联": [],
+      "中国铝业": [],
+      "立讯精密": [],
+      "华工科技": [],
+      "世运电路": [],
+      "捷佳伟创": [],
+      "沃尔核材": [],
+      "紫金矿业": [],
+      "工商银行": [],
+      "巨化股份": [],
+      "大族数控": [],
+      "中国人寿": [],
+      "中国化学": [],
+      "三一重工": [],
+      "思源电气": [],
+      "特锐德": [],
+      "时代电气": [],
+      "中国中车": [],
+      "长江电力": [],
+      "华能水电": [],
+      "歌尔股份": [],
+      "鹏鼎控股": [],
+      "水晶光电": [],
+      "华勤技术": [],
+      "中际旭创": [],
+      "新易盛": [],
+      "沪电股份": [],
+      "生益科技": [],
+      "三美股份": [],
+      "宝丰能源": [],
+      "新和成": [],
+      "永和股份": [],
+      "扬杰科技": [],
+      "兆易创新": [],
+      "通富微电": [],
+      "华天科技": [],
+      "小商品城": [],
+      "苏美达": [],
+      "顺丰控股": [],
+      "首旅酒店": [],
+      "招商银行": [],
+      "中国重汽": [],
+      "德赛西威": [],
+      "星宇股份": [],
+      "伯特利": [],
+      "双环传动": [],
+      "中国汽研": [],
+      "华阳集团": [],
+      "中海油服": [],
+      "海油发展": [],
+      "桐昆股份": [],
+      "德业股份": [],
+      "洛阳钼业": [],
+      "江西铜业": [],
+      "云铝股份": [],
+      "天山铝业": [],
+      "金诚信": [],
+      "西部矿业": [],
+      "山东黄金": [],
+      "赤峰黄金": [],
+      "中金黄金": [],
+      "锡业股份": [],
+      "厦门钨业": [],
+      "北矿科技": [],
+      "英洛华": [],
+      "思特威-W": [],
+      "蓝特光学": [],
+      "宇瞳光学": [],
+      "移远通信": [],
+      "浪潮信息": [],
+      "金山办公": [],
+      "泛微网络": [],
+      "杭州银行": [],
+      "江苏银行": [],
+      "成都银行": [],
+      "常熟银行": [],
+      "中信银行": [],
+      "建设银行": [],
+      "中国银行": [],
+      "农业银行": [],
+      "交通银行": [],
+      "中国银河": [],
+      "中信证券": [],
+      "招商证券": [],
+      "国信证券": [],
+      "华泰证券": [],
+      "东方财富": [],
+      "国泰海通": [],
+      "美的集团": [],
+      "海天味业": [],
+      "300124.SZ": [],
+      "601857.SH": [],
+      "600309.SH": [],
+      "000725.SZ": [],
+      "002281.SZ": [],
+      "000938.SZ": [],
+      "600563.SH": [],
+      "002138.SZ": [],
+      "605111.SH": [],
+      "603799.SH": [],
+      "600150.SH": [],
+      "000880.SZ": [],
+      "300750.SZ": [],
+      "000831.SZ": [],
+      "600111.SH": [],
+      "002384.SZ": []
+    },
+    "strategy_scopes": {
+      "MACDStrategy": null,
+      "OutsideBarReversalStrategy": null,
+      "VolumeSurgeMomentumStrategy": null,
+      "LoserToWinnerRebalanceStrategy": null,
+      "MonthlyDipBuyStrategy": null,
+      "MovingAverageCrossoverStrategy": null,
+      "TwoBarContinuationStrategy": null,
+      "SwingLevelBreakoutStrategy": null,
+      "DownGapBreakoutStrategy": null,
+      "OpeningGapStrategy": null,
+      "StopLossStrategy": null,
+      "TakeProfitStrategy": null
+    },
+    "benchmark_index_weights": {
+      "szzs": 0.5,
+      "szcz": 0.5
+    },
+    "products": [
+      "工业富联",
+      "中国铝业",
+      "立讯精密",
+      "华工科技",
+      "世运电路",
+      "捷佳伟创",
+      "沃尔核材",
+      "紫金矿业",
+      "工商银行",
+      "巨化股份",
+      "大族数控",
+      "中国人寿",
+      "中国化学",
+      "三一重工",
+      "思源电气",
+      "特锐德",
+      "时代电气",
+      "中国中车",
+      "长江电力",
+      "华能水电",
+      "歌尔股份",
+      "鹏鼎控股",
+      "水晶光电",
+      "华勤技术",
+      "中际旭创",
+      "新易盛",
+      "沪电股份",
+      "生益科技",
+      "三美股份",
+      "宝丰能源",
+      "新和成",
+      "永和股份",
+      "扬杰科技",
+      "兆易创新",
+      "通富微电",
+      "华天科技",
+      "小商品城",
+      "苏美达",
+      "顺丰控股",
+      "首旅酒店",
+      "招商银行",
+      "中国重汽",
+      "德赛西威",
+      "星宇股份",
+      "伯特利",
+      "双环传动",
+      "中国汽研",
+      "华阳集团",
+      "中海油服",
+      "海油发展",
+      "桐昆股份",
+      "德业股份",
+      "洛阳钼业",
+      "江西铜业",
+      "云铝股份",
+      "天山铝业",
+      "金诚信",
+      "西部矿业",
+      "山东黄金",
+      "赤峰黄金",
+      "中金黄金",
+      "锡业股份",
+      "厦门钨业",
+      "北矿科技",
+      "英洛华",
+      "思特威-W",
+      "蓝特光学",
+      "宇瞳光学",
+      "移远通信",
+      "浪潮信息",
+      "金山办公",
+      "泛微网络",
+      "杭州银行",
+      "江苏银行",
+      "成都银行",
+      "常熟银行",
+      "美的集团",
+      "海天味业"
+    ],
+    "strategies": [
+      "MACDStrategy",
+      "OutsideBarReversalStrategy",
+      "VolumeSurgeMomentumStrategy",
+      "LoserToWinnerRebalanceStrategy",
+      "MonthlyDipBuyStrategy",
+      "DownGapBreakoutStrategy"
+    ],
+    "engine": {
+      "cash": "100000",
+      "commission": "0.0002",
+      "stamp": "0",
+      "slippage": "0",
+      "timespan": "2y",
+      "start_date": null,
+      "end_date": null,
+      "mode": "t+1",
+      "refresh": true
+    },
+    "score_preset": "config",
+    "strategy_parameters": {
+      "MACDStrategy": {
+        "functionparameter": {
+          "macd": 0.1,
+          "macdbefore": 0.7
+        },
+        "sizerparameter": {
+          "buy_parameter": 0.1,
+          "sell_parameter": 1
+        }
+      },
+      "OutsideBarReversalStrategy": {
+        "functionparameter": {},
+        "sizerparameter": {
+          "sell_parameter": 1,
+          "buy_parameter": 0.2
+        }
+      },
+      "VolumeSurgeMomentumStrategy": {
+        "functionparameter": {
+          "pct_change": 0.07,
+          "volume_proportion": 1.3
+        },
+        "sizerparameter": {
+          "buy_parameter": 0.1
+        }
+      },
+      "LoserToWinnerRebalanceStrategy": {
+        "functionparameter": {
+          "run_profit": 1.3,
+          "loss_limit": 0.95
+        },
+        "sizerparameter": {
+          "adjust_lossing": 0.7
+        }
+      },
+      "MonthlyDipBuyStrategy": {
+        "functionparameter": {
+          "buy_low": -0.4
+        },
+        "sizerparameter": {
+          "buy": 0.1
+        }
+      },
+      "DownGapBreakoutStrategy": {
+        "functionparameter": {
+          "gauge": 0.02,
+          "effective_span": 100
+        },
+        "sizerparameter": {
+          "buy": 0.1,
+          "sell": 1
+        }
+      },
+      "StopLossStrategy": {
+        "functionparameter": {
+          "selllimit": 0.92,
+          "stop_price": 0
+        },
+        "sizerparameter": {
+          "selllimit": 1
+        }
+      },
+      "TakeProfitStrategy": {
+        "functionparameter": {
+          "run_profit": 1.3
+        },
+        "sizerparameter": {
+          "selllimit": 0.67
+        }
+      }
+    },
+    "configuration_origin": {
+      "type": "run",
+      "source": "search",
+      "id": "20261219_174104_848387",
+      "candidate": 1384,
+      "source_run": null,
+      "tuned": true
+    },
+    "output_directory": ""
+  },
+  "project_root": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading",
+  "output_directory": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading\\backtest_results\\studio-output\\20261227_132415_876770"
+}

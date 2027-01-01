@@ -1,0 +1,67 @@
+{
+  "sample": {
+    "sessions": 2,
+    "calendar_days": 1,
+    "first_session": "2026-12-29",
+    "last_session": "2026-12-30",
+    "minimum_ratio_observations": 60,
+    "minimum_cagr_days": 365
+  },
+  "metrics": {
+    "initial_capital": 100000.0,
+    "ending_equity": 100000.0,
+    "total_pnl": 0.0,
+    "total_return": 0.0,
+    "cumulative_return": 0.0,
+    "max_drawdown": 0.0,
+    "daily_return": 0.0,
+    "average_daily_return": 0.0,
+    "daily_volatility": 0.0,
+    "cagr": null,
+    "sharpe": null,
+    "sortino": null,
+    "win_rate": null,
+    "profit_factor": null,
+    "closed_trades": 0,
+    "fills": 0,
+    "trades_per_100_sessions": 0.0,
+    "average_trade_return": null,
+    "average_exposure": 0.0,
+    "turnover": 0.0,
+    "transaction_costs": 0.0,
+    "commissions_and_stamp": 0.0,
+    "slippage_cost": 0.0,
+    "benchmark_return": 0.00824674,
+    "excess_return": -0.00824674,
+    "benchmark": "szzs"
+  },
+  "benchmark": {
+    "benchmark": "szzs",
+    "method": "Buy-and-hold from the first processed session open through the last processed session close; both indexes normalized to 100.",
+    "start_date": "2026-12-29",
+    "end_date": "2026-12-30",
+    "benchmark_return": 0.00824674,
+    "strategy_return": 0.0,
+    "excess_return": -0.00824674,
+    "points": [
+      {
+        "date": "2026-12-29",
+        "strategy_index": 100.0,
+        "benchmark_index": 100.231944
+      },
+      {
+        "date": "2026-12-30",
+        "strategy_index": 100.0,
+        "benchmark_index": 100.824674
+      }
+    ]
+  },
+  "trades": [],
+  "open_positions": [],
+  "derived_costs": 0.0,
+  "warnings": [
+    "CAGR is withheld until at least 60 sessions and 365 calendar days of forward observations exist.",
+    "Annualized Sharpe and Sortino ratios are withheld until at least 60 daily forward returns exist.",
+    "The forward-testing observation window is short; drawdown, exposure and win-rate estimates are unstable."
+  ]
+}

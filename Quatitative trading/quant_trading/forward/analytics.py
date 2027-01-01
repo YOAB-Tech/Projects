@@ -57,7 +57,7 @@ def operations_from_executions(executions: list[dict]) -> list[dict]:
     return operations
 
 
-def derive_forward_trades(instance: dict, executions: list[dict]):
+def derive_forward_trades(instance: dict, executions: list[dict], actions=()):
     assumptions = instance["assumptions"]
     settings = {
         "commission": float(assumptions.get("commission") or 0.0),
@@ -67,7 +67,7 @@ def derive_forward_trades(instance: dict, executions: list[dict]):
             or 0.0
         ),
     }
-    return derive_trades(operations_from_executions(executions), settings)
+    return derive_trades(operations_from_executions(executions), settings, actions=actions)
 
 
 def benchmark_comparison(
@@ -85,7 +85,7 @@ def benchmark_comparison(
     start_date = snapshot_dates[0]
     end_date = snapshot_dates[-1]
     available = frame.loc[(frame.index >= start_date) & (frame.index <= end_date)]
-    if len(available) < 2:
+    if len(available) < 2 or not set(snapshot_dates).issubset(available.index):
         return None
     first_open = float(available.iloc[0]["open"])
     last_close = float(available.iloc[-1]["close"])
@@ -101,10 +101,7 @@ def benchmark_comparison(
     running_lookup = available["close"].astype(float)
     for snapshot in snapshots:
         day = snapshot["trading_date"]
-        eligible = running_lookup.loc[:day]
-        if eligible.empty:
-            continue
-        benchmark_value = float(eligible.iloc[-1]) / first_open * 100.0
+        benchmark_value = float(running_lookup.loc[day]) / first_open * 100.0
         strategy_value = (
             float(snapshot["ending_equity"])
             / float(snapshots[0]["start_equity"])
@@ -139,9 +136,14 @@ def performance_metrics(
     benchmark: dict | None = None,
 ) -> dict:
     warnings: list[str] = []
+    lot = int(instance["assumptions"].get("risk", {}).get("lot_size", 100))
+    off_lot = sum(1 for fill in executions if fill["side"] == "BUY" and int(fill["quantity"]) % lot)
+    if off_lot:
+        warnings.append(f"{off_lot} buy fills were not multiples of the configured lot size ({lot}).")
     trades, derived_costs, open_positions = derive_forward_trades(
         instance,
         executions,
+        [event for snap in snapshots for event in (snap.get("payload") or {}).get("corporate_actions", [])],
     )
     if not snapshots:
         return {
@@ -167,7 +169,7 @@ def performance_metrics(
     )
     ending = float(values.iloc[-1])
     total_return = ending / initial - 1.0 if initial else 0.0
-    running_peak = values.cummax()
+    running_peak = values.cummax().clip(lower=initial)
     drawdown = values / running_peak - 1.0
     max_drawdown = float(drawdown.min())
     first_date = pd.Timestamp(snapshots[0]["trading_date"])
@@ -346,7 +348,9 @@ def build_daily_report(
     status_counts = {}
     for order in orders:
         status_counts[order["status"]] = status_counts.get(order["status"], 0) + 1
-    events = []
+    events = [{"type":"corporate_action","id":event["event_id"],
+               "message":f"{event['kind']} {event['stock']} {event.get('amount',event.get('quantity'))}"}
+              for event in (snapshot.get("payload") or {}).get("corporate_actions", [])]
     for signal in signals:
         events.append(
             {
@@ -505,6 +509,7 @@ def write_export(
     positions: list[dict],
     analytics: dict,
     corrections: list[dict],
+    engine_history=(),
 ) -> dict:
     directory = Path(output_directory).resolve()
     directory.mkdir(parents=True, exist_ok=True)
@@ -528,6 +533,7 @@ def write_export(
 
     manifest = {
         "instance.json": clean_for_json(instance),
+        "engine_history.json": clean_for_json(list(engine_history)),
         "sessions.json": clean_for_json(sessions),
         "signals.json": clean_for_json(signals),
         "orders.json": clean_for_json(orders),

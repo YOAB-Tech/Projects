@@ -1,0 +1,29 @@
+[
+  {
+    "event_id": "002532.SZ:2025-05-21:2025-05-22",
+    "stock": "天山铝业",
+    "date": "2025-05-22",
+    "kind": "dividend_receivable",
+    "quantity": 1300,
+    "amount": 260.0
+  },
+  {
+    "event_id": "002532.SZ:2025-05-21:2025-05-22",
+    "stock": "天山铝业",
+    "date": "2025-05-22",
+    "kind": "dividend_payment",
+    "quantity": 1300,
+    "amount": 260.0
+  },
+  {
+    "kind": "dividend_withholding",
+    "stock": "天山铝业",
+    "date": "2025-09-08",
+    "event_id": "002532.SZ:2025-05-21:2025-05-22",
+    "acquired": "2025-04-11",
+    "quantity": 1300,
+    "taxable_per_share": "0.2",
+    "rate": 0.1,
+    "amount": 26.0
+  }
+]

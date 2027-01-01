@@ -1,0 +1,19 @@
+{
+  "job_id": "20270101_010629_523140",
+  "kind": "quick",
+  "label": "Quick backtest",
+  "status": "failed",
+  "created_at": "2027-01-01T01:06:29+08:00",
+  "started_at": "2027-01-01T01:06:30+08:00",
+  "completed_at": "2027-01-01T01:06:30+08:00",
+  "updated_at": "2027-01-01T01:06:30+08:00",
+  "pid": 126432,
+  "run_id": null,
+  "error": "ValueError: Missing cached product or index tables in stocks.tushare.db: ['688012.SH']. Enable Refresh market data to download them.",
+  "log_file": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading\\backtest_results\\studio_jobs\\20270101_010629_523140\\output.log",
+  "output_directory": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading\\backtest_results\\studio-output\\20270101_010629_523140",
+  "worker_protocol": 1,
+  "refresh": false,
+  "stage": "Preparing",
+  "elapsed_seconds": 0.008
+}

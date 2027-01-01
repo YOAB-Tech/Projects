@@ -1,0 +1,15 @@
+{
+  "job_id": "20261227_095351_046798",
+  "kind": "refresh",
+  "options": {
+    "confirmed": true,
+    "products": [
+      "002138.SZ"
+    ],
+    "activate": true,
+    "benchmarks": [],
+    "data_provider": "yfinance"
+  },
+  "project_root": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading",
+  "output_directory": null
+}

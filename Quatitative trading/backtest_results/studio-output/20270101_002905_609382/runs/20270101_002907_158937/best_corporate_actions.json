@@ -1,0 +1,381 @@
+[
+  {
+    "event_id": "600160.SH:2026-06-10:2026-06-11",
+    "stock": "巨化股份",
+    "date": "2026-06-11",
+    "kind": "dividend_receivable",
+    "quantity": 1500,
+    "amount": 570.0
+  },
+  {
+    "event_id": "600160.SH:2026-06-10:2026-06-11",
+    "stock": "巨化股份",
+    "date": "2026-06-11",
+    "kind": "dividend_payment",
+    "quantity": 1500,
+    "amount": 570.0
+  },
+  {
+    "kind": "dividend_withholding",
+    "stock": "巨化股份",
+    "date": "2026-06-11",
+    "event_id": "600160.SH:2026-06-10:2026-06-11",
+    "acquired": "2026-06-01",
+    "quantity": 1300,
+    "taxable_per_share": "0.38",
+    "rate": 0.2,
+    "amount": 98.8
+  },
+  {
+    "kind": "dividend_withholding",
+    "stock": "巨化股份",
+    "date": "2026-06-15",
+    "event_id": "600160.SH:2026-06-10:2026-06-11",
+    "acquired": "2026-06-02",
+    "quantity": 100,
+    "taxable_per_share": "0.38",
+    "rate": 0.2,
+    "amount": 7.6
+  },
+  {
+    "kind": "dividend_withholding",
+    "stock": "巨化股份",
+    "date": "2026-07-01",
+    "event_id": "600160.SH:2026-06-10:2026-06-11",
+    "acquired": "2026-06-09",
+    "quantity": 100,
+    "taxable_per_share": "0.38",
+    "rate": 0.2,
+    "amount": 7.6
+  },
+  {
+    "event_id": "002472.SZ:2026-07-03:2026-07-06",
+    "stock": "双环传动",
+    "date": "2026-07-06",
+    "kind": "dividend_receivable",
+    "quantity": 100,
+    "amount": 28.0
+  },
+  {
+    "event_id": "002472.SZ:2026-07-03:2026-07-06",
+    "stock": "双环传动",
+    "date": "2026-07-06",
+    "kind": "dividend_payment",
+    "quantity": 100,
+    "amount": 28.0
+  },
+  {
+    "event_id": "601628.SH:2026-07-08:2026-07-09",
+    "stock": "中国人寿",
+    "date": "2026-07-09",
+    "kind": "dividend_receivable",
+    "quantity": 200,
+    "amount": 123.6
+  },
+  {
+    "event_id": "601628.SH:2026-07-08:2026-07-09",
+    "stock": "中国人寿",
+    "date": "2026-07-09",
+    "kind": "dividend_payment",
+    "quantity": 200,
+    "amount": 123.6
+  },
+  {
+    "event_id": "601939.SH:2026-07-10:2026-07-13",
+    "stock": "建设银行",
+    "date": "2026-07-13",
+    "kind": "dividend_receivable",
+    "quantity": 2900,
+    "amount": 588.41
+  },
+  {
+    "event_id": "601939.SH:2026-07-10:2026-07-13",
+    "stock": "建设银行",
+    "date": "2026-07-13",
+    "kind": "dividend_payment",
+    "quantity": 2900,
+    "amount": 588.41
+  },
+  {
+    "event_id": "601881.SH:2026-07-13:2026-07-14",
+    "stock": "中国银河",
+    "date": "2026-07-14",
+    "kind": "dividend_receivable",
+    "quantity": 600,
+    "amount": 135.0
+  },
+  {
+    "event_id": "601881.SH:2026-07-13:2026-07-14",
+    "stock": "中国银河",
+    "date": "2026-07-14",
+    "kind": "dividend_payment",
+    "quantity": 600,
+    "amount": 135.0
+  },
+  {
+    "event_id": "600362.SH:2026-07-16:2026-07-17",
+    "stock": "江西铜业",
+    "date": "2026-07-17",
+    "kind": "dividend_receivable",
+    "quantity": 100,
+    "amount": 60.0
+  },
+  {
+    "event_id": "600362.SH:2026-07-16:2026-07-17",
+    "stock": "江西铜业",
+    "date": "2026-07-17",
+    "kind": "dividend_payment",
+    "quantity": 100,
+    "amount": 60.0
+  },
+  {
+    "kind": "dividend_withholding",
+    "stock": "江西铜业",
+    "date": "2026-07-20",
+    "event_id": "600362.SH:2026-07-16:2026-07-17",
+    "acquired": "2026-07-15",
+    "quantity": 100,
+    "taxable_per_share": "0.6",
+    "rate": 0.2,
+    "amount": 12.0
+  },
+  {
+    "kind": "dividend_withholding",
+    "stock": "双环传动",
+    "date": "2026-07-24",
+    "event_id": "002472.SZ:2026-07-03:2026-07-06",
+    "acquired": "2026-06-02",
+    "quantity": 100,
+    "taxable_per_share": "0.28",
+    "rate": 0.1,
+    "amount": 2.8
+  },
+  {
+    "kind": "dividend_withholding",
+    "stock": "中国人寿",
+    "date": "2026-07-29",
+    "event_id": "601628.SH:2026-07-08:2026-07-09",
+    "acquired": "2026-06-23",
+    "quantity": 200,
+    "taxable_per_share": "0.618",
+    "rate": 0.1,
+    "amount": 12.36
+  },
+  {
+    "event_id": "601138.SH:2026-07-31:2026-08-03",
+    "stock": "工业富联",
+    "date": "2026-08-03",
+    "kind": "dividend_receivable",
+    "quantity": 100,
+    "amount": 65.0
+  },
+  {
+    "event_id": "601138.SH:2026-07-31:2026-08-03",
+    "stock": "工业富联",
+    "date": "2026-08-03",
+    "kind": "dividend_payment",
+    "quantity": 100,
+    "amount": 65.0
+  },
+  {
+    "event_id": "601600.SH:2026-08-13:2026-08-14",
+    "stock": "中国铝业",
+    "date": "2026-08-14",
+    "kind": "dividend_receivable",
+    "quantity": 100,
+    "amount": 14.7
+  },
+  {
+    "event_id": "601600.SH:2026-08-13:2026-08-14",
+    "stock": "中国铝业",
+    "date": "2026-08-14",
+    "kind": "dividend_payment",
+    "quantity": 100,
+    "amount": 14.7
+  },
+  {
+    "kind": "dividend_withholding",
+    "stock": "工业富联",
+    "date": "2026-08-21",
+    "event_id": "601138.SH:2026-07-31:2026-08-03",
+    "acquired": "2026-07-31",
+    "quantity": 100,
+    "taxable_per_share": "0.65",
+    "rate": 0.2,
+    "amount": 13.0
+  },
+  {
+    "kind": "dividend_withholding",
+    "stock": "中国铝业",
+    "date": "2026-09-11",
+    "event_id": "601600.SH:2026-08-13:2026-08-14",
+    "acquired": "2026-07-14",
+    "quantity": 100,
+    "taxable_per_share": "0.147",
+    "rate": 0.1,
+    "amount": 1.47
+  },
+  {
+    "kind": "dividend_withholding",
+    "stock": "中国银河",
+    "date": "2026-09-14",
+    "event_id": "601881.SH:2026-07-13:2026-07-14",
+    "acquired": "2026-06-23",
+    "quantity": 500,
+    "taxable_per_share": "0.225",
+    "rate": 0.1,
+    "amount": 11.25
+  },
+  {
+    "event_id": "600999.SH:2026-09-14:2026-09-15",
+    "stock": "招商证券",
+    "date": "2026-09-15",
+    "kind": "dividend_receivable",
+    "quantity": 500,
+    "amount": 83.5
+  },
+  {
+    "event_id": "600999.SH:2026-09-14:2026-09-15",
+    "stock": "招商证券",
+    "date": "2026-09-15",
+    "kind": "dividend_payment",
+    "quantity": 500,
+    "amount": 83.5
+  },
+  {
+    "kind": "dividend_withholding",
+    "stock": "中国银河",
+    "date": "2026-10-08",
+    "event_id": "601881.SH:2026-07-13:2026-07-14",
+    "acquired": "2026-06-23",
+    "quantity": 100,
+    "taxable_per_share": "0.225",
+    "rate": 0.1,
+    "amount": 2.25
+  },
+  {
+    "kind": "dividend_withholding",
+    "stock": "招商证券",
+    "date": "2026-10-09",
+    "event_id": "600999.SH:2026-09-14:2026-09-15",
+    "acquired": "2026-09-04",
+    "quantity": 400,
+    "taxable_per_share": "0.167",
+    "rate": 0.1,
+    "amount": 6.68
+  },
+  {
+    "kind": "dividend_withholding",
+    "stock": "招商证券",
+    "date": "2026-10-19",
+    "event_id": "600999.SH:2026-09-14:2026-09-15",
+    "acquired": "2026-09-04",
+    "quantity": 100,
+    "taxable_per_share": "0.167",
+    "rate": 0.1,
+    "amount": 1.67
+  },
+  {
+    "event_id": "601398.SH:2026-10-20:2026-10-21",
+    "stock": "工商银行",
+    "date": "2026-10-21",
+    "kind": "dividend_receivable",
+    "quantity": 8400,
+    "amount": 1269.24
+  },
+  {
+    "event_id": "601398.SH:2026-10-20:2026-10-21",
+    "stock": "工商银行",
+    "date": "2026-10-21",
+    "kind": "dividend_payment",
+    "quantity": 8400,
+    "amount": 1269.24
+  },
+  {
+    "kind": "dividend_withholding",
+    "stock": "工商银行",
+    "date": "2026-11-20",
+    "event_id": "601398.SH:2026-10-20:2026-10-21",
+    "acquired": "2026-06-02",
+    "quantity": 1600,
+    "taxable_per_share": "0.1511",
+    "rate": 0.1,
+    "amount": 24.18
+  },
+  {
+    "kind": "dividend_withholding",
+    "stock": "工商银行",
+    "date": "2026-11-20",
+    "event_id": "601398.SH:2026-10-20:2026-10-21",
+    "acquired": "2026-07-21",
+    "quantity": 200,
+    "taxable_per_share": "0.1511",
+    "rate": 0.1,
+    "amount": 3.02
+  },
+  {
+    "kind": "dividend_withholding",
+    "stock": "工商银行",
+    "date": "2026-11-20",
+    "event_id": "601398.SH:2026-10-20:2026-10-21",
+    "acquired": "2026-07-27",
+    "quantity": 1900,
+    "taxable_per_share": "0.1511",
+    "rate": 0.1,
+    "amount": 28.71
+  },
+  {
+    "kind": "dividend_withholding",
+    "stock": "工商银行",
+    "date": "2026-11-20",
+    "event_id": "601398.SH:2026-10-20:2026-10-21",
+    "acquired": "2026-07-29",
+    "quantity": 2900,
+    "taxable_per_share": "0.1511",
+    "rate": 0.1,
+    "amount": 43.82
+  },
+  {
+    "kind": "dividend_withholding",
+    "stock": "建设银行",
+    "date": "2026-11-20",
+    "event_id": "601939.SH:2026-07-10:2026-07-13",
+    "acquired": "2026-06-01",
+    "quantity": 2700,
+    "taxable_per_share": "0.2029",
+    "rate": 0.1,
+    "amount": 54.78
+  },
+  {
+    "event_id": "601328.SH:2026-12-10:2026-12-11",
+    "stock": "交通银行",
+    "date": "2026-12-11",
+    "kind": "dividend_receivable",
+    "quantity": 100,
+    "amount": 16.8
+  },
+  {
+    "event_id": "601328.SH:2026-12-10:2026-12-11",
+    "stock": "交通银行",
+    "date": "2026-12-11",
+    "kind": "dividend_payment",
+    "quantity": 100,
+    "amount": 16.8
+  },
+  {
+    "event_id": "601939.SH:2026-12-11:2026-12-14",
+    "stock": "建设银行",
+    "date": "2026-12-14",
+    "kind": "dividend_receivable",
+    "quantity": 800,
+    "amount": 160.8
+  },
+  {
+    "event_id": "601939.SH:2026-12-11:2026-12-14",
+    "stock": "建设银行",
+    "date": "2026-12-14",
+    "kind": "dividend_payment",
+    "quantity": 800,
+    "amount": 160.8
+  }
+]

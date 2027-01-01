@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import sqlite3
 import sys
 
 from quant_trading.forward import analytics as forward_analytics
@@ -88,6 +89,22 @@ def build_parser():
         command.add_argument("instance_id")
         if action == "inspect":
             command.add_argument("--as-of", help="Aware timestamp or date")
+
+    plan = subparsers.add_parser(
+        "engine-compatibility", parents=[common], help="Check engine compatibility without applying an upgrade."
+    )
+    plan.add_argument("instance_id")
+    upgrade = subparsers.add_parser(
+        "upgrade-engine", parents=[common], allow_abbrev=False,
+        help="Apply a reviewed engine-compatibility plan without processing any sessions.",
+    )
+    upgrade.add_argument("instance_id")
+    upgrade.add_argument("--transition-id", required=True)
+    upgrade.add_argument("--expected-old-fingerprint", required=True)
+    upgrade.add_argument("--expected-new-fingerprint", required=True)
+    upgrade.add_argument("--expected-checkpoint", required=True)
+    upgrade.add_argument("--reason", required=True)
+    upgrade.add_argument("--confirm", action="store_true", required=True)
 
     run = subparsers.add_parser("run", parents=[common], help="Process missing sessions chronologically.")
     run.add_argument("instance_id")
@@ -208,12 +225,32 @@ def main(argv=None):
                 )
         return 0
 
-    service = ForwardTradingService(
-        database_path=args.database,
-        market_database_path=args.market_database,
-    )
     command = args.command
     try:
+        service = ForwardTradingService(
+            database_path=args.database,
+            market_database_path=args.market_database,
+            read_only=command in {"engine-compatibility", "upgrade-engine"},
+        )
+        if command == "engine-compatibility":
+            _print(service.plan_engine_upgrade(args.instance_id), True)
+            return 0
+        if command == "upgrade-engine":
+            # A mistyped database must never initialize a new file or modify another SQLite schema.
+            if service.store.get_instance(args.instance_id) is None:
+                raise KeyError(f"Forward-testing instance not found: {args.instance_id}")
+            service = ForwardTradingService(service.store.database_path, args.market_database)
+            result = service.apply_engine_upgrade(
+                args.instance_id,
+                transition_id=args.transition_id,
+                expected_old_fingerprint=args.expected_old_fingerprint,
+                expected_new_fingerprint=args.expected_new_fingerprint,
+                expected_checkpoint=args.expected_checkpoint,
+                reason=args.reason,
+                confirmed=args.confirm,
+            )
+            _print(result, True)
+            return 0
         if command == "create":
             parameter_overrides = _load_json_argument(
                 args.params_json,
@@ -402,7 +439,7 @@ def main(argv=None):
             raise ValueError(f"Unsupported command: {command}")
         _print(result, True)
         return 0
-    except (KeyError, ValueError, FileNotFoundError, RuntimeError) as error:
+    except (KeyError, ValueError, FileNotFoundError, RuntimeError, sqlite3.Error) as error:
         if getattr(args, "as_json", False):
             _print({"error": str(error)}, True)
         else:

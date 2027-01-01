@@ -1,10 +1,12 @@
 """User-editable configuration for backtests and the strategy search."""
 
+
 from __future__ import annotations
 
 from pathlib import Path
 
 from .strategies import (
+    CrossStarStrategy,
     DownGapBreakoutStrategy,
     LoserToWinnerRebalanceStrategy,
     MACDStrategy,
@@ -17,6 +19,7 @@ from .strategies import (
     TakeProfitStrategy,
     TwoBarContinuationStrategy,
     VolumeSurgeMomentumStrategy,
+    BullishSellingStrategy,
 )
 
 
@@ -40,6 +43,8 @@ ENGINE_SETTINGS = {
     "stamp": 0.0,
     "slippage": 0.0,
     "mode": "t+1",
+    "dividend_tax": "gross",
+    "signal_basis": "provider",
     "refresh": True,
 }
 
@@ -211,12 +216,13 @@ FACTOR_STRATEGIES = (
     SwingLevelBreakoutStrategy,
     DownGapBreakoutStrategy,
     OpeningGapStrategy,
+    BullishSellingStrategy,
+    CrossStarStrategy,
 )
 
 ALL_STRATEGIES = (*FACTOR_STRATEGIES, *EXIT_STRATEGIES)
 
-# Every value is tried jointly with every other tunable value of the same
-# strategy (Cartesian product), never one-parameter-at-a-time coordinate passes.
+# Grid values and TPE bounds. Unlisted parameters remain fixed.
 SEARCH_RANGES = {
     MACDStrategy: {
         "sizerparameter": {
@@ -230,7 +236,17 @@ SEARCH_RANGES = {
         "sizerparameter": {
             "buy_parameter": [0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7],
         },
-        "functionparameter": {},
+        "functionparameter": {
+            "body_length":[0.03,0.04,0.05,0.06]
+        },
+    },
+    BullishSellingStrategy:{
+        "sizerparameter": {
+            "sell":[0.8,0.9,1]
+        },
+        "functionparameter": {
+            'pct_change':[0.04,0.05,0.06]
+        }
     },
     VolumeSurgeMomentumStrategy: {
         "sizerparameter": {
@@ -270,6 +286,19 @@ SEARCH_RANGES = {
             "sell_parameter": [0.5, 0.75, 1.0],
         },
         "functionparameter": {},
+    },
+    CrossStarStrategy: {
+        "sizerparameter": {
+            "buy": [0.1, 0.2, 0.3],
+            "sell": [0.5, 1.0],
+        },
+        "functionparameter": {
+            "effective_span": [10, 15, 20, 30],
+            "up_pct": [0.05, 0.10, 0.15],
+            "down_pct": [-0.15, -0.10, -0.05],
+            "body_size": [0.02, 0.03, 0.04],
+            "min_wick_pct": [0.001 ,0.005, 0.01],
+        },
     },
     DownGapBreakoutStrategy: {
         "sizerparameter": {
@@ -327,8 +356,15 @@ STAGE1_ACTIVATED = False
 # defaults (both mandatory exits are still attached). Stage 2 is unchanged.
 # Setting RANDOM_CONFIGURATIONS_PER_SUBSET=0 also enables this default mode.
 STAGE1_USE_DEFAULT_CONFIGURATIONS = True
+# Stage 2 per retained subset. Studio and CLI can override these for one run.
+STAGE2_OPTIMIZER = "exhaustive"  # exhaustive | coordinate | tpe
+COORDINATE_PASSES = 3  # stop earlier when a complete pass finds no improvement
+TPE_SPACE = "ranges"  # ranges = numeric bounds (integer or continuous), choices = listed values only
+TPE_TRIALS = 100  # includes initial random trials, capped by unique grid size
 RANDOM_SEED = 20110923
 SAVED_EQUITY_COUNT = 10
+STUDIO_MAX_CONCURRENT_JOBS = 2  # Set to 1 to serialize cached jobs. Refresh is always exclusive.
+SEARCH_MEMORY_DIAGNOSTICS = True  # Write trial_memory.csv beside candidates.jsonl.
 
 # ---------------------------------------------------------------------------
 # Score / ranking standard

@@ -1,0 +1,95 @@
+[STUDIO] QUICK job 20261226_095451_443142
+[QUICK] Run 20261226_095452_611356 | MACDStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+StopLossStrategy+TakeProfitStrategy
+[QUICK] 90 products | score: final_profit/initial_cash - abs(max_drawdown)*3 + win_day_rate + sharpe + 5*excess_return
+Traceback (most recent call last):
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 597, in run_request
+    run_id = _run_quick(options, output_directory)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 407, in _run_quick
+    stock_templates, index_templates = execute._prepare_data_templates(settings)
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\execute.py", line 146, in _prepare_data_templates
+    engine.initialize(
+    ~~~~~~~~~~~~~~~~~^
+        refresh=bool(run_settings.ENGINE_SETTINGS.get("refresh")),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        calculate_indicators=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Engine.py", line 138, in initialize
+    Stock.Stock.initialize_group(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        products, timespan=self.timespan, start_date=self.start_date,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        end_date=self.end_date, refresh=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 690, in initialize_group
+    stock.initialize(timespan=timespan, start_date=start_date, end_date=end_date,
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     refresh=refresh, pro=pro, snapshot=snapshot)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 647, in initialize
+    updated = refresh and self.update(first, self.end_date, pro=pro, snapshot=snapshot)
+                          ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 612, in update
+    if not (frame := self._fetch_range(first, last, pro=pro, allow_empty=has_cache)).empty
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 391, in _fetch_range
+    frame = self._yahoo_history(start=first, end=last + DAY, allow_empty=allow_empty)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 332, in _yahoo_history
+    raise ProviderUnavailable(
+    ...<2 lines>...
+    ) from None
+fool.core.Stock.ProviderUnavailable: Yahoo Finance rate-limited the refresh at 601138.SS. Try again later or clear Refresh market data to use existing bars.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 201, in _run_module_as_main
+  File "<frozen runpy>", line 87, in _run_code
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 647, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 643, in main
+    run_request(request)
+    ~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 597, in run_request
+    run_id = _run_quick(options, output_directory)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 407, in _run_quick
+    stock_templates, index_templates = execute._prepare_data_templates(settings)
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\execute.py", line 146, in _prepare_data_templates
+    engine.initialize(
+    ~~~~~~~~~~~~~~~~~^
+        refresh=bool(run_settings.ENGINE_SETTINGS.get("refresh")),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        calculate_indicators=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Engine.py", line 138, in initialize
+    Stock.Stock.initialize_group(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        products, timespan=self.timespan, start_date=self.start_date,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        end_date=self.end_date, refresh=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 690, in initialize_group
+    stock.initialize(timespan=timespan, start_date=start_date, end_date=end_date,
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     refresh=refresh, pro=pro, snapshot=snapshot)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 647, in initialize
+    updated = refresh and self.update(first, self.end_date, pro=pro, snapshot=snapshot)
+                          ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 612, in update
+    if not (frame := self._fetch_range(first, last, pro=pro, allow_empty=has_cache)).empty
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 391, in _fetch_range
+    frame = self._yahoo_history(start=first, end=last + DAY, allow_empty=allow_empty)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 332, in _yahoo_history
+    raise ProviderUnavailable(
+    ...<2 lines>...
+    ) from None
+fool.core.Stock.ProviderUnavailable: Yahoo Finance rate-limited the refresh at 601138.SS. Try again later or clear Refresh market data to use existing bars.

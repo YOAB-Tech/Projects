@@ -1,0 +1,99 @@
+[STUDIO] QUICK job 20261226_010944_180057
+[QUICK] Run 20261226_010945_353258 | MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MovingAverageCrossoverStrategy+TwoBarContinuationStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+StopLossStrategy+TakeProfitStrategy
+[QUICK] 90 products | score: final_profit/initial_cash - abs(max_drawdown)*3 + win_day_rate + sharpe + 5*excess_return
+Traceback (most recent call last):
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 597, in run_request
+    run_id = _run_quick(options, output_directory)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 407, in _run_quick
+    stock_templates, index_templates = execute._prepare_data_templates(settings)
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\execute.py", line 146, in _prepare_data_templates
+    engine.initialize(
+    ~~~~~~~~~~~~~~~~~^
+        refresh=bool(run_settings.ENGINE_SETTINGS.get("refresh")),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        calculate_indicators=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Engine.py", line 138, in initialize
+    Stock.Stock.initialize_group(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        products, timespan=self.timespan, start_date=self.start_date,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        end_date=self.end_date, refresh=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 690, in initialize_group
+    stock.initialize(timespan=timespan, start_date=start_date, end_date=end_date,
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     refresh=refresh, pro=pro, snapshot=snapshot)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 647, in initialize
+    updated = refresh and self.update(first, self.end_date, pro=pro, snapshot=snapshot)
+                          ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 612, in update
+    if not (frame := self._fetch_range(first, last, pro=pro, allow_empty=has_cache)).empty
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 390, in _fetch_range
+    return self.download_tushare(first, last, pro=pro)
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 434, in download_tushare
+    frame = tushare_frame(method, endpoint, ts_code=code, start_date=first.strftime("%Y%m%d"),
+                          end_date=through.strftime("%Y%m%d"))
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 150, in tushare_frame
+    raise exception(f"Tushare {endpoint} for {target}: {detail}") from None
+fool.core.Stock.ProviderUnavailable: Tushare daily for 601138.SH: Tushare rejected the Pro token. Replace it in data/tushare.key or TUSHARE_TOKEN.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 201, in _run_module_as_main
+  File "<frozen runpy>", line 87, in _run_code
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 647, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 643, in main
+    run_request(request)
+    ~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 597, in run_request
+    run_id = _run_quick(options, output_directory)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 407, in _run_quick
+    stock_templates, index_templates = execute._prepare_data_templates(settings)
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\execute.py", line 146, in _prepare_data_templates
+    engine.initialize(
+    ~~~~~~~~~~~~~~~~~^
+        refresh=bool(run_settings.ENGINE_SETTINGS.get("refresh")),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        calculate_indicators=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Engine.py", line 138, in initialize
+    Stock.Stock.initialize_group(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        products, timespan=self.timespan, start_date=self.start_date,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        end_date=self.end_date, refresh=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 690, in initialize_group
+    stock.initialize(timespan=timespan, start_date=start_date, end_date=end_date,
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     refresh=refresh, pro=pro, snapshot=snapshot)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 647, in initialize
+    updated = refresh and self.update(first, self.end_date, pro=pro, snapshot=snapshot)
+                          ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 612, in update
+    if not (frame := self._fetch_range(first, last, pro=pro, allow_empty=has_cache)).empty
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 390, in _fetch_range
+    return self.download_tushare(first, last, pro=pro)
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 434, in download_tushare
+    frame = tushare_frame(method, endpoint, ts_code=code, start_date=first.strftime("%Y%m%d"),
+                          end_date=through.strftime("%Y%m%d"))
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 150, in tushare_frame
+    raise exception(f"Tushare {endpoint} for {target}: {detail}") from None
+fool.core.Stock.ProviderUnavailable: Tushare daily for 601138.SH: Tushare rejected the Pro token. Replace it in data/tushare.key or TUSHARE_TOKEN.

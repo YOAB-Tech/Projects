@@ -14,10 +14,10 @@ from studio import instruments, market_proxy, storage
 _ACCOUNT_CREATION = threading.Lock()
 
 
-def _service(database=None):
+def _service(database=None, *, read_only=False):
     state = instruments.snapshot()
     settings = instruments.settings(state)
-    return ForwardTradingService(database_path=database, settings_module=settings, catalog={
+    return ForwardTradingService(database_path=database, read_only=read_only, settings_module=settings, catalog={
         **instruments.symbols(state, include_inactive=True), **settings.INDEX_DICTIONARY,
     })
 
@@ -37,16 +37,16 @@ def _validate_database(path):
         raise ValueError(f"Cannot open {path} as a forward-testing database: {error}") from error
 
 
-def _database_services():
+def _database_services(*, read_only=False):
     for database in storage.forward_databases():
         if database.is_file():
             _validate_database(database)
-            yield _service(database)
+            yield _service(database, read_only=read_only)
 
 
-def _find_service(instance_id):
+def _find_service(instance_id, *, read_only=False):
     matches = [
-        service for service in _database_services()
+        service for service in _database_services(read_only=read_only)
         if service.store.get_instance(instance_id) is not None
     ]
     if len(matches) > 1:
@@ -54,8 +54,8 @@ def _find_service(instance_id):
     return matches[0] if matches else None
 
 
-def _require_service(instance_id):
-    service = _find_service(instance_id)
+def _require_service(instance_id, *, read_only=False):
+    service = _find_service(instance_id, read_only=read_only)
     if service is None:
         raise KeyError(f"Forward-testing instance not found in registered databases: {instance_id}")
     return service
@@ -76,6 +76,33 @@ def list_instances():
     ]
     instances.sort(key=lambda item: item["created_at"], reverse=True)
     return {"instances": instances}
+
+
+def delete_instances(payload: dict):
+    if not isinstance(payload, dict) or payload.get("confirmed") is not True:
+        raise ValueError("Confirm permanent account deletion")
+    ids = payload.get("instance_ids")
+    if not isinstance(ids, list) or not ids or any(not isinstance(i, str) or not i.strip() for i in ids):
+        raise ValueError("Select one or more archived accounts")
+    requested = set(ids)
+    if len(requested) != len(ids):
+        raise ValueError("Duplicate account IDs")
+
+    # A WAL transaction cannot guarantee atomic deletion across database files.
+    with _ACCOUNT_CREATION:
+        target = None
+        for service in _database_services():
+            with closing(service.store.connect()) as db:
+                matches = requested.intersection(row[0] for row in db.execute("SELECT instance_id FROM instances"))
+            if not matches:
+                continue
+            if target is not None or matches != requested:
+                raise ValueError("Select accounts from a single database and refresh if any are missing")
+            target = service.store
+        if target is None:
+            raise ValueError("Selected accounts were not found")
+        target.delete_archived_instances(ids)
+    return {"deleted": ids}
 
 
 def create_instance(payload: dict):
@@ -100,6 +127,8 @@ def create_instance(payload: dict):
         "stamp_duty",
         "slippage",
         "settlement_mode",
+        "dividend_tax",
+        "signal_basis",
         "mode",
         "risk",
         "instance_id",
@@ -131,6 +160,10 @@ def create_instance(payload: dict):
 
 
 def instance_get(instance_id: str, action: str | None, query: dict):
+    if action == "engine-compatibility":
+        if query:
+            raise ValueError("Engine compatibility does not accept query parameters")
+        return _require_service(instance_id, read_only=True).plan_engine_upgrade(instance_id)
     service = _require_service(instance_id)
     if action is None or action == "inspect":
         result = service.inspect_instance(
@@ -173,6 +206,17 @@ def instance_post(instance_id: str, action: str, payload):
     body = {} if payload is None else payload
     if not isinstance(body, dict):
         raise ValueError("Request body must be a JSON object")
+    if action == "upgrade-engine":
+        # Resolve ambiguity before opening any registered account database for writing.
+        with _ACCOUNT_CREATION:
+            target = _require_service(instance_id, read_only=True)
+            fields = {"transition_id", "expected_old_fingerprint", "expected_new_fingerprint",
+                      "expected_checkpoint", "reason"}
+            if set(body) != fields | {"confirmed"} or body["confirmed"] is not True:
+                raise ValueError("Confirm the upgrade and supply the exact reviewed plan and reason")
+            if any(not isinstance(body[key], str) or not body[key].strip() for key in fields):
+                raise ValueError("Upgrade fields must be non-empty strings")
+            return _service(target.store.database_path).apply_engine_upgrade(instance_id, **body)
     service = _require_service(instance_id)
     if action == "start":
         return service.start_instance(instance_id)

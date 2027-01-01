@@ -1,0 +1,2 @@
+subset_rank,step,strategy,evaluated,best_run,best_score,best_total_return,best_max_drawdown,best_parameter_label,subset
+1,tpe,Bayesian TPE,2000,949,16.40551050961081,2.175014428787677,-0.12708162882979834,TPE 949/2000,MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+BullishSellingStrategy+StopLossStrategy+TakeProfitStrategy

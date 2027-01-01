@@ -10,10 +10,25 @@ from quant_trading import kline_patterns as patterns
 from fool.core import Portfolio, Stock
 from fool.strategy import Sizer
 from fool.utils import Helper
-from quant_trading.strategies import SwingLevelBreakoutStrategy
+from quant_trading.strategies import CrossStarStrategy, SwingLevelBreakoutStrategy
 
 
 class KLinePatternTests(unittest.TestCase):
+    def test_trend_preserves_bar_spacing_and_requires_two_valid_prices(self):
+        data = pd.DataFrame({"Open": [100, None, 104], "Close": [100, None, 104]})
+        self.assertFalse(patterns.is_trend(0, 1, data, 1, 0.01))
+        self.assertFalse(patterns.is_trend(0, 2, data, 1, 0.03))
+        self.assertTrue(patterns.is_trend(0, 2, data, 1, 0.01))
+
+    def test_cross_star_requires_both_wicks_relative_to_open(self):
+        for price in (5, 10, 100):
+            with self.subTest(price=price):
+                self.assertTrue(patterns.is_crossstar(price, price, price * 1.01, price * 0.99))
+                self.assertFalse(patterns.is_crossstar(price, price, price * 1.009, price * 0.99))
+                self.assertFalse(patterns.is_crossstar(price, price, price * 1.01, price * 0.991))
+        self.assertFalse(patterns.is_crossstar(100, 100.5, 103, 97))
+        self.assertTrue(patterns.is_crossstar(100, 100.2, 101, 99, min_wick_pct=0.005))
+
     def test_candle_measurements(self):
         self.assertAlmostEqual(patterns.body_size(10, 12), 2.0)
         self.assertAlmostEqual(patterns.candle_range(15, 9), 6.0)
@@ -102,6 +117,45 @@ class KLinePatternTests(unittest.TestCase):
                 pivot_width=1,
             )
             self.assertEqual(series.signal_at(index), expected)
+
+
+class CrossStarStrategyTests(unittest.TestCase):
+    def test_search_includes_cross_star_and_its_defaults(self):
+        self.assertIn(CrossStarStrategy, config.FACTOR_STRATEGIES)
+        self.assertIn(CrossStarStrategy, config.ALL_STRATEGIES)
+        for other in config.ALL_STRATEGIES:
+            if other is not CrossStarStrategy:
+                self.assertNotEqual(CrossStarStrategy.priority, other.priority)
+        ranges = config.SEARCH_RANGES[CrossStarStrategy]
+        for group in ("sizerparameter", "functionparameter"):
+            for name, default in getattr(CrossStarStrategy, group).items():
+                self.assertIn(default, ranges[group][name])
+
+    def test_reversals_trade_at_next_open_after_full_history(self):
+        for direction, weight in [(-1, 0.2), (1, -0.5)]:
+            with self.subTest(direction=direction):
+                trend = [100 + direction * 2 * i for i in range(16)]
+                prior = trend[-1]
+                star = prior + direction * 4
+                dates = pd.bdate_range("2026-01-01", periods=19)
+                data = pd.DataFrame({
+                    "Open": trend + [star, prior, prior - direction * 8],
+                    "Close": trend + [star, prior - direction * 6, prior],
+                }, index=dates)
+                # The star clears the prior close but overlaps the prior wick.
+                data["High"] = data.max(axis=1) + 2
+                data["Low"] = data[["Open", "Close"]].min(axis=1) - 2
+                data.loc[dates[15], ["High", "Low"]] = [prior + 3, prior - 3]
+                stock = Stock.Stock("TEST", "test", data=data, database_activation=False)
+                strategy = Helper.build_strategy(CrossStarStrategy)
+                sizer = Sizer.Sizer()
+                strategy.addsizer(sizer)
+                for date in dates[:-1]:
+                    strategy.applystrategy(strategy.functionparameter, [stock], date)
+                self.assertEqual(sizer.orders, [])
+                strategy.applystrategy(strategy.functionparameter, [stock], dates[-1])
+                self.assertEqual(len(sizer.orders), 1)
+                self.assertEqual(sizer.orders[0][1:5], (dates[-1], weight, "signal", prior - direction * 8))
 
 
 class SwingLevelBreakoutStrategyTests(unittest.TestCase):

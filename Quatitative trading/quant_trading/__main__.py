@@ -20,7 +20,7 @@ def main(argv=None):
     )
     parser.add_argument(
         "command",
-        choices=("basic", "search", "replay", "resume", "studio", "forward-test"),
+        choices=("basic", "search", "replay", "resume", "studio", "forward-test", "corporate-actions"),
         help=(
             "basic: one default backtest; search: full strategy search; "
             "replay: saved top-N configurations; resume: Stage 2 resume; "
@@ -55,6 +55,10 @@ def main(argv=None):
         from .forward import cli as forward_cli
 
         raise SystemExit(forward_cli.main(parsed.args))
+
+    if parsed.command == "corporate-actions":
+        from . import corporate_actions
+        raise SystemExit(corporate_actions.main(parsed.args))
 
     from studio import launcher
 

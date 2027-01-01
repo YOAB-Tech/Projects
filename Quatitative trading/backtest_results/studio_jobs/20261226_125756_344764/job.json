@@ -1,0 +1,19 @@
+{
+  "job_id": "20261226_125756_344764",
+  "kind": "quick",
+  "label": "Quick backtest",
+  "status": "completed",
+  "created_at": "2026-12-26T12:57:56+08:00",
+  "started_at": "2026-12-26T12:57:57+08:00",
+  "completed_at": "2026-12-26T12:58:05+08:00",
+  "updated_at": "2026-12-26T12:58:05+08:00",
+  "pid": 31584,
+  "run_id": "20261226_125757_496144",
+  "error": null,
+  "log_file": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading\\backtest_results\\studio_jobs\\20261226_125756_344764\\output.log",
+  "output_directory": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading\\backtest_results\\studio-output\\20261226_125756_344764",
+  "worker_protocol": 1,
+  "refresh": false,
+  "stage": null,
+  "elapsed_seconds": 7.948
+}

@@ -72,7 +72,8 @@ class AnalyzeGaugeTests(unittest.TestCase):
             metrics["average_exposure"],
             (0.0 + 20.0 / 120.0 + 0.0 + 0.0) / 4.0,
         )
-        self.assertEqual(metrics["benchmark_return"], 0.0)
+        self.assertIsNone(metrics["benchmark_return"])
+        self.assertIn("benchmark_warning", metrics)
 
         custom = analyze.evaluate_engine(
             engine, score_function=lambda values: values["sharpe"]
@@ -85,7 +86,7 @@ class AnalyzeGaugeTests(unittest.TestCase):
         self.assertIn("benchmark_return", full)
         self.assertIn("win_day_rate", full)
         self.assertIn("monthly_return", full)
-        self.assertAlmostEqual(full["monthly_return"], 0.0)
+        self.assertAlmostEqual(full["monthly_return"], 95.0 / 100.0 - 1)
 
     def test_weighted_related_index_comparison(self):
         dates = pd.bdate_range("2024-01-02", periods=260)

@@ -1,0 +1,6 @@
+[STUDIO] QUICK job 20261229_224950_586430
+[QUICK] Run 20261229_224951_736288 | MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+BullishSellingStrategy+StopLossStrategy+TakeProfitStrategy
+[QUICK] 46 products | score: final_profit/initial_cash - abs(max_drawdown)*3 + win_day_rate + sharpe + 5*excess_return
+[QUICK] Price data and indicators ready; running one backtest.
+[DONE] score=10.522 | return=128.03% | max DD=-8.71%
+[STUDIO] Completed in 16.87 s: 20261229_224951_736288

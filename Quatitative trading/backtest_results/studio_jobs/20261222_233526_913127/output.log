@@ -1,0 +1,284 @@
+[STUDIO] REPLAY job 20261222_233526_913127
+[REPLAY] Source 20261220_125432_058106 | 3 saved configurations
+==============================================================================
+[CUSTOM REPLAY] Preparing customized engine and products
+[SETUP] products=78 | indexes=2 | cash=100000.0 | timespan=2y | commission=0.0002 | stamp=0.0 | slippage=0.0 | mode=t+1
+==============================================================================
+
+1 Failed download:
+['601138.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['601600.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['002475.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['000988.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['603920.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['300724.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['002130.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['601899.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['601398.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['600160.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['301200.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['601628.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['601117.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['600031.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['002028.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['300001.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['688187.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['601766.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['600900.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['600025.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['002241.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['002938.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['002273.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['603296.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['300308.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['300502.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['002463.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['600183.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['603379.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['600989.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['002001.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['605020.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['300373.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['603986.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['002156.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['002185.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+$600415.SS: possibly delisted; no price data found  (1d 2026-12-19 00:00:00 -> 2026-12-23 00:00:00)
+
+1 Failed download:
+['600415.SS']: possibly delisted; no price data found  (1d 2026-12-19 00:00:00 -> 2026-12-23 00:00:00)
+
+1 Failed download:
+['600710.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+$002352.SZ: possibly delisted; no price data found  (1d 2026-12-19 00:00:00 -> 2026-12-23 00:00:00)
+
+1 Failed download:
+['002352.SZ']: possibly delisted; no price data found  (1d 2026-12-19 00:00:00 -> 2026-12-23 00:00:00)
+
+1 Failed download:
+['600258.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['600036.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+$000951.SZ: possibly delisted; no price data found  (1d 2026-12-19 00:00:00 -> 2026-12-23 00:00:00)
+
+1 Failed download:
+['000951.SZ']: possibly delisted; no price data found  (1d 2026-12-19 00:00:00 -> 2026-12-23 00:00:00)
+
+1 Failed download:
+['002920.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['601799.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['603596.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+$002472.SZ: possibly delisted; no price data found  (1d 2026-12-19 00:00:00 -> 2026-12-23 00:00:00)
+
+1 Failed download:
+['002472.SZ']: possibly delisted; no price data found  (1d 2026-12-19 00:00:00 -> 2026-12-23 00:00:00)
+
+1 Failed download:
+['601965.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['002906.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['601808.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['600968.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['601233.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['605117.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['603993.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['600362.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['000807.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['002532.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['603979.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['601168.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['600547.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['600988.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+$600489.SS: possibly delisted; no price data found  (1d 2026-12-19 00:00:00 -> 2026-12-23 00:00:00)
+
+1 Failed download:
+['600489.SS']: possibly delisted; no price data found  (1d 2026-12-19 00:00:00 -> 2026-12-23 00:00:00)
+
+1 Failed download:
+['000960.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['600549.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['600980.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['000795.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['688213.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['688127.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['300790.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['603236.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['000977.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['688111.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['603039.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['600926.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['600919.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['601838.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['601128.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['000333.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['603288.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['000001.SS']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+
+1 Failed download:
+['399001.SZ']: YFRateLimitError('Too Many Requests. Rate limited. Try after a while.')
+[PREPARE] Customized templates ready in 302.95 s. They will be reused for all replayed configurations.
+
+[REPLAY 1/3] source rank 1 | saved run 4131 | source score=20.1293 | saved return=305.89% | saved max DD=-20.60%
+           strategies: MACDStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+StopLossStrategy+TakeProfitStrategy
+           LoserToWinnerRebalanceStrategy: {"functionparameter": {"loss_limit": 0.98, "run_profit": 1.5}, "sizerparameter": {"adjust_lossing": 0.7}}
+           MACDStrategy: {"functionparameter": {"macd": 0.1, "macdbefore": 0.7}, "sizerparameter": {"buy_parameter": 0.2, "sell_parameter": 1}}
+           MonthlyDipBuyStrategy: {"functionparameter": {"buy_low": -0.4}, "sizerparameter": {"buy": 0.4}}
+           StopLossStrategy: {"functionparameter": {"selllimit": 0.85, "stop_price": 0.0}, "sizerparameter": {"selllimit": 1}}
+           TakeProfitStrategy: {"functionparameter": {"run_profit": 1.6}, "sizerparameter": {"selllimit": 0.67}}
+           VolumeSurgeMomentumStrategy: {"functionparameter": {"pct_change": 0.07, "volume_proportion": 1.3}, "sizerparameter": {"buy_parameter": 0.5}}
+           -> done in 0.71 s | custom score=16.2848 | return=244.97% | max DD=-20.36% | profit=244,967.02
+
+[REPLAY 2/3] source rank 2 | saved run 3862 | source score=17.0482 | saved return=260.22% | saved max DD=-27.28%
+           strategies: MACDStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+StopLossStrategy+TakeProfitStrategy
+           LoserToWinnerRebalanceStrategy: {"functionparameter": {"loss_limit": 0.95, "run_profit": 1.3}, "sizerparameter": {"adjust_lossing": 0.7}}
+           MACDStrategy: {"functionparameter": {"macd": 0.1, "macdbefore": 0.7}, "sizerparameter": {"buy_parameter": 0.3, "sell_parameter": 1}}
+           MonthlyDipBuyStrategy: {"functionparameter": {"buy_low": -0.3}, "sizerparameter": {"buy": 0.2}}
+           StopLossStrategy: {"functionparameter": {"selllimit": 0.88, "stop_price": 0.0}, "sizerparameter": {"selllimit": 1}}
+           TakeProfitStrategy: {"functionparameter": {"run_profit": 1.5}, "sizerparameter": {"selllimit": 1}}
+           VolumeSurgeMomentumStrategy: {"functionparameter": {"pct_change": 0.07, "volume_proportion": 1.3}, "sizerparameter": {"buy_parameter": 0.5}}
+           -> done in 0.76 s | custom score=12.0499 | return=180.86% | max DD=-23.90% | profit=180,864.82
+
+[REPLAY 3/3] source rank 3 | saved run 3076 | source score=15.9295 | saved return=239.48% | saved max DD=-24.42%
+           strategies: MACDStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+StopLossStrategy+TakeProfitStrategy
+           LoserToWinnerRebalanceStrategy: {"functionparameter": {"loss_limit": 0.9, "run_profit": 1.1}, "sizerparameter": {"adjust_lossing": 0.9}}
+           MACDStrategy: {"functionparameter": {"macd": 0.1, "macdbefore": 0.7}, "sizerparameter": {"buy_parameter": 0.4, "sell_parameter": 1}}
+           MonthlyDipBuyStrategy: {"functionparameter": {"buy_low": -0.35}, "sizerparameter": {"buy": 0.25}}
+           StopLossStrategy: {"functionparameter": {"selllimit": 0.94, "stop_price": 0.0}, "sizerparameter": {"selllimit": 1}}
+           TakeProfitStrategy: {"functionparameter": {"run_profit": 1.6}, "sizerparameter": {"selllimit": 0.5}}
+           VolumeSurgeMomentumStrategy: {"functionparameter": {"pct_change": 0.06, "volume_proportion": 1.5}, "sizerparameter": {"buy_parameter": 0.5}}
+           -> done in 0.52 s | custom score=12.3516 | return=184.86% | max DD=-24.46% | profit=184,862.06
+[DONE] Replay 20261222_234033_025638: C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\backtest_results\custom_replays\runs\20261222_234033_025638
+[STUDIO] Completed in 305.02 s: 20261222_234033_025638

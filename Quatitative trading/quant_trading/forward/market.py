@@ -333,7 +333,14 @@ class HistoricalProvider(MarketProvider):
             before = len(stock.data) if loaded else 0
             end = pd.Timestamp(target_end)
             start = stock.data.index.min() if loaded else end - pd.DateOffset(years=10)
-            updated = stock.update(start, end)
+            if self.name == "tushare":
+                from fool.core import corporate_actions
+                pro = Stock.tushare_pro()
+                updated = stock.update(start, end, pro=pro)
+                if not stock.is_index and stock.data is not None and not stock.data.empty:
+                    corporate_actions.sync_metadata(stock, pro, end)
+            else:
+                updated = stock.update(start, end)
             if stock.data is None or stock.data.empty:
                 raise ValueError(f"No usable {self.name} daily bars for {product_key} in the requested range")
             after = len(stock.data)

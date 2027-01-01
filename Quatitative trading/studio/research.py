@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 
 from fool.core.Stock import cache_path
-from quant_trading import __version__, config
+from quant_trading import __version__, config, analyze as gauges
 from quant_trading.strategies import normalize_strategy_configuration
 from studio import analytics, catalog, instruments, market
 
@@ -70,8 +70,8 @@ def _equity_series(equity):
     ).sort_index()
 
 
-def _daily_returns(values):
-    return values.pct_change(fill_method=None).dropna()
+def _daily_returns(values, initial=None):
+    return gauges.period_returns(values, initial).dropna()
 
 
 def _sharpe(returns):
@@ -83,8 +83,8 @@ def _sharpe(returns):
     return _num(float(returns.mean()) / std * math.sqrt(TRADING_DAYS))
 
 
-def _drawdown(values):
-    return values / values.cummax() - 1.0
+def _drawdown(values, initial=None):
+    return values / values.cummax().clip(lower=initial) - 1.0
 
 
 def _subperiod_rows(values, trades, frequency, initial=None):
@@ -113,12 +113,8 @@ def _subperiod_rows(values, trades, frequency, initial=None):
             if str(trade.get("exit_date")) in period_dates
         ]
         winners = [trade for trade in period_trades if (trade.get("net_pnl") or 0) > 0]
-        first_return = period_values.iloc[0] / start_value - 1 if start_value else None
-        period_returns = period_values.pct_change(fill_method=None)
-        if len(prior):
-            period_returns.iloc[0] = first_return
-        period_returns = period_returns.dropna()
-        drawdown = _drawdown(period_values)
+        period_returns = _daily_returns(period_values, start_value if len(prior) or initial else None)
+        drawdown = _drawdown(period_values, start_value)
         label = str(bucket)
         rows.append(
             {
@@ -137,7 +133,7 @@ def _subperiod_rows(values, trades, frequency, initial=None):
     return rows
 
 
-def _custom_period(values, trades, start_date, end_date):
+def _custom_period(values, trades, start_date, end_date, initial=None):
     if not start_date or not end_date:
         return None
     start = pd.Timestamp(start_date)
@@ -153,14 +149,14 @@ def _custom_period(values, trades, start_date, end_date):
             "warning": "Fewer than two saved daily equity observations.",
         }
     prior = values.loc[values.index < sliced.index[0]]
-    start_value = float(prior.iloc[-1]) if len(prior) else float(sliced.iloc[0])
+    start_value = float(prior.iloc[-1]) if len(prior) else float(initial or sliced.iloc[0])
     period_trades = [
         trade
         for trade in trades
         if start_date <= str(trade.get("exit_date")) <= end_date
     ]
     winners = [trade for trade in period_trades if (trade.get("net_pnl") or 0) > 0]
-    returns = _daily_returns(pd.concat([pd.Series([start_value], index=[start]), sliced])).dropna()
+    returns = _daily_returns(sliced, start_value)
     return {
         "start_date": start_date,
         "end_date": end_date,
@@ -168,7 +164,7 @@ def _custom_period(values, trades, start_date, end_date):
         "return": _num(float(sliced.iloc[-1]) / start_value - 1 if start_value else None),
         "trade_count": len(period_trades),
         "win_rate": _num(len(winners) / len(period_trades) if period_trades else None),
-        "max_drawdown": _num(_drawdown(sliced).min()),
+        "max_drawdown": _num(_drawdown(sliced, start_value).min()),
         "sharpe": _sharpe(returns),
         "observations": len(sliced),
         "warning": "Small sample: interpret this custom window cautiously."
@@ -252,30 +248,31 @@ def _trade_analytics(trades, equity_values):
     }
 
 
-def _mae_mfe(trades, provider="yfinance"):
+def _mae_mfe(trades, provider="yfinance", prices=None):
     symbols = sorted({str(trade["symbol"]) for trade in trades if trade.get("symbol")})
     if not symbols:
         return {"available": False, "reason": "No trade symbols are available."}
-    database = cache_path(config.DATABASE_PATH, provider)
-    if not database.is_file():
-        return {"available": False, "reason": f"No local {provider} prices."}
-    connection = sqlite3.connect(str(database))
-    prices = {}
-    try:
-        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        registered = instruments.symbols(include_inactive=True)
-        for symbol in symbols:
-            if symbol not in registered or symbol not in tables:
-                continue
-            safe = symbol.replace('"', '""')
-            frame = pd.read_sql_query(
-                f'SELECT Date, High, Low FROM "{safe}" ORDER BY Date',
-                connection,
-                parse_dates=["Date"],
-            )
-            prices[symbol] = frame.set_index("Date")
-    finally:
-        connection.close()
+    if prices is None:
+        database = cache_path(config.DATABASE_PATH, provider)
+        if not database.is_file():
+            return {"available": False, "reason": f"No local {provider} prices."}
+        connection = sqlite3.connect(str(database))
+        prices = {}
+        try:
+            tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            registered = instruments.symbols(include_inactive=True)
+            for symbol in symbols:
+                if symbol not in registered or symbol not in tables:
+                    continue
+                safe = symbol.replace('"', '""')
+                frame = pd.read_sql_query(
+                    f'SELECT Date, High, Low FROM "{safe}" ORDER BY Date',
+                    connection,
+                    parse_dates=["Date"],
+                )
+                prices[symbol] = frame.set_index("Date")
+        finally:
+            connection.close()
     rows = []
     for trade in trades:
         frame = prices.get(str(trade["symbol"]))
@@ -333,9 +330,9 @@ def _mae_mfe(trades, provider="yfinance"):
     }
 
 
-def _risk_metrics(values, benchmark_points, exposure):
-    returns = _daily_returns(values)
-    drawdown = _drawdown(values) if len(values) else pd.Series(dtype=float)
+def _risk_metrics(values, benchmark_points, exposure, initial=None):
+    returns = _daily_returns(values, initial)
+    drawdown = _drawdown(values, initial) if len(values) else pd.Series(dtype=float)
     underwater = [
         {"date": date.strftime("%Y-%m-%d"), "value": _num(value)}
         for date, value in drawdown.items()
@@ -426,7 +423,7 @@ def _risk_metrics(values, benchmark_points, exposure):
     }
 
 
-def _regime_rows(values, benchmark_points, exposure):
+def _regime_rows(values, benchmark_points, exposure, retrospective=False):
     if not benchmark_points:
         return {
             "available": False,
@@ -453,29 +450,21 @@ def _regime_rows(values, benchmark_points, exposure):
         }
     trailing_return = bench_values.pct_change(20, fill_method=None)
     trailing_vol = benchmark_returns.rolling(20).std(ddof=0) * math.sqrt(TRADING_DAYS)
-    vol_median = trailing_vol.dropna().median()
+    def threshold(series):
+        if retrospective:
+            return series.median()
+        return series.expanding().median().shift(1)
+
     rows = []
-    categories = [
-        (
-            "Market direction",
-            lambda date: "positive" if trailing_return.get(date, 0) >= 0 else "negative",
-        ),
-        (
-            "Market volatility",
-            lambda date: "high" if trailing_vol.get(date, 0) >= vol_median else "low",
-        ),
-        (
-            "Trend / range",
-            lambda date: "trending"
-            if abs(trailing_return.get(date, 0)) >= trailing_return.abs().median()
-            else "ranging",
-        ),
-    ]
-    for family, classifier in categories:
-        buckets = defaultdict(list)
-        for date, row in aligned.iterrows():
-            buckets[classifier(date)].append(float(row["portfolio"]))
-        for regime, returns in buckets.items():
+    for family, indicator, cutoff, high, low in (
+        ("Market direction", trailing_return, 0, "positive", "negative"),
+        ("Market volatility", trailing_vol, threshold(trailing_vol), "high", "low"),
+        ("Trend / range", trailing_return.abs(), threshold(trailing_return.abs()), "trending", "ranging"),
+    ):
+        valid = pd.DataFrame({"return": aligned["portfolio"], "value": indicator,
+                              "cutoff": cutoff}, index=aligned.index).dropna()
+        buckets = valid["return"].groupby(np.where(valid["value"] >= valid["cutoff"], high, low))
+        for regime, returns in buckets:
             series = pd.Series(returns, dtype=float)
             wealth = (1 + series).cumprod()
             rows.append(
@@ -486,19 +475,19 @@ def _regime_rows(values, benchmark_points, exposure):
                     "average_daily_return": _num(series.mean()),
                     "annualized_sharpe": _sharpe(series),
                     "win_day_rate": _num((series > 0).mean()),
-                    "max_drawdown": _num(_drawdown(wealth).min()),
+                    "max_drawdown": _num(_drawdown(wealth, 1.0).min()),
                 }
             )
     return {
         "available": True,
         "definitions": {
             "direction": "Trailing 20-session benchmark return >= 0 vs negative.",
-            "volatility": "Trailing 20-session benchmark volatility above/below its sample median.",
-            "trend": "Absolute trailing 20-session benchmark return above/below its sample median.",
+            "volatility": "20-session volatility and absolute return use median thresholds.",
             "leakage_note": (
-                "Regimes use trailing benchmark information available at each saved close. "
-                "Same-session portfolio return is grouped after the close; no future sessions are used."
+                "Retrospective only. Full-sample medians include future sessions."
+                if retrospective else "Historical only. Medians use prior completed windows."
             ),
+            "timing": "Same-day returns grouped after the close. Incomplete windows excluded.",
         },
         "rows": rows,
     }
@@ -730,7 +719,10 @@ def reproducibility(detail):
         missing.append("best strategy configuration")
     if not engine:
         missing.append("engine settings")
-    dataset = _dataset_fingerprint(_provider(detail))
+    snapshot = run_config.get("settings", run_config).get("input_snapshot")
+    if not snapshot:
+        missing.append("Frozen price history")
+    dataset = snapshot or _dataset_fingerprint(_provider(detail))
     return {
         "engine_version": __version__,
         "package": "quant_trading",
@@ -754,7 +746,8 @@ def reproducibility(detail):
         "missing": missing,
         "fully_reproducible_claim": False,
         "limitation": (
-            "The manifest identifies the saved configuration and current data fingerprint. "
+            "Frozen market data and implementation hashes saved. Reproduction verifies winner equity and fills."
+            if snapshot else "The manifest identifies the saved configuration and current data fingerprint. "
             "It does not prove that intermediate source files or an older database version are unchanged."
         ),
     }
@@ -771,13 +764,14 @@ def cost_scenarios(detail):
     stamp = float(engine.get("stamp") or 0.0)
     return {
         "note": (
-            "Variants are executed by the existing replay worker. No frontend-side "
-            "cost simulation is performed."
+            "Search winner only. Checks saved equity and fills before changing costs. "
+            "Uses frozen inputs when available, otherwise checks local prices against the saved result. "
+            "Buy sizing excludes slippage, so adding slippage can cause a cash rejection."
         ),
         "requires_search_source": detail["run"]["source"] == "search",
         "source_run": detail["run"]["id"] if detail["run"]["source"] == "search" else None,
         "variants": [
-            {"id": "base", "label": "Saved cost baseline", "engine": {"commission": commission, "stamp": stamp, "slippage": slippage}},
+            {"id": "base", "label": "Reproduce saved baseline", "engine": {"commission": commission, "stamp": stamp, "slippage": slippage}},
             {"id": "commission_2x", "label": "Commission × 2", "engine": {"commission": commission * 2, "stamp": stamp, "slippage": slippage}},
             {"id": "commission_5x", "label": "Commission × 5", "engine": {"commission": commission * 5, "stamp": stamp, "slippage": slippage}},
             {"id": "slippage_10bp", "label": "Slippage 10 bp", "engine": {"commission": commission, "stamp": stamp, "slippage": 0.001}},
@@ -799,19 +793,21 @@ def _analyze_uncached(source, run_id, candidate=None, start_date=None, end_date=
     monthly = _subperiod_rows(values, trades, "month", initial)
     quarterly = _subperiod_rows(values, trades, "quarter", initial)
     yearly = _subperiod_rows(values, trades, "year", initial)
-    custom = _custom_period(values, trades, start_date, end_date)
+    custom = _custom_period(values, trades, start_date, end_date, initial)
     concentration = _profit_concentration(trades, monthly)
     derived_risk = _risk_metrics(
         values,
         base.get("benchmark") or [],
         base.get("exposure") or [],
+        initial,
     )
     regimes = _regime_rows(
         values,
         base.get("benchmark") or [],
         base.get("exposure") or [],
     )
-    mae_mfe = _mae_mfe(trades, provider)
+    frozen = analytics.saved_prices(detail, 0)
+    mae_mfe = _mae_mfe(trades, provider, frozen)
     trade_analysis = _trade_analytics(trades, values)
     parameter_sensitivity = _parameter_sensitivity(detail)
     diagnostics = _warnings(
@@ -824,7 +820,7 @@ def _analyze_uncached(source, run_id, candidate=None, start_date=None, end_date=
             1
             for item in market.datasets(provider)["items"]
             if item["quality"] == "review"
-        ) if cache_path(config.DATABASE_PATH, provider).is_file() else 0,
+        ) if frozen is None and cache_path(config.DATABASE_PATH, provider).is_file() else 0,
     )
     return catalog._json_safe(
         {
@@ -851,6 +847,7 @@ def _analyze_uncached(source, run_id, candidate=None, start_date=None, end_date=
             "mae_mfe": mae_mfe,
             "risk": derived_risk,
             "regimes": regimes,
+            "regimes_retrospective": _regime_rows(values, base.get("benchmark") or [], [], True),
             "parameter_sensitivity": parameter_sensitivity,
             "warnings": diagnostics,
             "warning_thresholds": WARNING_THRESHOLDS,

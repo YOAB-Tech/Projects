@@ -32,6 +32,7 @@ from studio import (
     research as research_api,
     research_store,
     run_metadata,
+    search_history,
     storage,
 )
 
@@ -44,10 +45,10 @@ RUN_ROUTE = re.compile(
 JOB_ROUTE = re.compile(r"^/api/jobs/([^/]+)(?:/(log))?/?$")
 JOB_ACTION_ROUTE = re.compile(r"^/api/jobs/([^/]+)/(retry|cancel)/?$")
 FORWARD_GET_ROUTE = re.compile(
-    r"^/api/forward-tests/([^/]+)(?:/(inspect|positions|orders|executions|signals|sessions|trades|report|analytics|export|corrections))?/?$"
+    r"^/api/forward-tests/([^/]+)(?:/(inspect|positions|orders|executions|signals|sessions|trades|report|analytics|export|corrections|engine-compatibility))?/?$"
 )
 FORWARD_POST_ROUTE = re.compile(
-    r"^/api/forward-tests/([^/]+)/(start|pause|resume|stop|archive|run|clone|export)/?$"
+    r"^/api/forward-tests/([^/]+)/(start|pause|resume|stop|archive|run|clone|export|upgrade-engine)/?$"
 )
 
 
@@ -69,6 +70,7 @@ class StudioHandler(BaseHTTPRequestHandler):
         status=HTTPStatus.OK,
         content_type="application/octet-stream",
         cache_control="no-store",
+        extra_headers=None,
     ):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
@@ -83,6 +85,8 @@ class StudioHandler(BaseHTTPRequestHandler):
             "img-src 'self' data:; connect-src 'self'; object-src 'none'; "
             "base-uri 'none'; frame-ancestors 'none'",
         )
+        for name, value in (extra_headers or {}).items():
+            self.send_header(name, value)
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(data)
@@ -178,6 +182,10 @@ class StudioHandler(BaseHTTPRequestHandler):
                     self._send_bytes(b"", status=HTTPStatus.NO_CONTENT)
                 else:
                     self._serve_static(route)
+                return
+            if route.startswith("/api/ml/"):
+                from .ml import api as ml_api
+                ml_api.handle_get(self, route, query)
                 return
             if route == "/api/health":
                 self._json(
@@ -282,7 +290,14 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._json({"strategies": catalog.strategy_catalog()})
                 return
             if route == "/api/defaults":
-                self._json(catalog.defaults_catalog())
+                self._json({**catalog.defaults_catalog(), **jobs.job_settings()})
+                return
+            if route == "/api/job-settings":
+                self._json(jobs.job_settings())
+                return
+            if route == "/api/tpe-history":
+                job_id = (query.get("job_id") or [None])[0]
+                self._json(search_history.load(job_id) if job_id else {"searches": search_history.summaries()})
                 return
             if route == "/api/storage":
                 self._json(storage.describe())
@@ -347,6 +362,10 @@ class StudioHandler(BaseHTTPRequestHandler):
             self._error("Cross-origin requests are not allowed", HTTPStatus.FORBIDDEN)
             return
         route = urlparse(self.path).path
+        if route.startswith("/api/ml/"):
+            from .ml import api as ml_api
+            ml_api.handle_post(self, route)
+            return
         if route in {"/api/runs/trash", "/api/runs/restore"}:
             try:
                 data = self._read_json_body()
@@ -358,9 +377,12 @@ class StudioHandler(BaseHTTPRequestHandler):
             except (ValueError, KeyError, OSError) as error:
                 self._error(str(error), HTTPStatus.BAD_REQUEST)
             return
-        if route == "/api/forward-tests":
+        if route in {"/api/forward-tests", "/api/forward-tests/delete"}:
             try:
                 body = self._read_json_body()
+                if route.endswith("/delete"):
+                    self._json(forward_api.delete_instances(body))
+                    return
                 self._json(
                     {"instance": forward_api.create_instance(body)},
                     status=HTTPStatus.CREATED,
@@ -399,6 +421,8 @@ class StudioHandler(BaseHTTPRequestHandler):
         if forward_action:
             try:
                 instance_id, action = forward_action.groups()
+                if action == "upgrade-engine" and urlparse(self.path).query:
+                    raise ValueError("Engine upgrades do not accept query parameters")
                 body = self._read_json_body()
                 self._json(
                     forward_api.instance_post(
@@ -444,6 +468,12 @@ class StudioHandler(BaseHTTPRequestHandler):
             try:
                 self._json(instruments.change(self._read_json_body()))
             except (ValueError, OSError, RuntimeError, sqlite3.Error) as error:
+                self._error(str(error), HTTPStatus.BAD_REQUEST)
+            return
+        if route == "/api/job-settings":
+            try:
+                self._json(jobs.save_job_settings(self._read_json_body(max_bytes=2048)))
+            except (ValueError, OSError) as error:
                 self._error(str(error), HTTPStatus.BAD_REQUEST)
             return
         if route == "/api/market-proxy":

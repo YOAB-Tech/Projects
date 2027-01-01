@@ -11,6 +11,7 @@ import pandas as pd
 
 from fool.core import Engine, Stock
 from quant_trading import analyze
+from . import compatibility
 from quant_trading.forward.execution import (
     StrategyCompatibilityError,
     configured_strategy,
@@ -56,8 +57,8 @@ def _difference(left: dict, right: dict):
     return output
 
 
-def _trade_stats_from_operations(operations, settings):
-    trades, _, _ = derive_trades(operations, settings)
+def _trade_stats_from_operations(operations, settings, actions=()):
+    trades, _, _ = derive_trades(operations, settings, actions=actions)
     closed = [item for item in trades if item.get("exit_date")]
     returns = [
         float(item["return"])
@@ -88,7 +89,14 @@ def compare_with_reference_backtest(
     forward equity history.
     """
     instance = service._get_instance(instance_id)
-    if engine_fingerprint() != instance["engine_fingerprint"]:
+    history = service.engine_history(instance_id)
+    if (len(history) != instance["engine_revision"] or any(
+            (event["transition_id"], event["old_fingerprint"], event["new_fingerprint"], event["classification"])
+            != (compatibility.TRANSITION, compatibility.OLD, compatibility.NEW, "compatible")
+            for event in history)):
+        raise StrategyCompatibilityError("A single reference engine cannot represent these historical epochs.")
+    if (engine_fingerprint() != instance["engine_fingerprint"]
+            or not compatibility.assess_compatibility(instance)["can_process"]):
         raise StrategyCompatibilityError(
             "Core execution code changed since this instance was created. "
             "Run the comparison in an environment matching the frozen "
@@ -115,13 +123,21 @@ def compare_with_reference_backtest(
     stocks = []
     for product in product_definitions:
         frame = bars_to_frame(bars.get(product["product_key"]) or [])
+        provider = instance["assumptions"].get("data_provider", "yfinance")
+        if provider == "tushare":
+            frame.attrs["corporate_actions"] = instance["assumptions"]["corporate_actions"][product["product_key"]]
+        if instance["assumptions"].get("signal_basis") == "causal":
+            factors = instance["assumptions"]["signal_factors"][product["product_key"]]
+            frame["AdjFactor"] = [factors[str(day.date())] for day in frame.index]
         stock = Stock.Stock(
             index=product["symbol"],
             name=product["product_key"],
             data=frame,
             database_activation=False,
+            provider=provider,
         )
         stock.table_name = product["product_key"]
+        stock.tags = frozenset(instance["assumptions"].get("stock_tags", {}).get(stock.name, []))
         stocks.append(stock)
 
     assumptions = instance["assumptions"]
@@ -136,6 +152,8 @@ def compare_with_reference_backtest(
         stamp=float(assumptions["stamp_duty"]),
         slippage=float(assumptions["slippage"]),
         mode=assumptions["settlement_mode"],
+        dividend_tax=assumptions.get("dividend_tax", "gross"),
+        signal_basis=assumptions.get("signal_basis", "provider"),
     )
     engine.addstrategy(
         [
@@ -162,6 +180,7 @@ def compare_with_reference_backtest(
             "commission": float(assumptions["commission"]),
             "stamp": float(assumptions["stamp_duty"]),
         },
+        engine.portfolio.dividend_ledger.records if engine.portfolio.dividend_ledger else (),
     )
     metrics.update(trade_stats)
     trading_days = int(metrics.get("trading_days") or 0)
@@ -171,8 +190,16 @@ def compare_with_reference_backtest(
         else None
     )
     forward = service.analytics(instance_id)["metrics"]
+    if selected_end != instance.get("last_processed_session"):
+        from .analytics import performance_metrics
+        snapshots = [row for row in service.store.list_snapshots(instance_id)
+                     if row["trading_date"] <= selected_end]
+        executions = [row for row in service.store.list_executions(instance_id)
+                      if row["trading_date"] <= selected_end]
+        forward = performance_metrics(instance, snapshots, executions)["metrics"]
     return {
         "forward_instance_id": instance_id,
+        "engine_history": history,
         "forward": forward,
         "reference_backtest": {
             "start_date": instance["start_date"],
@@ -181,10 +208,11 @@ def compare_with_reference_backtest(
         },
         "forward_minus_reference": _difference(forward, metrics),
         "warning": (
-            "The reference is an in-sample historical reconstruction using "
+            ("Reviewed behavior-equivalent engine transition. " if history else "")
+            + "The reference is an in-sample historical reconstruction using "
             "the original batch Engine on the same frozen symbols and "
-            "strategy configuration. It is not part of the live forward "
-            "history and does not prove future performance."
+            "strategy configuration. Forward-only position limits, exposure caps and lot rules "
+            "are not applied by the batch engine. This comparison does not modify account history."
         ),
     }
 

@@ -1,21 +1,9 @@
-"""Exhaustive two-stage strategy search, evaluation and result persistence.
+"""Two-stage strategy search, evaluation and result persistence.
 
-Stage 1
-    Enumerate every combination of the selectable non-random factor/managed
-    strategies. Both exit strategies (stop-loss and profit-taking) are
-    mandatory and attached to every combination.
-    Score each combination by the average of
-    ``RANDOM_CONFIGURATIONS_PER_SUBSET`` (3 by default) full, holistic random
-    parameter configurations. Every tunable parameter of every selected
-    strategy is sampled together, never one coordinate at a time.
-
-Stage 2
-    Keep the two best combinations from stage 1. For each one, enumerate the
-    complete Cartesian parameter grid of each selected strategy and keep that
-    strategy's best setting. The per-strategy winners are combined into a final
-    candidate which is backtested and compared with every candidate from both
-    stages. This replaces the old single-coordinate / multi-pass tuner with
-    holistic per-strategy exhaustive grids while keeping runtime feasible.
+Stage 1 optionally ranks strategy subsets with mandatory exits.
+Stage 2 tunes each retained subset using independent grids plus a combined
+candidate (default), block coordinate descent, or joint multivariate Bayesian TPE.
+All evaluated candidates compete under the same score and profit tie-break.
 
 Every search gets its own timestamped directory under
 ``backtest_results/runs/<run_id>/``. ``backtest_results/run_index.json`` is
@@ -34,15 +22,18 @@ import os
 from pathlib import Path
 import random
 import time
+from types import MappingProxyType
+import weakref
 
 import numpy as np
 import pandas as pd
 
-from . import analyze, universe
+from . import analyze, universe, snapshots, history, optimizers
 from . import config as settings
 from fool.core import Engine
 from fool.core import Stock
 from fool.utils import Helper
+from .trial_memory import TrialMemory
 from .plots import SearchProgressPrinter
 from .strategies import normalize_strategy_configuration
 
@@ -51,8 +42,24 @@ from .strategies import normalize_strategy_configuration
 # Configuration and universe helpers
 # ---------------------------------------------------------------------------
 def _engine_setup_kwargs(run_settings=settings) -> dict:
+    """Use the research cutoff for an omitted end and reject later requests."""
     engine = dict(run_settings.ENGINE_SETTINGS)
     engine.pop("refresh", None)
+    cutoff = getattr(run_settings, "_research_cutoff", None)
+    if cutoff is None:
+        return engine
+
+    end = pd.Timestamp(engine.get("end_date") or cutoff)
+    if pd.isna(end) or end > cutoff:
+        raise ValueError(f"Choose an end_date on or before the research cutoff ({cutoff.date()}).")
+    engine["end_date"] = end
+    if engine.get("start_date"):
+        start = pd.Timestamp(engine["start_date"])
+        if pd.isna(start) or start > end:
+            raise ValueError(f"Choose a start_date on or before end_date ({end.date()}).")
+    elif engine.get("timespan"):
+        engine.update(start_date=Helper.period_start(engine["timespan"], end_date=end),
+                      timespan=None)
     return engine
 
 
@@ -80,12 +87,51 @@ def _strategy_label(strategy_classes) -> str:
     ) or "empty"
 
 
+class _TrialStock(Stock.Stock):
+    """A portfolio owns its stocks. A trial stock may look up its live engine."""
+
+    # The transaction DataFrame indexes rows by stock. Its object array hides
+    # a strong reference from cyclic GC, so a strong back-link leaks the trial.
+    @property
+    def Engine(self):
+        return self._engine_ref() if self._engine_ref is not None else None
+
+    @Engine.setter
+    def Engine(self, engine):
+        self._engine_ref = weakref.ref(engine) if engine is not None else None
+
+
+class _StockTemplates(dict):
+    """Share only read-only date lookups, for the lifetime of these price frames."""
+
+    def __init__(self, frames):
+        super().__init__(frames)
+        self.positions = {}
+        from fool.core.corporate_actions import ActionSnapshot
+        self.action_snapshots = {
+            name: ActionSnapshot.from_dict(frame.attrs["corporate_actions"])
+            for name, frame in frames.items() if "corporate_actions" in frame.attrs
+        }
+
+    def bind_dates(self, stock):
+        stock.action_snapshot = self.action_snapshots.get(stock.name)
+        index = stock.data.index
+        cached = self.positions.get(stock.name)
+        if cached is None or cached[0] is not index:
+            positions = stock._date_positions()
+            if positions is None:
+                return
+            cached = self.positions[stock.name] = (index, MappingProxyType(positions))
+        stock._date_position_cache = cached[1]
+
+
 def _make_stock_universe(
     stock_templates=None,
     index_templates=None,
     run_settings=settings,
 ):
     provider = getattr(run_settings, "DATA_PROVIDER", "yfinance")
+    stock_type = history.ResearchStock if stock_templates is None else _TrialStock
     stocklist = []
     for name, symbol in run_settings.STOCK_DICTIONARY.items():
         data = (
@@ -94,7 +140,7 @@ def _make_stock_universe(
             else None
         )
         stocklist.append(
-            Stock.Stock(
+            stock_type(
                 name=name,
                 index=symbol,
                 data=data,
@@ -112,7 +158,7 @@ def _make_stock_universe(
             else None
         )
         indexstocklist.append(
-            Stock.Stock(
+            stock_type(
                 name=name,
                 index=symbol,
                 data=data,
@@ -126,9 +172,20 @@ def _make_stock_universe(
     for stock in stocklist:
         stock.tags = frozenset(universe.tag_list(getattr(run_settings, "STOCK_TAGS", {}).get(stock.name, [])))
         stock.addrelated(indexstocklist)
+        if isinstance(stock_templates, _StockTemplates):
+            stock_templates.bind_dates(stock)
     if stock_templates is None:
-        for stock in [*stocklist, *indexstocklist]:
+        products = [*stocklist, *indexstocklist]
+        run_settings._research_cutoff = min(s._last_completed_date() for s in products)
+        for stock in products:
             stock.checkpoint = getattr(run_settings, "CHECKPOINT", None)
+        if run_settings.ENGINE_SETTINGS.get("refresh"):
+            try:
+                history.prepare_calendar(products)
+            except Exception:
+                for stock in products:
+                    stock.conn.close()
+                raise
     return stocklist, indexstocklist
 
 
@@ -137,18 +194,20 @@ def _clean_market_data(data: pd.DataFrame) -> pd.DataFrame:
     return data.loc[required.notna().all(axis=1)].copy()
 
 
-def _prepare_data_templates(run_settings=settings):
+def _prepare_data_templates(run_settings=settings, frozen=None):
     """Load data and calculate every indicator once for all candidates."""
-    stocklist, indexes = _make_stock_universe(run_settings=run_settings)
+    stocklist, indexes = _make_stock_universe(*(frozen or ()), run_settings=run_settings)
     engine = Engine.Engine()
     try:
         engine.setup(products=stocklist, **_engine_setup_kwargs(run_settings))
         engine.initialize(
-            refresh=bool(run_settings.ENGINE_SETTINGS.get("refresh")),
+            refresh=frozen is None and bool(run_settings.ENGINE_SETTINGS.get("refresh")),
             calculate_indicators=True,
+            copy_data_buffer=False,
         )
     finally:
         for stock in [*stocklist, *indexes]:
+            stock.Engine = None  # This preparation engine never leaves the function.
             if stock.conn is not None:
                 stock.conn.close()
     products = [*stocklist, *indexes]
@@ -167,7 +226,7 @@ def _prepare_data_templates(run_settings=settings):
                 warning = (
                     f"Benchmark {index.name} ({index.symbol}) has bars through {last_index_date.date()}, "
                     f"before the last simulation session on {last_session.date()}. "
-                    "Benchmark-based metrics use the available index history."
+                    "Benchmark metrics require complete coverage."
                 )
                 run_settings.MARKET_DATA_WARNINGS.append(warning)
                 print(f"[Market data] {warning}", flush=True)
@@ -178,7 +237,8 @@ def _prepare_data_templates(run_settings=settings):
         stock.name: _clean_market_data(stock.data)
         for stock in engine.portfolio.indexstock
     }
-    return stock_templates, index_templates
+    run_settings._research_sessions = (str(engine.all_dates[0].date()), str(engine.all_dates[-1].date()))
+    return _StockTemplates(stock_templates), index_templates
 
 
 # ---------------------------------------------------------------------------
@@ -576,6 +636,8 @@ def _run_config_snapshot(run_settings=settings) -> dict:
     }
 
 
+from . import publication
+
 def _save_search_results(
     results,
     subset_summary,
@@ -592,11 +654,9 @@ def _save_search_results(
         ["score", "final_profit"],
         ascending=False,
     )
-    leaderboard.to_csv(results_dir / "leaderboard.csv", index=False)
-    subset_summary.to_csv(results_dir / "subset_ranking.csv", index=False)
-    exhaustive_summary.to_csv(
-        results_dir / "exhaustive_summary.csv", index=False
-    )
+    publication.atomic_csv(leaderboard,results_dir / "leaderboard.csv", index=False)
+    publication.atomic_csv(subset_summary,results_dir / "subset_ranking.csv", index=False)
+    publication.atomic_csv(exhaustive_summary,results_dir / "exhaustive_summary.csv",index=False)
 
     best_payload = {
         "run_id": run_id,
@@ -610,8 +670,9 @@ def _save_search_results(
             "stage1_candidates": int(
                 (leaderboard["phase"] == "subset_random").sum()
             ),
+            "stage2_optimizer": getattr(run_settings, "STAGE2_OPTIMIZER", "exhaustive"),
             "stage2_candidates": int(
-                leaderboard["phase"].astype(str).str.startswith("exhaustive").sum()
+                (leaderboard["phase"] != "subset_random").sum()
             ),
             "top_subsets": subset_summary.head(
                 run_settings.TOP_SUBSET_COUNT if getattr(run_settings, "STAGE1_ACTIVATED", True) else 1
@@ -619,18 +680,15 @@ def _save_search_results(
         },
     }
     _atomic_write_json(results_dir / "best_strategy.json", best_payload)
-    best_engine.portfolio.equity_curve.to_csv(
-        results_dir / "best_equity_curve.csv"
-    )
-    best_engine.portfolio.operations.to_csv(
-        results_dir / "best_operations.csv",
-        index=False,
-    )
+    publication.atomic_csv(best_engine.portfolio.equity_curve,results_dir / "best_equity_curve.csv")
+    publication.atomic_csv(best_engine.portfolio.operations,results_dir / "best_operations.csv",index=False)
 
+    if best_engine.portfolio.dividend_ledger is not None:
+        _atomic_write_json(results_dir / "best_corporate_actions.json", best_engine.portfolio.dividend_ledger.records)
     equity_dir = results_dir / "equity_curves"
     equity_dir.mkdir(exist_ok=True)
     for item in curve_store.items:
-        item["curve"].to_csv(equity_dir / f"run_{item['run']:05d}.csv")
+        publication.atomic_csv(item["curve"],equity_dir / f"run_{item['run']:05d}.csv")
     return leaderboard, best_payload
 
 
@@ -642,9 +700,26 @@ def run_strategy_search(
     prepared_templates=None,
     progress_callback=None,
     progress=None,
+    recovered=None,
 ):
-    run_id, results_dir = allocate_results_directory(run_settings)
     config_snapshot = _run_config_snapshot(run_settings)
+    config_snapshot.update(optimizers.options(run_settings))
+    method = config_snapshot["stage2_optimizer"]
+    if method == "tpe":
+        import optuna
+        config_snapshot["optuna_version"] = optuna.__version__
+    # Optional dependency imports can retain their calling frame via a
+    # traceback. Keep live candidates and result lists out of that frame.
+    return _run_search(run_settings, prepared_templates, progress_callback, progress,
+                       recovered, config_snapshot)
+
+
+def _run_search(run_settings, prepared_templates, progress_callback, progress,
+                recovered, config_snapshot):
+    method = config_snapshot["stage2_optimizer"]
+    passes = config_snapshot["coordinate_passes"]
+    trials = config_snapshot["tpe_trials"]
+    run_id, results_dir = allocate_results_directory(run_settings)
     _atomic_write_json(results_dir / "run_config.json", config_snapshot)
     if progress is not None:
         progress.run_started(run_id, results_dir)
@@ -654,8 +729,6 @@ def run_strategy_search(
                 progress.preparing()
             prepare_started = time.perf_counter()
             stock_templates, index_templates = _prepare_data_templates(run_settings)
-            config_snapshot.update(universe.snapshot(run_settings))
-            _atomic_write_json(results_dir / "run_config.json", config_snapshot)
             if progress is not None:
                 progress.prepared(
                     len(run_settings.STOCK_DICTIONARY),
@@ -663,6 +736,43 @@ def run_strategy_search(
                 )
         else:
             stock_templates, index_templates = prepared_templates
+
+        config_snapshot.update(universe.snapshot(run_settings))
+        snapshots.save(results_dir, run_settings, (stock_templates, index_templates), config_snapshot)
+        _atomic_write_json(results_dir / "run_config.json", config_snapshot)
+
+        # Restore metrics only. Re-run the retained leaders to rebuild their
+        # equity curves and the winning engine without serializing live objects.
+        cached = recovered or {}
+        cache_stats={"reused":0,"rebuilt":0,"discarded":0}
+        consumed=set()
+
+        memory = TrialMemory(results_dir, getattr(run_settings, "SEARCH_MEMORY_DIAGNOSTICS", True))
+
+        def evaluate(classes, parameters, **kwargs):
+            number = kwargs["run_number"]
+            previous = cached.get(number)
+            if previous is not None:
+                consumed.add(number)
+                if (previous["phase"] != kwargs["phase"] or previous["strategy"] != _strategy_label(classes)
+                        or previous["configuration_json"] != _configuration_json(classes, parameters)):
+                    # A narrowed or changed active subset cannot alias old run
+                    # numbering. Re-evaluate rather than reuse its score.
+                    cache_stats["discarded"]+=1
+                    previous=None
+                else:
+                    key=_record_sort_key(previous)
+                    retain=(curve_store.limit>0 and np.isfinite(key[0]) and
+                            (len(curve_store.items)<curve_store.limit or key>curve_store.items[-1]["key"]))
+                    if not _is_better(previous,global_best_record) and not retain:
+                        cache_stats["reused"]+=1
+                        return dict(previous), None
+                    cache_stats["rebuilt"]+=1
+            with memory.measure(number):
+                record, engine = _run_candidate(classes, parameters, **kwargs)
+            if previous is not None and _record_sort_key(record) != _record_sort_key(previous):
+                raise ValueError(f"Rebuilt candidate {number} no longer matches its saved score")
+            return record, engine
 
         results: list[dict] = []
         subset_summary_rows: list[dict] = []
@@ -675,6 +785,7 @@ def run_strategy_search(
 
         def register(record, engine, engine_keep=True):
             nonlocal global_best_record, global_best_engine
+            snapshots.checkpoint(results_dir, config_snapshot["input_snapshot"], record)
             results.append(record)
             if engine is not None:
                 curve_store.consider(record, engine)
@@ -752,7 +863,7 @@ def run_strategy_search(
                                     f"{label}"
                                 ),
                             )
-                        record, engine = _run_candidate(
+                        record, engine = evaluate(
                             strategy_classes,
                             configuration,
                             phase="subset_random",
@@ -818,7 +929,6 @@ def run_strategy_search(
                 ascending=False,
             ).reset_index(drop=True)
             subset_summary.insert(0, "rank", np.arange(1, len(subset_summary) + 1))
-            subset_summary.to_csv(results_dir / "subset_ranking.csv", index=False)
 
             class_by_name = {
                 cls.__name__: cls for cls in run_settings.ALL_STRATEGIES
@@ -855,21 +965,87 @@ def run_strategy_search(
                 "best_trial_score": None,
             }])
 
+        publication.atomic_csv(subset_summary,results_dir / "subset_ranking.csv", index=False)
         if progress is not None:
-            planned_stage2 = sum(
-                sum(
-                    _strategy_grid_size(strategy_class, run_settings)
-                    for strategy_class in strategy_classes
+            if method == "tpe":
+                planned_stage2 = sum(
+                    optimizers.tpe_budget(optimizers.axes(group, run_settings), trials)
+                    for group in top_subsets
                 )
-                + 1
-                for strategy_classes in top_subsets
-            )
+            else:
+                repeats = passes if method == "coordinate" else 1
+                planned_stage2 = sum(
+                    1 + repeats * sum(_strategy_grid_size(cls, run_settings) for cls in group)
+                    for group in top_subsets
+                )
             progress.stage2_start(top_subsets, planned_stage2)
 
-        # ---------------- Stage 2: per-strategy exhaustive grids ------------
+        # ---------------- Stage 2: tune each retained subset ----------------
         for subset_rank, strategy_classes in enumerate(top_subsets, start=1):
             label = _strategy_label(strategy_classes)
             default_configuration = _default_configuration(strategy_classes)
+            if method != "exhaustive":
+                # Revisited coordinates reuse metrics without duplicating leaderboard
+                # entries. Keep engines only through the existing registration path.
+                seen = {}
+
+                def score_trial(parameters, trial, block, variant):
+                    nonlocal run_number
+                    if method == "coordinate":
+                        key = _configuration_json(strategy_classes, parameters)
+                        if key in seen:
+                            return seen[key]
+                    number = run_number
+                    run_number += 1
+                    step = "Bayesian TPE"
+                    if method == "coordinate":
+                        step = f"Coordinate pass {trial}/{passes}" if trial else "Coordinate baseline"
+                    if progress is not None:
+                        progress.candidate_started(
+                            number, "STAGE 2/2",
+                            f"subset {subset_rank}/{len(top_subsets)} | {step} | {variant}",
+                        )
+                    record, engine = evaluate(
+                        strategy_classes, parameters,
+                        phase=f"{method}_subset_{subset_rank}_{block}",
+                        stock_templates=stock_templates, index_templates=index_templates,
+                        run_number=number, run_settings=run_settings,
+                    )
+                    record.update(subset=label, trial=trial, parameter_variant=variant)
+                    register(record, engine)
+                    if method == "coordinate":
+                        seen[key] = record
+                    if progress is not None:
+                        progress.candidate_finished(record, new_global_best=record is global_best_record)
+                    return record
+
+                if method == "coordinate":
+                    steps = optimizers.coordinate(
+                        default_configuration, lambda cls: _strategy_grid(cls, run_settings),
+                        passes, score_trial, _is_better,
+                    )
+                else:
+                    steps = optimizers.tpe(
+                        default_configuration, optimizers.axes(strategy_classes, run_settings),
+                        trials, f"{run_settings.RANDOM_SEED}|{label}", score_trial, _is_better,
+                    )
+                previous_run = run_number
+                for sweep, block, best in steps:
+                    exhaustive_rows.append({
+                        "subset_rank": subset_rank,
+                        "step": f"Pass {sweep}" if sweep and method == "coordinate" else method,
+                        "strategy": block, "evaluated": run_number - previous_run,
+                        "best_run": best["run"] if best else None,
+                        "best_score": best["score"] if best else None,
+                        "best_total_return": best["total_return"] if best else None,
+                        "best_max_drawdown": best["max_drawdown"] if best else None,
+                        "best_parameter_label": best["parameter_variant"] if best else None,
+                        "subset": label,
+                    })
+                    previous_run = run_number
+                continue
+
+            # Legacy independent per-strategy grids and combined winners.
             combined_configuration = deepcopy(default_configuration)
 
             for strategy_index, strategy_class in enumerate(
@@ -914,7 +1090,7 @@ def run_strategy_search(
                                 f"{parameter_label}"
                             ),
                         )
-                    record, engine = _run_candidate(
+                    record, engine = evaluate(
                         strategy_classes,
                         candidate_configuration,
                         phase=(
@@ -998,7 +1174,7 @@ def run_strategy_search(
                         f"{label}"
                     ),
                 )
-            combined_record, combined_engine = _run_candidate(
+            combined_record, combined_engine = evaluate(
                 strategy_classes,
                 combined_configuration,
                 phase=f"exhaustive_subset_{subset_rank}_combined",
@@ -1030,8 +1206,12 @@ def run_strategy_search(
                 }
             )
 
+        if recovered is not None:
+            cache_stats["discarded"]+=len(set(cached)-consumed)
+            _atomic_write_json(results_dir/"recovery_counts.json",cache_stats)
         if global_best_record is None or global_best_engine is None:
-            raise RuntimeError("No valid strategy configuration was found")
+            first_error = next((row["error"] for row in results if row.get("error")), "")
+            raise RuntimeError(f"No valid strategy configuration was found. {first_error}".strip())
         # Optional gauges are lazy during the search. Materialize the complete
         # reporting schema once for the winning candidate only.
         global_best_record.update(
@@ -1061,6 +1241,7 @@ def run_strategy_search(
             run_id,
             run_settings,
         )
+        publication.seal(results_dir,publication.SEARCH_REQUIRED,checkpoint=getattr(run_settings,"CHECKPOINT",None))
         _update_run_index(
             run_id,
             results_dir,
@@ -1127,7 +1308,13 @@ def rebuild_equity_curves_from_leaderboard(
     results_dir = Path(results_dir)
     leaderboard = pd.read_csv(results_dir / "leaderboard.csv")
     if prepared_templates is None:
-        stock_templates, index_templates = _prepare_data_templates(run_settings)
+        from .resume_stage2 import restore_inputs
+        path = results_dir / "run_config.json"
+        saved = json.loads(path.read_text(encoding="utf8")) if path.exists() else {}
+        if not saved.get("input_snapshot"):
+            raise ValueError("Cannot rebuild historical curves without frozen inputs. Use updated replay.")
+        run_settings, frozen = restore_inputs(results_dir, saved)
+        stock_templates, index_templates = _prepare_data_templates(run_settings, frozen)
     else:
         stock_templates, index_templates = prepared_templates
     class_by_name = {
@@ -1165,7 +1352,7 @@ def rebuild_equity_curves_from_leaderboard(
         )
         if engine is None:
             continue
-        engine.portfolio.equity_curve.to_csv(destination)
+        engine.portfolio.equity_curve.to_csv(destination, mode="x")
         rebuilt += 1
     return rebuilt
 

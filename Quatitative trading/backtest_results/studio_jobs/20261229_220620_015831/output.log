@@ -1,0 +1,190 @@
+[STUDIO] REFRESH job 20261229_220620_015831
+[Market data] Yahoo Finance · PyCharm
+[Market data] Full history · 108 stocks · 2 benchmarks · C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\data\stocks.db
+[Market data] Yahoo Finance 601138.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 2072 valid bar(s).
+[Market data] 1/110 · 工业富联 · 601138.SS · 2072 bars · 2018-06-13 to 2026-12-29
+[Market data] Yahoo Finance 601600.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 6663 valid bar(s).
+[Market data] 2/110 · 中国铝业 · 601600.SS · 6663 bars · 2000-01-04 to 2026-12-29
+[Market data] Yahoo Finance 002475.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 3951 valid bar(s).
+[Market data] 3/110 · 立讯精密 · 002475.SZ · 3951 bars · 2010-09-15 to 2026-12-28
+[Market data] Yahoo Finance 000988.SZ: skipped 1 unusable daily bar(s) for 2024-03-29. Kept 6551 valid bar(s).
+[Market data] 4/110 · 华工科技 · 000988.SZ · 6551 bars · 2000-06-08 to 2026-12-29
+[Market data] Yahoo Finance 603920.SS: skipped 1 unusable daily bar(s) for 2024-03-29. Kept 2349 valid bar(s).
+[Market data] 5/110 · 世运电路 · 603920.SS · 2349 bars · 2017-04-26 to 2026-12-29
+[Market data] Yahoo Finance 300724.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 2031 valid bar(s).
+[Market data] 6/110 · 捷佳伟创 · 300724.SZ · 2031 bars · 2018-08-10 to 2026-12-28
+[Market data] Yahoo Finance 002130.SZ: skipped 2 unusable daily bar(s) for 2024-03-29, 2026-12-29. Kept 4786 valid bar(s).
+[Market data] 7/110 · 沃尔核材 · 002130.SZ · 4786 bars · 2007-04-20 to 2026-12-28
+[Market data] 8/110 · 紫金矿业 · 601899.SS · 4539 bars · 2008-04-25 to 2026-12-29
+[Market data] Yahoo Finance 601398.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 4904 valid bar(s).
+[Market data] 9/110 · 工商银行 · 601398.SS · 4904 bars · 2006-10-27 to 2026-12-29
+[Market data] 10/110 · 巨化股份 · 600160.SS · 7061 bars · 1998-06-26 to 2026-12-29
+[Market data] Yahoo Finance 301200.SZ: skipped 1 unusable daily bar(s) for 2024-03-29. Kept 1174 valid bar(s).
+[Market data] 11/110 · 大族数控 · 301200.SZ · 1174 bars · 2022-02-28 to 2026-12-29
+[Market data] Yahoo Finance 601628.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 4855 valid bar(s).
+[Market data] 12/110 · 中国人寿 · 601628.SS · 4855 bars · 2007-01-09 to 2026-12-29
+[Market data] Yahoo Finance 601117.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 4121 valid bar(s).
+[Market data] 13/110 · 中国化学 · 601117.SS · 4121 bars · 2010-01-07 to 2026-12-29
+[Market data] Yahoo Finance 600031.SS: skipped 2 unusable daily bar(s) for 2019-01-07, 2020-09-08. Kept 5750 valid bar(s).
+[Market data] 14/110 · 三一重工 · 600031.SS · 5750 bars · 2003-07-03 to 2026-12-29
+[Market data] 15/110 · 思源电气 · 002028.SZ · 5467 bars · 2004-08-05 to 2026-12-29
+[Market data] Yahoo Finance 300001.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 4169 valid bar(s).
+[Market data] 16/110 · 特锐德 · 300001.SZ · 4169 bars · 2009-10-30 to 2026-12-28
+[Market data] 17/110 · 时代电气 · 688187.SS · 1286 bars · 2021-09-07 to 2026-12-29
+[Market data] Yahoo Finance 601766.SS: skipped 1 unusable daily bar(s) for 2024-03-29. Kept 4460 valid bar(s).
+[Market data] 18/110 · 中国中车 · 601766.SS · 4460 bars · 2008-08-18 to 2026-12-29
+[Market data] Yahoo Finance 600900.SS: skipped 1 unusable daily bar(s) for 2015-09-28. Kept 5653 valid bar(s).
+[Market data] 19/110 · 长江电力 · 600900.SS · 5653 bars · 2003-11-18 to 2026-12-29
+[Market data] 20/110 · 华能水电 · 600025.SS · 2185 bars · 2017-12-25 to 2026-12-29
+[Market data] Yahoo Finance 002241.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 4527 valid bar(s).
+[Market data] 21/110 · 歌尔股份 · 002241.SZ · 4527 bars · 2008-05-14 to 2026-12-28
+[Market data] 22/110 · 鹏鼎控股 · 002938.SZ · 1999 bars · 2018-09-27 to 2026-12-29
+[Market data] Yahoo Finance 002273.SZ: skipped 2 unusable daily bar(s) for 2024-03-29, 2026-12-29. Kept 4445 valid bar(s).
+[Market data] 23/110 · 水晶光电 · 002273.SZ · 4445 bars · 2008-09-05 to 2026-12-28
+[Market data] Yahoo Finance 603296.SS: skipped 1 unusable daily bar(s) for 2024-03-29. Kept 822 valid bar(s).
+[Market data] 24/110 · 华勤技术 · 603296.SS · 822 bars · 2023-08-08 to 2026-12-29
+[Market data] Yahoo Finance 300308.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 3576 valid bar(s).
+[Market data] 25/110 · 中际旭创 · 300308.SZ · 3576 bars · 2012-04-10 to 2026-12-28
+[Market data] 26/110 · 新易盛 · 300502.SZ · 2630 bars · 2016-03-03 to 2026-12-29
+[Market data] Yahoo Finance 002463.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 3971 valid bar(s).
+[Market data] 27/110 · 沪电股份 · 002463.SZ · 3971 bars · 2010-08-18 to 2026-12-28
+[Market data] 28/110 · 生益科技 · 600183.SS · 6973 bars · 1998-10-28 to 2026-12-29
+[Market data] Yahoo Finance 603379.SS: skipped 1 unusable daily bar(s) for 2024-03-29. Kept 1873 valid bar(s).
+[Market data] 29/110 · 三美股份 · 603379.SS · 1873 bars · 2019-04-09 to 2026-12-29
+[Market data] Yahoo Finance 600989.SS: skipped 1 unusable daily bar(s) for 2024-03-29. Kept 1850 valid bar(s).
+[Market data] 30/110 · 宝丰能源 · 600989.SS · 1850 bars · 2019-05-17 to 2026-12-29
+[Market data] Yahoo Finance 002001.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 5495 valid bar(s).
+[Market data] 31/110 · 新和成 · 002001.SZ · 5495 bars · 2004-06-25 to 2026-12-28
+[Market data] 32/110 · 永和股份 · 605020.SS · 1328 bars · 2021-07-09 to 2026-12-29
+[Market data] Yahoo Finance 300373.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 3141 valid bar(s).
+[Market data] 33/110 · 扬杰科技 · 300373.SZ · 3141 bars · 2014-01-23 to 2026-12-28
+[Market data] Yahoo Finance 603986.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 2513 valid bar(s).
+[Market data] 34/110 · 兆易创新 · 603986.SS · 2513 bars · 2016-08-18 to 2026-12-29
+[Market data] Yahoo Finance 002156.SZ: skipped 1 unusable daily bar(s) for 2024-03-29. Kept 4706 valid bar(s).
+[Market data] 35/110 · 通富微电 · 002156.SZ · 4706 bars · 2007-08-16 to 2026-12-29
+[Market data] Yahoo Finance 002185.SZ: skipped 2 unusable daily bar(s) for 2024-03-29, 2026-12-29. Kept 4642 valid bar(s).
+[Market data] 36/110 · 华天科技 · 002185.SZ · 4642 bars · 2007-11-20 to 2026-12-28
+[Market data] 37/110 · 小商品城 · 600415.SS · 6052 bars · 2002-05-09 to 2026-12-29
+[Market data] 38/110 · 苏美达 · 600710.SS · 7580 bars · 1996-07-01 to 2026-12-29
+[Market data] 39/110 · 顺丰控股 · 002352.SZ · 4101 bars · 2010-02-05 to 2026-12-29
+[Market data] Yahoo Finance 600258.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 6556 valid bar(s).
+[Market data] 40/110 · 首旅酒店 · 600258.SS · 6556 bars · 2000-06-01 to 2026-12-29
+[Market data] Yahoo Finance 600036.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 6073 valid bar(s).
+[Market data] 41/110 · 招商银行 · 600036.SS · 6073 bars · 2002-04-09 to 2026-12-29
+[Market data] Yahoo Finance 000951.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 6691 valid bar(s).
+[Market data] 42/110 · 中国重汽 · 000951.SZ · 6691 bars · 1999-11-25 to 2026-12-28
+[Market data] Yahoo Finance 002920.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 2183 valid bar(s).
+[Market data] 43/110 · 德赛西威 · 002920.SZ · 2183 bars · 2017-12-26 to 2026-12-28
+[Market data] 44/110 · 星宇股份 · 601799.SS · 3859 bars · 2011-02-01 to 2026-12-29
+[Market data] 45/110 · 伯特利 · 603596.SS · 2095 bars · 2018-05-14 to 2026-12-29
+[Market data] Yahoo Finance 002472.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 3954 valid bar(s).
+[Market data] 46/110 · 双环传动 · 002472.SZ · 3954 bars · 2010-09-10 to 2026-12-28
+[Market data] Yahoo Finance 601965.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 3534 valid bar(s).
+[Market data] 47/110 · 中国汽研 · 601965.SS · 3534 bars · 2012-06-11 to 2026-12-29
+[Market data] Yahoo Finance 002906.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 2235 valid bar(s).
+[Market data] 48/110 · 华阳集团 · 002906.SZ · 2235 bars · 2017-10-13 to 2026-12-28
+[Market data] Yahoo Finance 601808.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 4675 valid bar(s).
+[Market data] 49/110 · 中海油服 · 601808.SS · 4675 bars · 2007-09-28 to 2026-12-29
+[Market data] Yahoo Finance 600968.SS: skipped 1 unusable daily bar(s) for 2024-03-29. Kept 1820 valid bar(s).
+[Market data] 50/110 · 海油发展 · 600968.SS · 1820 bars · 2019-07-01 to 2026-12-29
+[Market data] Yahoo Finance 601233.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 3793 valid bar(s).
+[Market data] 51/110 · 桐昆股份 · 601233.SS · 3793 bars · 2011-05-18 to 2026-12-29
+[Market data] Yahoo Finance 605117.SS: skipped 1 unusable daily bar(s) for 2024-03-29. Kept 1381 valid bar(s).
+[Market data] 52/110 · 德业股份 · 605117.SS · 1381 bars · 2021-04-20 to 2026-12-29
+[Market data] Yahoo Finance 603993.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 3454 valid bar(s).
+[Market data] 53/110 · 洛阳钼业 · 603993.SS · 3454 bars · 2012-10-09 to 2026-12-29
+[Market data] Yahoo Finance 600362.SS: skipped 1 unusable daily bar(s) for 2020-05-29. Kept 6135 valid bar(s).
+[Market data] 54/110 · 江西铜业 · 600362.SS · 6135 bars · 2002-01-11 to 2026-12-29
+[Market data] 55/110 · 云铝股份 · 000807.SZ · 7118 bars · 1998-04-08 to 2026-12-29
+[Market data] Yahoo Finance 002532.SZ: skipped 2 unusable daily bar(s) for 2024-03-29, 2026-12-29. Kept 3881 valid bar(s).
+[Market data] 56/110 · 天山铝业 · 002532.SZ · 3881 bars · 2010-12-31 to 2026-12-28
+[Market data] Yahoo Finance 603979.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 2793 valid bar(s).
+[Market data] 57/110 · 金诚信 · 603979.SS · 2793 bars · 2015-06-30 to 2026-12-29
+[Market data] Yahoo Finance 601168.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 4731 valid bar(s).
+[Market data] 58/110 · 西部矿业 · 601168.SS · 4731 bars · 2007-07-12 to 2026-12-29
+[Market data] Yahoo Finance 600547.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 5711 valid bar(s).
+[Market data] 59/110 · 山东黄金 · 600547.SS · 5711 bars · 2003-08-28 to 2026-12-29
+[Market data] Yahoo Finance 600988.SS: skipped 1 unusable daily bar(s) for 2024-03-29. Kept 5547 valid bar(s).
+[Market data] 60/110 · 赤峰黄金 · 600988.SS · 5547 bars · 2004-04-14 to 2026-12-29
+[Market data] Yahoo Finance 600489.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 5721 valid bar(s).
+[Market data] 61/110 · 中金黄金 · 600489.SS · 5721 bars · 2003-08-14 to 2026-12-29
+[Market data] Yahoo Finance 000960.SZ: skipped 2 unusable daily bar(s) for 2024-03-29, 2026-12-29. Kept 6628 valid bar(s).
+[Market data] 62/110 · 锡业股份 · 000960.SZ · 6628 bars · 2000-02-21 to 2026-12-28
+[Market data] 63/110 · 厦门钨业 · 600549.SS · 5922 bars · 2002-11-07 to 2026-12-29
+[Market data] 64/110 · 北矿科技 · 600980.SS · 5528 bars · 2004-05-12 to 2026-12-29
+[Market data] Yahoo Finance 000795.SZ: skipped 1 unusable daily bar(s) for 2024-03-29. Kept 7290 valid bar(s).
+[Market data] 65/110 · 英洛华 · 000795.SZ · 7290 bars · 1997-08-08 to 2026-12-29
+[Market data] 66/110 · 思特威-W · 688213.SS · 1121 bars · 2022-05-20 to 2026-12-29
+[Market data] Yahoo Finance 688127.SS: skipped 1 unusable daily bar(s) for 2024-03-29. Kept 1519 valid bar(s).
+[Market data] 67/110 · 蓝特光学 · 688127.SS · 1519 bars · 2020-09-21 to 2026-12-29
+[Market data] Yahoo Finance 300790.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 1762 valid bar(s).
+[Market data] 68/110 · 宇瞳光学 · 300790.SZ · 1762 bars · 2019-09-20 to 2026-12-28
+[Market data] Yahoo Finance 603236.SS: skipped 1 unusable daily bar(s) for 2024-03-29. Kept 1809 valid bar(s).
+[Market data] 69/110 · 移远通信 · 603236.SS · 1809 bars · 2019-07-16 to 2026-12-29
+[Market data] 70/110 · 浪潮信息 · 000977.SZ · 6552 bars · 2000-06-08 to 2026-12-29
+[Market data] 71/110 · 金山办公 · 688111.SS · 1727 bars · 2019-11-18 to 2026-12-29
+[Market data] 72/110 · 泛微网络 · 603039.SS · 2415 bars · 2017-01-16 to 2026-12-29
+[Market data] Yahoo Finance 600926.SS: skipped 2 unusable daily bar(s) for 2019-01-07, 2020-05-29. Kept 2469 valid bar(s).
+[Market data] 73/110 · 杭州银行 · 600926.SS · 2469 bars · 2016-10-27 to 2026-12-29
+[Market data] Yahoo Finance 600919.SS: skipped 2 unusable daily bar(s) for 2019-01-07, 2020-05-29. Kept 2524 valid bar(s).
+[Market data] 74/110 · 江苏银行 · 600919.SS · 2524 bars · 2016-08-02 to 2026-12-29
+[Market data] 75/110 · 成都银行 · 601838.SS · 2159 bars · 2018-01-31 to 2026-12-29
+[Market data] Yahoo Finance 601128.SS: skipped 2 unusable daily bar(s) for 2019-01-07, 2024-03-29. Kept 2482 valid bar(s).
+[Market data] 76/110 · 常熟银行 · 601128.SS · 2482 bars · 2016-10-10 to 2026-12-29
+[Market data] Yahoo Finance 601998.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 4782 valid bar(s).
+[Market data] 77/110 · 中信银行 · 601998.SS · 4782 bars · 2007-04-27 to 2026-12-29
+[Market data] Yahoo Finance 601939.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 4678 valid bar(s).
+[Market data] 78/110 · 建设银行 · 601939.SS · 4678 bars · 2007-09-25 to 2026-12-29
+[Market data] Yahoo Finance 601988.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 4981 valid bar(s).
+[Market data] 79/110 · 中国银行 · 601988.SS · 4981 bars · 2006-07-05 to 2026-12-29
+[Market data] Yahoo Finance 601288.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 3995 valid bar(s).
+[Market data] 80/110 · 农业银行 · 601288.SS · 3995 bars · 2010-07-15 to 2026-12-29
+[Market data] Yahoo Finance 601328.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 4773 valid bar(s).
+[Market data] 81/110 · 交通银行 · 601328.SS · 4773 bars · 2007-05-15 to 2026-12-29
+[Market data] Yahoo Finance 601881.SS: skipped 3 unusable daily bar(s) for 2019-01-07, 2020-05-29, 2024-03-29. Kept 2407 valid bar(s).
+[Market data] 82/110 · 中国银河 · 601881.SS · 2407 bars · 2017-01-23 to 2026-12-29
+[Market data] 83/110 · 中信证券 · 600030.SS · 5880 bars · 2003-01-06 to 2026-12-29
+[Market data] Yahoo Finance 600999.SS: skipped 2 unusable daily bar(s) for 2019-01-07, 2020-05-29. Kept 4156 valid bar(s).
+[Market data] 84/110 · 招商证券 · 600999.SS · 4156 bars · 2009-11-17 to 2026-12-29
+[Market data] Yahoo Finance 002736.SZ: skipped 2 unusable daily bar(s) for 2024-03-29, 2026-12-29. Kept 2913 valid bar(s).
+[Market data] 85/110 · 国信证券 · 002736.SZ · 2913 bars · 2014-12-29 to 2026-12-28
+[Market data] Yahoo Finance 601688.SS: skipped 2 unusable daily bar(s) for 2019-01-07, 2024-03-29. Kept 4089 valid bar(s).
+[Market data] 86/110 · 华泰证券 · 601688.SS · 4089 bars · 2010-02-26 to 2026-12-29
+[Market data] Yahoo Finance 300059.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 4075 valid bar(s).
+[Market data] 87/110 · 东方财富 · 300059.SZ · 4075 bars · 2010-03-19 to 2026-12-28
+[Market data] Yahoo Finance 601211.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 2795 valid bar(s).
+[Market data] 88/110 · 国泰海通 · 601211.SS · 2795 bars · 2015-06-26 to 2026-12-29
+[Market data] Yahoo Finance 000333.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 3224 valid bar(s).
+[Market data] 89/110 · 美的集团 · 000333.SZ · 3224 bars · 2013-09-18 to 2026-12-28
+[Market data] 90/110 · 海天味业 · 603288.SS · 3134 bars · 2014-02-11 to 2026-12-29
+[Market data] Yahoo Finance 300124.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 3945 valid bar(s).
+[Market data] 91/110 · 300124.SZ · 300124.SZ · 3945 bars · 2010-09-28 to 2026-12-28
+[Market data] Yahoo Finance 601857.SS: skipped 2 unusable daily bar(s) for 2019-01-07, 2024-03-29. Kept 4653 valid bar(s).
+[Market data] 92/110 · 601857.SH · 601857.SS · 4653 bars · 2007-11-05 to 2026-12-29
+[Market data] Yahoo Finance 600309.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 6400 valid bar(s).
+[Market data] 93/110 · 600309.SH · 600309.SS · 6400 bars · 2001-01-05 to 2026-12-29
+[Market data] Yahoo Finance 000725.SZ: skipped 2 unusable daily bar(s) for 2024-03-29, 2026-12-29. Kept 6394 valid bar(s).
+[Market data] 94/110 · 000725.SZ · 000725.SZ · 6394 bars · 2001-01-12 to 2026-12-28
+[Market data] 95/110 · 002281.SZ · 002281.SZ · 4214 bars · 2009-08-21 to 2026-12-29
+[Market data] 96/110 · 000938.SZ · 000938.SZ · 6707 bars · 1999-11-04 to 2026-12-29
+[Market data] 97/110 · 600563.SH · 600563.SS · 5899 bars · 2002-12-10 to 2026-12-29
+[Market data] Yahoo Finance 002138.SZ: skipped 2 unusable daily bar(s) for 2024-03-29, 2026-12-29. Kept 4751 valid bar(s).
+[Market data] 98/110 · 002138.SZ · 002138.SZ · 4751 bars · 2007-06-13 to 2026-12-28
+[Market data] 99/110 · 605111.SH · 605111.SS · 1515 bars · 2020-09-28 to 2026-12-29
+[Market data] Yahoo Finance 603799.SS: skipped 1 unusable daily bar(s) for 2019-01-07. Kept 2893 valid bar(s).
+[Market data] 100/110 · 603799.SH · 603799.SS · 2893 bars · 2015-01-29 to 2026-12-29
+[Market data] 101/110 · 600150.SH · 600150.SS · 7088 bars · 1998-05-20 to 2026-12-29
+[Market data] Yahoo Finance 000880.SZ: skipped 1 unusable daily bar(s) for 2026-12-29. Kept 7121 valid bar(s).
+[Market data] 102/110 · 000880.SZ · 000880.SZ · 7121 bars · 1998-04-02 to 2026-12-28
+[Market data] 103/110 · 300750.SZ · 300750.SZ · 2075 bars · 2018-06-11 to 2026-12-29
+[Market data] 104/110 · 000831.SZ · 000831.SZ · 7006 bars · 1998-09-11 to 2026-12-29
+[Market data] 105/110 · 600111.SH · 600111.SS · 7258 bars · 1997-09-24 to 2026-12-29
+[Market data] 106/110 · 002384.SZ · 002384.SZ · 4062 bars · 2010-04-09 to 2026-12-29
+[Market data] Yahoo Finance 603259.SS: skipped 1 unusable daily bar(s) for 2018-05-08. Kept 2098 valid bar(s).
+[Market data] 107/110 · 603259.SH · 603259.SS · 2098 bars · 2018-05-09 to 2026-12-29
+[Market data] Yahoo Finance 601872.SS: skipped 2 unusable daily bar(s) for 2019-01-07, 2020-05-29. Kept 4878 valid bar(s).
+[Market data] 108/110 · 601872.SH · 601872.SS · 4878 bars · 2006-12-01 to 2026-12-29
+[Market data] 109/110 · szzs · 000001.SS · 7146 bars · 1997-07-02 to 2026-12-29
+[Market data] 110/110 · szcz · 399001.SZ · 7113 bars · 1997-08-22 to 2026-12-29
+[Market data] Saved 461196 daily bars · 108 stocks · 2 benchmarks · C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\data\stocks.db
+[STUDIO] Completed in 35.08 s

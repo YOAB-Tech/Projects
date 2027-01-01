@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 
 from quant_trading import config
+from studio.persistence import serialized_update
 
 
 PRESETS_PATH = Path(config.RESULTS_ROOT) / "studio_presets.json"
@@ -37,6 +38,7 @@ def load():
     return {"schema_version": 1, "presets": []}
 
 
+@serialized_update
 def save_preset(name, kind, options):
     name = str(name or "").strip()
     if not NAME_PATTERN.fullmatch(name):
@@ -75,6 +77,7 @@ def save_preset(name, kind, options):
     return existing
 
 
+@serialized_update
 def delete_preset(preset_id):
     payload = load()
     before = len(payload["presets"])

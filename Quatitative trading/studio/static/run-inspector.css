@@ -1,0 +1,56 @@
+/* V7 feature 3: compact Run Inspector geometry.
+   View-only styling with existing tokens. Custom panel dimensions and palette are not overridden. */
+#inspector {
+  --inspector-focus-size: clamp(365px, calc(100dvh - 295px), 1060px);
+  --inspector-focus-open-size: clamp(300px, calc(100dvh - 470px), 840px);
+  --inspector-blotter-size: clamp(160px, 24dvh, 320px);
+}
+#inspector .run-header { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; padding: 6px 10px; gap: 6px 12px; }
+#inspector .run-identity { min-width: 0; }
+#inspector .run-title-line { align-items: center; flex-wrap: nowrap; gap: 9px; margin-top: 0; }
+#inspector .run-title-line h1 { display: block; flex: 0 1 auto; min-width: 0; max-width: none; font-size: 1rem; line-height: 1.25; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+#inspector .run-breadcrumb { flex: 0 0 auto; gap: 4px; white-space: nowrap; flex-wrap: nowrap; }
+#inspector .run-meta-line { display: flex; align-items: center; min-width: 0; gap: 8px; margin-top: 3px; }
+#inspector .run-id { flex: 0 0 auto; min-height: 18px; padding: 0 5px; }
+#inspector #runSubtitle { margin: 0; flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#inspector #quickParent { margin: 0; flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#inspector .run-header-actions { flex: none; max-width: none; gap: 4px; align-items: center; justify-content: flex-end; }
+#inspector .run-header-actions .button { min-height: 26px; padding-block: 3px; }
+#inspector .run-export-menu { position: relative; flex: 0 0 auto; margin: 0; }
+#inspector .run-export-menu > summary { min-height: 26px; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+#inspector .run-export-menu > .run-export-menu-body { position: absolute; z-index: 70; top: 100%; right: 0; display: flex; flex-direction: column; align-items: stretch; min-width: 145px; padding: 4px; background: var(--panel); border: 1px solid var(--line); }
+#inspector .run-export-menu:not([open]) > .run-export-menu-body { display: none; }
+#inspector .run-export-menu-body .button { justify-content: flex-start; white-space: nowrap; }
+#inspector .inspection-tools { padding: 4px 10px; gap: 5px; }
+#inspector .kpi { padding: 4px 10px; gap: 2px; }
+#inspector .kpi > small { line-height: 1.2; }
+#inspector .chart-panel-head { min-height: 34px; padding: 4px 10px; gap: 5px 10px; }
+#inspector .data-tabs { min-height: 36px; padding-inline: 8px; }
+#inspector .data-tabs button { min-height: 35px; }
+@media (max-width: 1100px) {
+  #inspector { --inspector-focus-size: clamp(345px, calc(100dvh - 320px), 1060px); }
+  #inspector .run-header { grid-template-columns: minmax(0,1fr); }
+  #inspector .run-header-actions { justify-content: flex-start; }
+}
+@media (max-width: 760px) {
+  #inspector { --inspector-focus-size: clamp(335px, 54dvh, 560px); --inspector-focus-open-size: clamp(300px, 43dvh, 490px); }
+  #inspector .run-title-line { flex-wrap: wrap; gap: 3px 7px; }
+  #inspector .run-meta-line { flex-wrap: wrap; gap: 4px 6px; }
+  #inspector .kpi { padding-inline: 6px; }
+}
+
+/* V7 feature 4: transient maximize and direct resizing. Existing accent and panel tokens only. */
+#inspector .panel-maximize-button { flex: 0 0 auto; min-width: 28px; padding: 4px; margin-left: 4px; }
+#inspector .data-tabs .panel-maximize-button { min-height: 28px; }
+#inspector .chart-panel-head, #inspector .v5-section-title { touch-action: manipulation; }
+#inspector .analysis-column[data-maximized] > [data-panel]:not(.panel-maximized) { display: none !important; }
+#inspector .analysis-column[data-maximized] > .panel-maximized {
+  position: relative !important; inset: auto !important; grid-column: 1 / -1 !important;
+  width: auto; max-height: none; box-shadow: none;
+  --panel-size: clamp(340px, calc(100dvh - 240px), 1060px) !important;
+}
+#inspector .panel-maximized .panel-grip, #inspector .panel-maximized #toggleBlotter { display: none !important; }
+#inspector .analysis-column:not(.editing):not([data-maximized]) > [data-panel]:not(.folded, .floating) > .panel-grip { display: block !important; cursor: ns-resize; }
+#inspector [data-panel].folded > .panel-grip { display: none !important; }
+#inspector .panel-grip:focus-visible { outline: 1px solid var(--focus); outline-offset: -2px; }
+@media (max-width:1100px) { #inspector .analysis-column[data-maximized] > .panel-maximized { --panel-size: clamp(330px, calc(100dvh - 265px), 1060px) !important; } }

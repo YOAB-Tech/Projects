@@ -1,0 +1,108 @@
+[STUDIO] QUICK job 20261229_181737_281147
+[Market data] Yahoo Finance · PyCharm
+[QUICK] Run 20261229_181738_514384 | MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+BullishSellingStrategy+StopLossStrategy+TakeProfitStrategy
+[QUICK] 46 products | score: final_profit/initial_cash - abs(max_drawdown)*3 + win_day_rate + sharpe + 5*excess_return
+Traceback (most recent call last):
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 747, in run_request
+    run_id = runner(options, output_directory)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 436, in _run_quick
+    stock_templates, index_templates = execute._prepare_data_templates(settings)
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\execute.py", line 186, in _prepare_data_templates
+    engine.initialize(
+    ~~~~~~~~~~~~~~~~~^
+        refresh=frozen is None and bool(run_settings.ENGINE_SETTINGS.get("refresh")),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        calculate_indicators=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        copy_data_buffer=False,
+        ^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Engine.py", line 138, in initialize
+    Stock.Stock.initialize_group(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        products, timespan=self.timespan, start_date=self.start_date,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        end_date=self.end_date, refresh=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 789, in initialize_group
+    stock.initialize(timespan=timespan, start_date=start_date, end_date=end_date,
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     refresh=refresh, pro=pro, snapshot=snapshot)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 744, in initialize
+    updated = refresh and self.update(first, self.end_date, pro=pro, snapshot=snapshot)
+                          ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\history.py", line 52, in update
+    updated = super().update(start_date, end_date, **kwargs)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 709, in update
+    if not (frame := self._fetch_range(first, last, pro=pro, allow_empty=has_cache)).empty
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\history.py", line 41, in _fetch_range
+    prices = super()._fetch_range(left, right, **kwargs)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 437, in _fetch_range
+    frame = self._yahoo_history(start=first, end=last + DAY, allow_empty=allow_empty)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 368, in _yahoo_history
+    raise RuntimeError(
+        f"Yahoo Finance request failed for {self.symbol} ({type(error).__name__}): {error}"
+    ) from None
+RuntimeError: Yahoo Finance request failed for 601138.SS (OperationalError): unable to open database file
+Traceback (most recent call last):
+  File "<frozen runpy>", line 201, in _run_module_as_main
+  File "<frozen runpy>", line 87, in _run_code
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 793, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 789, in main
+    run_request(request)
+    ~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 747, in run_request
+    run_id = runner(options, output_directory)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 436, in _run_quick
+    stock_templates, index_templates = execute._prepare_data_templates(settings)
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\execute.py", line 186, in _prepare_data_templates
+    engine.initialize(
+    ~~~~~~~~~~~~~~~~~^
+        refresh=frozen is None and bool(run_settings.ENGINE_SETTINGS.get("refresh")),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        calculate_indicators=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        copy_data_buffer=False,
+        ^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Engine.py", line 138, in initialize
+    Stock.Stock.initialize_group(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        products, timespan=self.timespan, start_date=self.start_date,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        end_date=self.end_date, refresh=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 789, in initialize_group
+    stock.initialize(timespan=timespan, start_date=start_date, end_date=end_date,
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     refresh=refresh, pro=pro, snapshot=snapshot)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 744, in initialize
+    updated = refresh and self.update(first, self.end_date, pro=pro, snapshot=snapshot)
+                          ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\history.py", line 52, in update
+    updated = super().update(start_date, end_date, **kwargs)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 709, in update
+    if not (frame := self._fetch_range(first, last, pro=pro, allow_empty=has_cache)).empty
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\history.py", line 41, in _fetch_range
+    prices = super()._fetch_range(left, right, **kwargs)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 437, in _fetch_range
+    frame = self._yahoo_history(start=first, end=last + DAY, allow_empty=allow_empty)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\Stock.py", line 368, in _yahoo_history
+    raise RuntimeError(
+        f"Yahoo Finance request failed for {self.symbol} ({type(error).__name__}): {error}"
+    ) from None
+RuntimeError: Yahoo Finance request failed for 601138.SS (OperationalError): unable to open database file

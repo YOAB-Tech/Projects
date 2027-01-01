@@ -9,8 +9,9 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
-from quant_trading import config
+from quant_trading import config, optimizers
 from quant_trading.execute import run_strategy_search
 from quant_trading.plots import (
     SearchProgressPrinter,
@@ -36,14 +37,36 @@ def parse_args(argv=None):
         action="store_true",
         help="Also open the return/drawdown plot window when supported.",
     )
-    return parser.parse_args(argv)
+    parser.add_argument("--optimizer", choices=optimizers.METHODS, default=config.STAGE2_OPTIMIZER,
+                        help="Stage 2 method. Coordinate retains improvements, tpe tunes jointly.")
+    parser.add_argument("--coordinate-passes", type=int, default=config.COORDINATE_PASSES,
+                        help="Maximum coordinate passes per subset (1-50).")
+    parser.add_argument("--tpe-space", choices=("ranges", "choices"), default=config.TPE_SPACE,
+                        help="Search between numeric bounds or use listed choices only.")
+    parser.add_argument("--tpe-trials", type=int, default=config.TPE_TRIALS,
+                        help="Joint trials per subset including warm-up (1-10000).")
+    parser.add_argument("--seed", type=int, default=config.RANDOM_SEED,
+                        help="Seed for Stage 1 and Bayesian sampling.")
+    args = parser.parse_args(argv)
+    try:
+        optimizers.options(config, {**vars(args), "stage2_optimizer": args.optimizer})
+    except ValueError as exc:
+        parser.error(str(exc))
+    return args
 
 
 def main(argv=None):
     args = parse_args(argv)
     if not config.STAGE1_ACTIVATED:
         print("Stage 1 disabled. Running Stage 2 with all configured strategies as one subset.", flush=True)
-    result = run_strategy_search(progress=SearchProgressPrinter())
+    settings = SimpleNamespace(**{k: getattr(config, k) for k in dir(config) if k.isupper()})
+    settings.STAGE2_OPTIMIZER = args.optimizer
+    settings.COORDINATE_PASSES = args.coordinate_passes
+    settings.TPE_TRIALS = args.tpe_trials
+    settings.TPE_SPACE = args.tpe_space
+    settings.RANDOM_SEED = args.seed
+    print(f"Stage 2 optimizer = {args.optimizer} | seed = {args.seed}", flush=True)
+    result = run_strategy_search(run_settings=settings, progress=SearchProgressPrinter())
     results_dir = result.results_dir
 
     display_columns = [

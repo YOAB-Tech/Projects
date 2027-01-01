@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 from pathlib import Path
 from types import SimpleNamespace
 import tempfile
@@ -87,6 +89,31 @@ class LotLookupCacheTests(unittest.TestCase):
 
 
 class StudioPreferenceTests(unittest.TestCase):
+    def test_three_new_themes_only(self):
+        self.assertEqual(preferences.ALLOWED["theme"], {"graphite-ember", "deep-navy", "carbon-teal"})
+        self.assertEqual(preferences.defaults()["theme"], "graphite-ember")
+        self.assertEqual(preferences.defaults()["accent_color"], "#e8a35d")
+
+    def test_current_legacy_palette_migrates_without_resetting_layout(self):
+        original = preferences.PREFERENCES_PATH
+        with tempfile.TemporaryDirectory(prefix="studio-theme-migration-") as temp:
+            preferences.PREFERENCES_PATH = Path(temp) / "preferences.json"
+            try:
+                preferences.PREFERENCES_PATH.write_text(
+                    '{"theme":"midnight","style_version":4,"background":"#000000","accent_color":"#43f4d7","sidebar_width":332,"gain_loss_colors":"china"}',
+                    encoding="utf-8",
+                )
+                migrated = preferences.load()
+                self.assertEqual(migrated["theme"], "graphite-ember")
+                self.assertEqual(migrated["background"], "#101114")
+                self.assertEqual(migrated["accent_color"], "#e8a35d")
+                self.assertEqual(migrated["sidebar_width"], 332)
+                self.assertEqual(migrated["gain_loss_colors"], "china")
+                self.assertEqual(preferences.load(), migrated)
+            finally:
+                preferences.PREFERENCES_PATH = original
+
+
     def test_preferences_are_validated_and_persisted(self):
         original = preferences.PREFERENCES_PATH
         with tempfile.TemporaryDirectory(prefix="studio-preferences-") as temp:
@@ -94,13 +121,13 @@ class StudioPreferenceTests(unittest.TestCase):
             try:
                 saved = preferences.save(
                     {
-                        "theme": "midnight",
+                        "theme": "deep-navy",
                         "text_scale": 1.4,
                         "gain_loss_colors": "china",
                     }
                 )
                 self.assertEqual(preferences.load(), saved)
-                self.assertEqual(saved["theme"], "midnight")
+                self.assertEqual(saved["theme"], "deep-navy")
                 self.assertEqual(saved["text_scale"], 1.4)
                 with self.assertRaises(ValueError):
                     preferences.save({"theme": "not-a-theme"})
@@ -133,7 +160,7 @@ class StudioPreferenceTests(unittest.TestCase):
             finally:
                 preferences.PREFERENCES_PATH = original
 
-    def test_legacy_style_migrates_modern_136_and_preserves_custom_values(self):
+    def test_legacy_style_migrates_palette_and_preserves_noncolor_values(self):
         original = preferences.PREFERENCES_PATH
         with tempfile.TemporaryDirectory(prefix="studio-migration-") as temp:
             preferences.PREFERENCES_PATH = Path(temp) / "preferences.json"
@@ -144,10 +171,12 @@ class StudioPreferenceTests(unittest.TestCase):
                     encoding="utf-8",
                 )
                 migrated = preferences.load()
-                self.assertEqual(migrated["theme"], "modern")
-                self.assertEqual(migrated["text_scale"], 1.36)
-                self.assertEqual(migrated["style_version"], 1)
-                self.assertEqual(migrated["accent_color"], "#123456")
+                self.assertEqual(migrated["theme"], "graphite-ember")
+                self.assertEqual(migrated["text_scale"], 1.24)
+                self.assertEqual(migrated["style_version"], 5)
+                self.assertEqual(migrated["accent_color"], "#e8a35d")
+                self.assertEqual(migrated["background"], "#101114")
+                self.assertEqual(json.loads(preferences.PREFERENCES_PATH.read_text(encoding="utf-8")), migrated)
                 self.assertEqual(migrated["sidebar_width"], 332)
             finally:
                 preferences.PREFERENCES_PATH = original
@@ -157,15 +186,19 @@ class StudioResearchFeatureTests(unittest.TestCase):
     def test_dataset_explorer_matches_configured_sqlite_cache(self):
         from quant_trading import config
 
+        from studio import instruments
+
         payload = market.datasets()
-        self.assertEqual(payload["stock_count"], len(config.STOCK_DICTIONARY))
+        active = set(instruments.symbols())
+        self.assertEqual(payload["stock_count"], len(active))
+        self.assertEqual({row["key"] for row in payload["items"] if row.get("active")}, active)
         self.assertEqual(
             payload["benchmark_count"],
             len(config.INDEX_DICTIONARY),
         )
         keys = {item["key"] for item in payload["items"]}
         self.assertTrue(
-            set(config.STOCK_DICTIONARY).issubset(keys)
+            active.issubset(keys)
         )
         self.assertTrue(
             set(config.INDEX_DICTIONARY).issubset(keys)

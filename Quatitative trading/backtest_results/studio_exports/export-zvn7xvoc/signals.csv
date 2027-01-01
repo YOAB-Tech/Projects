@@ -1,0 +1,2 @@
+signal_id,instance_id,trading_date,created_at,strategy_id,strategy_name,strategy_version,order_phase,product_key,symbol,side,tag,reference_price,requested_size,requested_quantity,payload
+377564:sig:00000001,377564,2026-12-30,2026-12-31T09:48:24.255751+00:00,BullishSellingStrategy,Bullish Selling,1,exit,大族数控,301200.SZ,SELL,signal,120.16000366210938,-0.9096181921474532,0,"{'execution_semantics': 'existing_strategy_same_session', 'juncture': 0, 'phase_priority': 0, 'strategy_priority': 10}"

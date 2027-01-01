@@ -7,7 +7,8 @@ snapshots, processing checkpoints and every simulated event.
 
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
+import uuid
 from datetime import datetime, timedelta, timezone
 import json
 import hashlib
@@ -16,7 +17,7 @@ from pathlib import Path
 import sqlite3
 
 
-FORWARD_SCHEMA_VERSION = "1"
+FORWARD_SCHEMA_VERSION = "2"
 STALE_PROCESSING_MINUTES = 30
 
 
@@ -88,6 +89,16 @@ CREATE TABLE IF NOT EXISTS instances (
     next_order_sequence INTEGER NOT NULL DEFAULT 1,
     next_execution_sequence INTEGER NOT NULL DEFAULT 1,
     last_error TEXT
+);
+
+CREATE TABLE IF NOT EXISTS instance_engine_upgrades (
+    instance_id TEXT NOT NULL REFERENCES instances(instance_id) ON DELETE CASCADE,
+    revision INTEGER NOT NULL,
+    event_id TEXT NOT NULL,
+    recorded_at TEXT NOT NULL,
+    effective_after TEXT,
+    details_json TEXT NOT NULL,
+    PRIMARY KEY (instance_id, revision)
 );
 
 CREATE TABLE IF NOT EXISTS instance_symbols (
@@ -321,28 +332,55 @@ CREATE TABLE IF NOT EXISTS schema_metadata (
 
 
 class ForwardStore:
-    def __init__(self, database_path):
+    def __init__(self, database_path, *, read_only=False):
         self.database_path = Path(database_path).resolve()
+        self.read_only = read_only
+        if read_only:
+            if not self.database_path.is_file():
+                raise FileNotFoundError("Forward database not found")
+            with closing(self.connect()) as db:
+                self._check_version(db)
+            return
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
         self._initialize()
+
+    @staticmethod
+    def _check_version(db):
+        row = db.execute("SELECT value FROM schema_metadata WHERE key='schema_version'").fetchone()
+        if row and row[0] not in ("1", FORWARD_SCHEMA_VERSION):
+            raise ValueError(f"Unsupported forward schema {row[0]}")
 
     def _initialize(self):
         connection = sqlite3.connect(self.database_path, timeout=30)
         try:
+            if connection.execute("SELECT 1 FROM sqlite_master WHERE name='schema_metadata'").fetchone():
+                self._check_version(connection)
             connection.execute("PRAGMA journal_mode=WAL")
             connection.execute("PRAGMA foreign_keys=ON")
-            connection.executescript(SCHEMA)
+            connection.executescript("BEGIN IMMEDIATE;\n" + SCHEMA)
+            self._check_version(connection)
+            for table, fields in (
+                ("instances", {"engine_revision": "INTEGER NOT NULL DEFAULT 0",
+                               "engine_identity_json": "TEXT NOT NULL DEFAULT '{}'"}),
+                ("sessions", {"claim_revision": "INTEGER", "claim_fingerprint": "TEXT"}),
+            ):
+                columns = {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
+                for key, declaration in fields.items():
+                    if key not in columns:
+                        connection.execute(f"ALTER TABLE {table} ADD COLUMN {key} {declaration}")
             connection.execute(
-                "INSERT OR IGNORE INTO schema_metadata(key, value) VALUES (?, ?)",
+                "INSERT INTO schema_metadata(key, value) VALUES (?, ?) "
+                "ON CONFLICT(key) DO UPDATE SET value=excluded.value WHERE value<>excluded.value",
                 ("schema_version", FORWARD_SCHEMA_VERSION),
             )
             connection.commit()
         finally:
             connection.close()
+
     def connect(self):
         connection = sqlite3.connect(
-            self.database_path,
-            timeout=30,
+            self.database_path.as_uri() + "?mode=ro" if self.read_only else self.database_path,
+            uri=self.read_only, timeout=30,
             isolation_level=None,
         )
         connection.row_factory = sqlite3.Row
@@ -369,6 +407,7 @@ class ForwardStore:
             return None
         payload = dict(row)
         parsed_keys = (
+            "engine_identity_json",
             "config_json",
             "assumptions_json",
             "strategy_specs_json",
@@ -423,6 +462,8 @@ class ForwardStore:
             "updated_at",
             "engine_version",
             "engine_fingerprint",
+            "engine_identity_json",
+            "engine_revision",
             "dataset_version",
             "cash",
             "reserved_cash",
@@ -501,6 +542,17 @@ class ForwardStore:
             return [self._row_to_dict(row) for row in rows]
         finally:
             connection.close()
+
+    def delete_archived_instances(self, instance_ids: list[str]):
+        """Delete a batch and its dependent records in one transaction."""
+        with self.transaction() as connection:
+            for instance_id in instance_ids:
+                result = connection.execute(
+                    "DELETE FROM instances WHERE instance_id = ? AND status = 'archived'",
+                    (instance_id,),
+                )
+                if result.rowcount != 1:
+                    raise ValueError(f"Account {instance_id} is missing or not archived")
 
     def update_instance(self, instance_id: str, **changes):
         if not changes:
@@ -609,41 +661,32 @@ class ForwardStore:
         instance_id: str,
         *,
         benchmark_key: str | None = None,
+        start_date: str = "",
+        after_date: str | None = None,
     ):
+        """Return unique ISO dates from start_date, strictly after any processed date."""
+        # Give the index one lower bound, even when resuming far past the start.
+        lower_bound = max(start_date, after_date or "")
         connection = self.connect()
         try:
-            if benchmark_key:
-                rows = connection.execute(
-                    """
-                    SELECT DISTINCT b.date
-                    FROM instance_market_bars b
-                    WHERE b.instance_id=?
-                      AND (
-                        b.product_key=?
-                        OR b.product_key IN (
-                            SELECT s.product_key
-                            FROM instance_symbols s
-                            WHERE s.instance_id=? AND s.role='product'
-                        )
-                      )
-                    ORDER BY date
-                    """,
-                    (instance_id, benchmark_key, instance_id),
-                ).fetchall()
-            else:
-                rows = connection.execute(
-                    """
-                    SELECT DISTINCT b.date
-                    FROM instance_market_bars b
-                    JOIN instance_symbols s
-                      ON s.instance_id=b.instance_id
-                     AND s.product_key=b.product_key
-                    WHERE b.instance_id=? AND s.role='product'
-                    ORDER BY b.date
-                    """,
-                    (instance_id,),
-                ).fetchall()
-            return [row["date"] for row in rows]
+            # Keep date deduplication independent of the host's temp directory.
+            connection.execute("PRAGMA temp_store=MEMORY")
+            rows = connection.execute(
+                """
+                SELECT DISTINCT b.date
+                FROM instance_market_bars b
+                WHERE b.instance_id=?
+                  AND b.product_key IN (
+                      SELECT product_key FROM instance_symbols
+                      WHERE instance_id=? AND role='product'
+                      UNION ALL SELECT ?
+                  )
+                  AND b.date >= ? AND b.date IS NOT ?
+                """,
+                (instance_id, instance_id, benchmark_key or None, lower_bound, after_date),
+            )
+            # Sort only the distinct dates, not every bar across all products.
+            return sorted(row["date"] for row in rows)
         finally:
             connection.close()
 
@@ -840,11 +883,79 @@ class ForwardStore:
                 pass
             connection.close()
 
+    def engine_upgrades(self, instance_id):
+        with closing(self.connect()) as db:
+            return [self._row_to_dict(row) for row in db.execute(
+                "SELECT * FROM instance_engine_upgrades WHERE instance_id=? ORDER BY revision", (instance_id,))]
+
+    def engine_boundary(self, instance_id):
+        with closing(self.connect()) as db:
+            row = db.execute("SELECT effective_after FROM instance_engine_upgrades "
+                             "WHERE instance_id=? ORDER BY revision DESC LIMIT 1", (instance_id,)).fetchone()
+            return row[0] if row else None
+
+    def plan_engine_upgrade(self, instance_id):
+        from .upgrade import plan
+        with closing(self.connect()) as db:
+            db.execute("BEGIN")
+            return plan(self, db, instance_id)
+
+    def _backup(self, event_id):
+        directory = self.database_path.parent / "backups" / "engine-upgrades"
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / f"{event_id}.db"
+        path.touch(exist_ok=False)
+        # The caller holds the writer reservation. A second connection sees the committed WAL.
+        with closing(self.connect()) as source, closing(sqlite3.connect(path)) as destination:
+            source.backup(destination)
+            if destination.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+                raise ValueError("Backup integrity check failed")
+        with path.open("rb") as file:
+            return dict(path=str(path), sha256=hashlib.file_digest(file, "sha256").hexdigest())
+
+    def apply_engine_upgrade(self, instance_id, *, confirmed, reason, transition_id, expected_checkpoint,
+                             expected_old_fingerprint, expected_new_fingerprint):
+        from . import compatibility, upgrade
+        if confirmed is not True or not isinstance(reason, str) or not reason.strip():
+            raise ValueError("Explicit confirmation and reason are required")
+        request = dict(transition_id=transition_id, old_fingerprint=expected_old_fingerprint,
+                       new_fingerprint=expected_new_fingerprint, expected_checkpoint=expected_checkpoint)
+        with self.transaction() as db:
+            previous = db.execute("SELECT * FROM instance_engine_upgrades WHERE instance_id=? "
+                                  "ORDER BY revision DESC LIMIT 1", (instance_id,)).fetchone()
+            if previous:
+                details = json.loads(previous["details_json"])
+                if details["request"] == request and details["reason"] == reason:
+                    return dict(instance_id=instance_id, applied=False, event_id=previous["event_id"])
+            review = upgrade.plan(self, db, instance_id)
+            if not review["can_upgrade"]:
+                raise ValueError(review["reason"])
+            if any(review[key] != value for key, value in request.items()):
+                raise ValueError("Invalid or stale upgrade plan. Review the account again.")
+            event_id = uuid.uuid4().hex
+            backup = self._backup(event_id)
+            identity = compatibility.current_identity()
+            revision = db.execute("SELECT engine_revision FROM instances WHERE instance_id=?",
+                                  (instance_id,)).fetchone()[0] + 1
+            details = dict(request=request, reason=reason, actor="confirmed operator", confirmed=True,
+                           review=review, target=identity, backup=backup,
+                           old_components={**compatibility._COMPONENTS, compatibility.STOCK: compatibility.OLD_STOCK})
+            db.execute("""UPDATE instances SET engine_version=?, engine_fingerprint=?,
+                          engine_identity_json=?, engine_revision=? WHERE instance_id=?""",
+                       (identity["version"], identity["fingerprint"], canonical_json(identity), revision, instance_id))
+            db.execute("""INSERT INTO instance_engine_upgrades
+                          (instance_id, revision, event_id, recorded_at, effective_after, details_json)
+                          VALUES (?,?,?,?,?,?)""",
+                       (instance_id, revision, event_id, utc_now(), review["effective_after"], canonical_json(details)))
+            return dict(instance_id=instance_id, applied=True, event_id=event_id)
+
     def claim_session(
         self,
         instance_id: str,
         trading_date: str,
         owner: str,
+        *,
+        expected: dict | None = None,
     ):
         now = utc_now()
         stale_before = (
@@ -852,6 +963,14 @@ class ForwardStore:
             - timedelta(minutes=STALE_PROCESSING_MINUTES)
         ).isoformat(timespec="microseconds")
         with self.transaction() as connection:
+            account = connection.execute("SELECT * FROM instances WHERE instance_id=?", (instance_id,)).fetchone()
+            if account["engine_revision"] and expected is None:
+                raise RuntimeError("Engine revision required for an upgraded account")
+            if expected is not None and (account["status"] != "active" or any(
+                account[k] != expected[k] for k in ("engine_fingerprint", "engine_version", "engine_revision",
+                                                   "last_processed_session")
+            ) or json.loads(account["strategy_specs_json"]) != expected["strategy_specs"]):
+                raise RuntimeError("Account or engine changed before session claim")
             row = connection.execute(
                 "SELECT * FROM sessions WHERE instance_id = ? AND trading_date = ?",
                 (instance_id, trading_date),
@@ -873,17 +992,19 @@ class ForwardStore:
                 """
                 INSERT INTO sessions(
                     instance_id, trading_date, status, attempt_count,
-                    processing_owner, started_at, updated_at
-                ) VALUES (?, ?, 'processing', ?, ?, ?, ?)
+                    processing_owner, started_at, updated_at, claim_revision, claim_fingerprint
+                ) VALUES (?, ?, 'processing', ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(instance_id, trading_date) DO UPDATE SET
                     status='processing',
                     attempt_count=excluded.attempt_count,
                     processing_owner=excluded.processing_owner,
+                    claim_revision=excluded.claim_revision,
+                    claim_fingerprint=excluded.claim_fingerprint,
                     started_at=excluded.started_at,
                     updated_at=excluded.updated_at,
                     error=NULL
                 """,
-                (instance_id, trading_date, attempt, owner, now, now),
+                (instance_id, trading_date, attempt, owner, now, now, account["engine_revision"], account["engine_fingerprint"]),
             )
             connection.execute(
                 """
@@ -899,17 +1020,40 @@ class ForwardStore:
             ).fetchone()
             return True, self._row_to_dict(row)
 
+    @staticmethod
+    def _require_owner(connection, instance_id, trading_date, owner):
+        # Caller holds BEGIN IMMEDIATE through the entire subsequent write.
+        claimed = connection.execute(
+            """SELECT 1 FROM sessions s JOIN instances i USING(instance_id)
+               WHERE instance_id=? AND trading_date=? AND s.status='processing' AND processing_owner=?
+               AND s.claim_revision=i.engine_revision AND s.claim_fingerprint=i.engine_fingerprint""",
+            (instance_id, trading_date, owner),
+        ).fetchone()
+        if not claimed:
+            raise RuntimeError("Session claim expired or was replaced")
+
+    def session_phase(self, instance_id, trading_date, owner, phase):
+        with self.transaction() as connection:
+            self._require_owner(connection, instance_id, trading_date, owner)
+            now = utc_now()
+            connection.execute("UPDATE sessions SET updated_at=? WHERE instance_id=? AND trading_date=?",
+                               (now, instance_id, trading_date))
+            connection.execute("UPDATE instances SET processing_status=?, updated_at=? WHERE instance_id=?",
+                               (phase, now, instance_id))
+
     def mark_session(
         self,
         instance_id: str,
         trading_date: str,
         status: str,
         *,
+        owner: str,
         error: str | None = None,
         processing_status: str | None = None,
     ):
         now = utc_now()
         with self.transaction() as connection:
+            self._require_owner(connection, instance_id, trading_date, owner)
             connection.execute(
                 """
                 UPDATE sessions
@@ -938,6 +1082,7 @@ class ForwardStore:
         instance_id: str,
         trading_date: str,
         *,
+        owner: str,
         signals: list[dict],
         orders: list[dict],
         order_events: list[dict],
@@ -951,15 +1096,7 @@ class ForwardStore:
     ):
         now = utc_now()
         with self.transaction() as connection:
-            session = connection.execute(
-                "SELECT status FROM sessions WHERE instance_id=? AND trading_date=?",
-                (instance_id, trading_date),
-            ).fetchone()
-            if session is None:
-                raise RuntimeError("Session was not claimed")
-            if session["status"] == "completed":
-                return False
-
+            self._require_owner(connection, instance_id, trading_date, owner)
             for item in signals:
                 connection.execute(
                     """
@@ -1144,6 +1281,8 @@ class ForwardStore:
                     ),
                 )
 
+            if any(key.startswith("engine_") for key in instance_updates):
+                raise ValueError("Engine changes require a reviewed upgrade")
             updates = dict(instance_updates)
             updates["updated_at"] = now
             assignments = ", ".join(f"{key}=?" for key in updates)
@@ -1461,6 +1600,8 @@ class ForwardStore:
             "updated_at",
             "engine_version",
             "engine_fingerprint",
+            "engine_identity_json",
+            "engine_revision",
             "dataset_version",
             "cash",
             "reserved_cash",
@@ -1494,6 +1635,10 @@ class ForwardStore:
                 values,
             )
             target_id = target_instance["instance_id"]
+            connection.execute(
+                """INSERT INTO instance_engine_upgrades
+                   SELECT ?, revision, event_id, recorded_at, effective_after, details_json
+                   FROM instance_engine_upgrades WHERE instance_id=?""", (target_id, source_id))
             connection.executemany(
                 """
                 INSERT INTO instance_symbols(instance_id, product_key, symbol, role)

@@ -4,10 +4,15 @@ version = "0.1.0"
 requires-python = ">=3.15"
 dependencies = [
     "curl-cffi==0.17.0",
+    "lightgbm==4.7.0",
     "matplotlib==3.11.2",
     "numpy==2.5.4",
+    "optuna==4.9.0",
     "pandas==3.1.0",
+    "psutil==7.2.2",
+    "scipy==1.18.1",
     "six==1.17.0",  # Imported by Tushare 1.4.30 and missing from its package metadata.
+    "torch==2.16.0+cu134",
     "tushare==1.4.30",
     "yfinance==1.8.0",
 ]
@@ -17,3 +22,11 @@ dev = [
     "pyrefly==1.0.0",
     "pyright>=1.1.414",
 ]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu134" }
+
+[[tool.uv.index]]
+name = "pytorch-cu134"
+url = "https://download.pytorch.org/whl/cu134"
+explicit = true

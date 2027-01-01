@@ -1,0 +1,19 @@
+{
+  "job_id": "20270101_002647_045950",
+  "kind": "search",
+  "label": "Full strategy search",
+  "status": "failed",
+  "created_at": "2027-01-01T00:26:47+08:00",
+  "started_at": "2027-01-01T00:26:48+08:00",
+  "completed_at": "2027-01-01T00:26:48+08:00",
+  "updated_at": "2027-01-01T00:26:48+08:00",
+  "pid": 121540,
+  "run_id": null,
+  "error": "ValueError: Individual dividend tax requires raw TuShare equities",
+  "log_file": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading\\backtest_results\\studio_jobs\\20270101_002647_045950\\output.log",
+  "output_directory": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading\\backtest_results\\studio-output\\20270101_002647_045950",
+  "worker_protocol": 1,
+  "refresh": false,
+  "stage": "Preparing",
+  "elapsed_seconds": 0.007
+}

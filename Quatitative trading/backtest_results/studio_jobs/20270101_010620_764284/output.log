@@ -1,0 +1,33 @@
+[STUDIO] QUICK job 20270101_010620_764284
+Traceback (most recent call last):
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 760, in run_request
+    refresh = kind == "refresh" or _clean_engine(options).get("refresh", config.ENGINE_SETTINGS["refresh"])
+                                   ~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 212, in _clean_engine
+    cleaned["dividend_tax"] = validate_tax_policy(
+                              ~~~~~~~~~~~~~~~~~~~^
+        supplied["dividend_tax"], options.get("data_provider", config.DATA_PROVIDER) == "tushare")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\corporate_actions.py", line 263, in validate_tax_policy
+    raise ValueError("Individual dividend tax requires raw TuShare equities")
+ValueError: Individual dividend tax requires raw TuShare equities
+Traceback (most recent call last):
+  File "<frozen runpy>", line 201, in _run_module_as_main
+  File "<frozen runpy>", line 87, in _run_code
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 812, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 808, in main
+    run_request(request)
+    ~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 760, in run_request
+    refresh = kind == "refresh" or _clean_engine(options).get("refresh", config.ENGINE_SETTINGS["refresh"])
+                                   ~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 212, in _clean_engine
+    cleaned["dividend_tax"] = validate_tax_policy(
+                              ~~~~~~~~~~~~~~~~~~~^
+        supplied["dividend_tax"], options.get("data_provider", config.DATA_PROVIDER) == "tushare")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\fool\core\corporate_actions.py", line 263, in validate_tax_policy
+    raise ValueError("Individual dividend tax requires raw TuShare equities")
+ValueError: Individual dividend tax requires raw TuShare equities

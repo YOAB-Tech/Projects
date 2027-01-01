@@ -1,0 +1,838 @@
+{
+  "instance_id": "377564",
+  "strategy_id": "MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+BullishSellingStrategy+StopLossStrategy+TakeProfitStrategy",
+  "strategy_name": "MACD Golden Cross+Outside Bar Reversal+Volume Surge Momentum+Loser-to-Winner Rebalance+Monthly Dip Buy+Swing Level Breakout+Down-Gap Breakout+Opening Gap+Bullish Selling+Stop Loss+Take Profit",
+  "strategy_version": "MACDStrategy@1,OutsideBarReversalStrategy@1,VolumeSurgeMomentumStrategy@1,LoserToWinnerRebalanceStrategy@1,MonthlyDipBuyStrategy@1,SwingLevelBreakoutStrategy@1,DownGapBreakoutStrategy@1,OpeningGapStrategy@1,BullishSellingStrategy@1,StopLossStrategy@1,TakeProfitStrategy@1",
+  "market": "cn_a",
+  "start_date": "2026-12-29",
+  "initial_capital": 100000.0,
+  "status": "active",
+  "processing_status": "waiting_for_market_data",
+  "last_processed_session": "2026-12-30",
+  "last_successful_ingestion_at": "2026-12-31T09:48:24.273281+00:00",
+  "created_at": "2026-12-31T09:46:55.060420+00:00",
+  "updated_at": "2026-12-31T09:50:09.388392+00:00",
+  "engine_version": "1.0.0",
+  "engine_fingerprint": "7235a89eb1bd0e76e88ffef8fc4a30ea594c0c8210cd90bb2a9c90cee6112102",
+  "dataset_version": "29f971edfe30726d00f25a6686b5d895372a652525e332348a821f9509c07076",
+  "cash": 100000.0,
+  "reserved_cash": 0.0,
+  "realized_pnl": 0.0,
+  "unrealized_pnl": 0.0,
+  "commissions": 0.0,
+  "slippage_cost": 0.0,
+  "equity": 100000.0,
+  "next_signal_sequence": 2,
+  "next_order_sequence": 2,
+  "next_execution_sequence": 1,
+  "last_error": "Waiting for complete market data on 2026-12-31; missing: 000725.SZ, 002384.SZ, 300124.SZ, 300750.SZ, 中际旭创, 华工科技, 国信证券, 捷佳伟创",
+  "config": {
+    "benchmark": {
+      "product_key": "szzs",
+      "symbol": "000001.SS"
+    },
+    "data_warnings": [],
+    "market_profile": {
+      "benchmark_key": "szzs",
+      "close_time": "15:00:00",
+      "holidays": [],
+      "key": "cn_a",
+      "provider": "yfinance",
+      "timezone": "Asia/Shanghai",
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "parameters": {
+      "BullishSellingStrategy": {
+        "functionparameter": {
+          "pct_change": 0.059835416620198846
+        },
+        "sizerparameter": {
+          "sell": 0.9096181921474532
+        }
+      },
+      "DownGapBreakoutStrategy": {
+        "functionparameter": {
+          "effective_span": 88,
+          "gauge": 0.025441696931804186
+        },
+        "sizerparameter": {
+          "buy": 0.22615233503937035,
+          "sell": 1
+        }
+      },
+      "LoserToWinnerRebalanceStrategy": {
+        "functionparameter": {
+          "loss_limit": 0.9463417145606843,
+          "run_profit": 1.481489131017831
+        },
+        "sizerparameter": {
+          "adjust_lossing": 0.8861774158729313
+        }
+      },
+      "MACDStrategy": {
+        "functionparameter": {
+          "macd": 0.1,
+          "macdbefore": 0.7
+        },
+        "sizerparameter": {
+          "buy_parameter": 0.22279110185200535,
+          "sell_parameter": 1
+        }
+      },
+      "MonthlyDipBuyStrategy": {
+        "functionparameter": {
+          "buy_low": -0.32701240712554697
+        },
+        "sizerparameter": {
+          "buy": 0.11986390392153187
+        }
+      },
+      "OpeningGapStrategy": {
+        "functionparameter": {
+          "gauge": 0.06321118060939988
+        },
+        "sizerparameter": {
+          "buy": 0.12842464627693734,
+          "sell": 0.7653113212321424
+        }
+      },
+      "OutsideBarReversalStrategy": {
+        "functionparameter": {
+          "body_length": 0.06516023702792122
+        },
+        "sizerparameter": {
+          "buy_parameter": 0.20535626643512453,
+          "sell_parameter": 1
+        }
+      },
+      "StopLossStrategy": {
+        "functionparameter": {
+          "selllimit": 0.8600081333676635,
+          "stop_price": 0.0
+        },
+        "sizerparameter": {
+          "selllimit": 1
+        }
+      },
+      "SwingLevelBreakoutStrategy": {
+        "functionparameter": {
+          "breakout_gauge": 0.0664024245965631,
+          "effective_span": 100,
+          "pivot_width": 15
+        },
+        "sizerparameter": {
+          "buy": 0.16335800492802752,
+          "sell": 0.7022842374717797
+        }
+      },
+      "TakeProfitStrategy": {
+        "functionparameter": {
+          "run_profit": 1.4148630621069493
+        },
+        "sizerparameter": {
+          "selllimit": 0.5102422113266786
+        }
+      },
+      "VolumeSurgeMomentumStrategy": {
+        "functionparameter": {
+          "pct_change": 0.07564073523898668,
+          "volume_proportion": 2.3988079832878104
+        },
+        "sizerparameter": {
+          "buy_parameter": 0.2766773253886095
+        }
+      }
+    },
+    "skip_invalid_history": false,
+    "strategy_ids": [
+      "MACDStrategy",
+      "OutsideBarReversalStrategy",
+      "VolumeSurgeMomentumStrategy",
+      "LoserToWinnerRebalanceStrategy",
+      "MonthlyDipBuyStrategy",
+      "SwingLevelBreakoutStrategy",
+      "DownGapBreakoutStrategy",
+      "OpeningGapStrategy",
+      "BullishSellingStrategy",
+      "StopLossStrategy",
+      "TakeProfitStrategy"
+    ],
+    "strategy_specs": [
+      {
+        "class_path": "quant_trading.strategies.MACDStrategy",
+        "execution_semantics": "existing_strategy_same_session",
+        "functionparameter": {
+          "macd": 0.1,
+          "macdbefore": 0.7
+        },
+        "scope": null,
+        "sizerparameter": {
+          "buy_parameter": 0.22279110185200535,
+          "sell_parameter": 1
+        },
+        "source_fingerprint": "f2e207434764f25fae2cd9f8d2461dd6e91a06bdd6d3aa0946f2d57e8c3e395a",
+        "strategy_id": "MACDStrategy",
+        "strategy_name": "MACD Golden Cross",
+        "strategy_version": "1"
+      },
+      {
+        "class_path": "quant_trading.strategies.OutsideBarReversalStrategy",
+        "execution_semantics": "existing_strategy_same_session",
+        "functionparameter": {
+          "body_length": 0.06516023702792122
+        },
+        "scope": null,
+        "sizerparameter": {
+          "buy_parameter": 0.20535626643512453,
+          "sell_parameter": 1
+        },
+        "source_fingerprint": "ab6e6ead906f0eec8e9b9476722f05b16189b0801dcc3ef282f204e61d7ded58",
+        "strategy_id": "OutsideBarReversalStrategy",
+        "strategy_name": "Outside Bar Reversal",
+        "strategy_version": "1"
+      },
+      {
+        "class_path": "quant_trading.strategies.VolumeSurgeMomentumStrategy",
+        "execution_semantics": "existing_strategy_same_session",
+        "functionparameter": {
+          "pct_change": 0.07564073523898668,
+          "volume_proportion": 2.3988079832878104
+        },
+        "scope": null,
+        "sizerparameter": {
+          "buy_parameter": 0.2766773253886095
+        },
+        "source_fingerprint": "bcd2b25431e0ac480267095e5e2cd0de7f72571e386a411144331025f401a9f5",
+        "strategy_id": "VolumeSurgeMomentumStrategy",
+        "strategy_name": "Volume Surge Momentum",
+        "strategy_version": "1"
+      },
+      {
+        "class_path": "quant_trading.strategies.LoserToWinnerRebalanceStrategy",
+        "execution_semantics": "existing_strategy_same_session",
+        "functionparameter": {
+          "loss_limit": 0.9463417145606843,
+          "run_profit": 1.481489131017831
+        },
+        "scope": null,
+        "sizerparameter": {
+          "adjust_lossing": 0.8861774158729313
+        },
+        "source_fingerprint": "f1a22023840946e86a5cc797ba2d6c5709a336c725e10c8e0b293e05f2343f66",
+        "strategy_id": "LoserToWinnerRebalanceStrategy",
+        "strategy_name": "Loser-to-Winner Rebalance",
+        "strategy_version": "1"
+      },
+      {
+        "class_path": "quant_trading.strategies.MonthlyDipBuyStrategy",
+        "execution_semantics": "existing_strategy_same_session",
+        "functionparameter": {
+          "buy_low": -0.32701240712554697
+        },
+        "scope": null,
+        "sizerparameter": {
+          "buy": 0.11986390392153187
+        },
+        "source_fingerprint": "2b40ca6f328e29dabc46aea56f4c83bc99d294c8fe86edd682b6c7af313be239",
+        "strategy_id": "MonthlyDipBuyStrategy",
+        "strategy_name": "Monthly Dip Buy",
+        "strategy_version": "1"
+      },
+      {
+        "class_path": "quant_trading.strategies.SwingLevelBreakoutStrategy",
+        "execution_semantics": "existing_strategy_same_session",
+        "functionparameter": {
+          "breakout_gauge": 0.0664024245965631,
+          "effective_span": 100,
+          "pivot_width": 15
+        },
+        "scope": null,
+        "sizerparameter": {
+          "buy": 0.16335800492802752,
+          "sell": 0.7022842374717797
+        },
+        "source_fingerprint": "ca66967cea6fe0044eed0dc55eeee7ae0073c44cf49ba8319ccc944b03496c02",
+        "strategy_id": "SwingLevelBreakoutStrategy",
+        "strategy_name": "Swing Level Breakout",
+        "strategy_version": "1"
+      },
+      {
+        "class_path": "quant_trading.strategies.DownGapBreakoutStrategy",
+        "execution_semantics": "existing_strategy_same_session",
+        "functionparameter": {
+          "effective_span": 88,
+          "gauge": 0.025441696931804186
+        },
+        "scope": null,
+        "sizerparameter": {
+          "buy": 0.22615233503937035,
+          "sell": 1
+        },
+        "source_fingerprint": "5fe1a226bac3b2dec26ef298b3528e232af2e0b5cc73aa47bbaebb63e988797d",
+        "strategy_id": "DownGapBreakoutStrategy",
+        "strategy_name": "Down-Gap Breakout",
+        "strategy_version": "1"
+      },
+      {
+        "class_path": "quant_trading.strategies.OpeningGapStrategy",
+        "execution_semantics": "existing_strategy_same_session",
+        "functionparameter": {
+          "gauge": 0.06321118060939988
+        },
+        "scope": null,
+        "sizerparameter": {
+          "buy": 0.12842464627693734,
+          "sell": 0.7653113212321424
+        },
+        "source_fingerprint": "e75fc4bb15df8e7e030c46228f5fd9c17eaf8ab62ba1cdba918baba37afe5de5",
+        "strategy_id": "OpeningGapStrategy",
+        "strategy_name": "Opening Gap",
+        "strategy_version": "1"
+      },
+      {
+        "class_path": "quant_trading.strategies.BullishSellingStrategy",
+        "execution_semantics": "existing_strategy_same_session",
+        "functionparameter": {
+          "pct_change": 0.059835416620198846
+        },
+        "scope": null,
+        "sizerparameter": {
+          "sell": 0.9096181921474532
+        },
+        "source_fingerprint": "432f39ae030ddca4d986e10d22bccbb880aadafbd61062968c9608fecb5344ea",
+        "strategy_id": "BullishSellingStrategy",
+        "strategy_name": "Bullish Selling",
+        "strategy_version": "1"
+      },
+      {
+        "class_path": "quant_trading.strategies.StopLossStrategy",
+        "execution_semantics": "existing_strategy_same_session",
+        "functionparameter": {
+          "selllimit": 0.8600081333676635,
+          "stop_price": 0.0
+        },
+        "scope": null,
+        "sizerparameter": {
+          "selllimit": 1
+        },
+        "source_fingerprint": "d635ff6348cf7b9a6af0d576128be0062add2aae730607c28ebefd82f6ad2d72",
+        "strategy_id": "StopLossStrategy",
+        "strategy_name": "Stop Loss",
+        "strategy_version": "1"
+      },
+      {
+        "class_path": "quant_trading.strategies.TakeProfitStrategy",
+        "execution_semantics": "existing_strategy_same_session",
+        "functionparameter": {
+          "run_profit": 1.4148630621069493
+        },
+        "scope": null,
+        "sizerparameter": {
+          "selllimit": 0.5102422113266786
+        },
+        "source_fingerprint": "c19b7a3c7e3adb8caa91c04fda052554b023a0305ef49395b482000b240306e7",
+        "strategy_id": "TakeProfitStrategy",
+        "strategy_name": "Take Profit",
+        "strategy_version": "1"
+      }
+    ],
+    "symbols": [
+      {
+        "product_key": "工业富联",
+        "symbol": "601138.SS"
+      },
+      {
+        "product_key": "中国铝业",
+        "symbol": "601600.SS"
+      },
+      {
+        "product_key": "立讯精密",
+        "symbol": "002475.SZ"
+      },
+      {
+        "product_key": "华工科技",
+        "symbol": "000988.SZ"
+      },
+      {
+        "product_key": "世运电路",
+        "symbol": "603920.SS"
+      },
+      {
+        "product_key": "捷佳伟创",
+        "symbol": "300724.SZ"
+      },
+      {
+        "product_key": "紫金矿业",
+        "symbol": "601899.SS"
+      },
+      {
+        "product_key": "工商银行",
+        "symbol": "601398.SS"
+      },
+      {
+        "product_key": "巨化股份",
+        "symbol": "600160.SS"
+      },
+      {
+        "product_key": "大族数控",
+        "symbol": "301200.SZ"
+      },
+      {
+        "product_key": "中国人寿",
+        "symbol": "601628.SS"
+      },
+      {
+        "product_key": "中国化学",
+        "symbol": "601117.SS"
+      },
+      {
+        "product_key": "中际旭创",
+        "symbol": "300308.SZ"
+      },
+      {
+        "product_key": "沪电股份",
+        "symbol": "002463.SZ"
+      },
+      {
+        "product_key": "兆易创新",
+        "symbol": "603986.SS"
+      },
+      {
+        "product_key": "招商银行",
+        "symbol": "600036.SS"
+      },
+      {
+        "product_key": "双环传动",
+        "symbol": "002472.SZ"
+      },
+      {
+        "product_key": "中海油服",
+        "symbol": "601808.SS"
+      },
+      {
+        "product_key": "江西铜业",
+        "symbol": "600362.SS"
+      },
+      {
+        "product_key": "中金黄金",
+        "symbol": "600489.SS"
+      },
+      {
+        "product_key": "厦门钨业",
+        "symbol": "600549.SS"
+      },
+      {
+        "product_key": "思特威-W",
+        "symbol": "688213.SS"
+      },
+      {
+        "product_key": "移远通信",
+        "symbol": "603236.SS"
+      },
+      {
+        "product_key": "中信银行",
+        "symbol": "601998.SS"
+      },
+      {
+        "product_key": "建设银行",
+        "symbol": "601939.SS"
+      },
+      {
+        "product_key": "中国银行",
+        "symbol": "601988.SS"
+      },
+      {
+        "product_key": "交通银行",
+        "symbol": "601328.SS"
+      },
+      {
+        "product_key": "中国银河",
+        "symbol": "601881.SS"
+      },
+      {
+        "product_key": "中信证券",
+        "symbol": "600030.SS"
+      },
+      {
+        "product_key": "招商证券",
+        "symbol": "600999.SS"
+      },
+      {
+        "product_key": "国信证券",
+        "symbol": "002736.SZ"
+      },
+      {
+        "product_key": "东方财富",
+        "symbol": "300059.SZ"
+      },
+      {
+        "product_key": "国泰海通",
+        "symbol": "601211.SS"
+      },
+      {
+        "product_key": "300124.SZ",
+        "symbol": "300124.SZ"
+      },
+      {
+        "product_key": "601857.SH",
+        "symbol": "601857.SS"
+      },
+      {
+        "product_key": "600309.SH",
+        "symbol": "600309.SS"
+      },
+      {
+        "product_key": "000725.SZ",
+        "symbol": "000725.SZ"
+      },
+      {
+        "product_key": "002281.SZ",
+        "symbol": "002281.SZ"
+      },
+      {
+        "product_key": "605111.SH",
+        "symbol": "605111.SS"
+      },
+      {
+        "product_key": "603799.SH",
+        "symbol": "603799.SS"
+      },
+      {
+        "product_key": "600150.SH",
+        "symbol": "600150.SS"
+      },
+      {
+        "product_key": "300750.SZ",
+        "symbol": "300750.SZ"
+      },
+      {
+        "product_key": "000831.SZ",
+        "symbol": "000831.SZ"
+      },
+      {
+        "product_key": "002384.SZ",
+        "symbol": "002384.SZ"
+      },
+      {
+        "product_key": "603259.SH",
+        "symbol": "603259.SS"
+      },
+      {
+        "product_key": "601872.SH",
+        "symbol": "601872.SS"
+      }
+    ]
+  },
+  "assumptions": {
+    "commission": 0.0002,
+    "data_provider": "yfinance",
+    "dividend_tax": "gross",
+    "execution": {
+      "daily_ohlc_policy": "existing_sizer_phase_and_priority",
+      "leverage": false,
+      "limit_order_assumption": "none",
+      "partial_fills": false,
+      "shorts": false,
+      "timing": "existing_strategy_same_session"
+    },
+    "initial_capital": 100000.0,
+    "risk": {
+      "allow_leverage": false,
+      "lot_size": 100,
+      "max_gross_exposure": 1.0,
+      "max_open_positions": null,
+      "max_position_fraction": 1.0
+    },
+    "settlement_mode": "t+1",
+    "signal_basis": "provider",
+    "slippage": 0.0,
+    "stamp_duty": 0.0,
+    "stock_tags": {
+      "000725.SZ": [],
+      "000831.SZ": [],
+      "002281.SZ": [],
+      "002384.SZ": [],
+      "300124.SZ": [],
+      "300750.SZ": [],
+      "600150.SH": [],
+      "600309.SH": [],
+      "601857.SH": [],
+      "601872.SH": [],
+      "603259.SH": [],
+      "603799.SH": [],
+      "605111.SH": [],
+      "世运电路": [],
+      "东方财富": [],
+      "中信证券": [],
+      "中信银行": [],
+      "中国人寿": [],
+      "中国化学": [],
+      "中国铝业": [],
+      "中国银河": [],
+      "中国银行": [],
+      "中海油服": [],
+      "中金黄金": [],
+      "中际旭创": [],
+      "交通银行": [],
+      "兆易创新": [],
+      "华工科技": [],
+      "厦门钨业": [],
+      "双环传动": [],
+      "国信证券": [],
+      "国泰海通": [],
+      "大族数控": [],
+      "工业富联": [],
+      "工商银行": [],
+      "巨化股份": [],
+      "建设银行": [],
+      "思特威-W": [],
+      "招商证券": [],
+      "招商银行": [],
+      "捷佳伟创": [],
+      "江西铜业": [],
+      "沪电股份": [],
+      "移远通信": [],
+      "立讯精密": [],
+      "紫金矿业": []
+    }
+  },
+  "strategy_specs": [
+    {
+      "class_path": "quant_trading.strategies.MACDStrategy",
+      "execution_semantics": "existing_strategy_same_session",
+      "functionparameter": {
+        "macd": 0.1,
+        "macdbefore": 0.7
+      },
+      "scope": null,
+      "sizerparameter": {
+        "buy_parameter": 0.22279110185200535,
+        "sell_parameter": 1
+      },
+      "source_fingerprint": "f2e207434764f25fae2cd9f8d2461dd6e91a06bdd6d3aa0946f2d57e8c3e395a",
+      "strategy_id": "MACDStrategy",
+      "strategy_name": "MACD Golden Cross",
+      "strategy_version": "1"
+    },
+    {
+      "class_path": "quant_trading.strategies.OutsideBarReversalStrategy",
+      "execution_semantics": "existing_strategy_same_session",
+      "functionparameter": {
+        "body_length": 0.06516023702792122
+      },
+      "scope": null,
+      "sizerparameter": {
+        "buy_parameter": 0.20535626643512453,
+        "sell_parameter": 1
+      },
+      "source_fingerprint": "ab6e6ead906f0eec8e9b9476722f05b16189b0801dcc3ef282f204e61d7ded58",
+      "strategy_id": "OutsideBarReversalStrategy",
+      "strategy_name": "Outside Bar Reversal",
+      "strategy_version": "1"
+    },
+    {
+      "class_path": "quant_trading.strategies.VolumeSurgeMomentumStrategy",
+      "execution_semantics": "existing_strategy_same_session",
+      "functionparameter": {
+        "pct_change": 0.07564073523898668,
+        "volume_proportion": 2.3988079832878104
+      },
+      "scope": null,
+      "sizerparameter": {
+        "buy_parameter": 0.2766773253886095
+      },
+      "source_fingerprint": "bcd2b25431e0ac480267095e5e2cd0de7f72571e386a411144331025f401a9f5",
+      "strategy_id": "VolumeSurgeMomentumStrategy",
+      "strategy_name": "Volume Surge Momentum",
+      "strategy_version": "1"
+    },
+    {
+      "class_path": "quant_trading.strategies.LoserToWinnerRebalanceStrategy",
+      "execution_semantics": "existing_strategy_same_session",
+      "functionparameter": {
+        "loss_limit": 0.9463417145606843,
+        "run_profit": 1.481489131017831
+      },
+      "scope": null,
+      "sizerparameter": {
+        "adjust_lossing": 0.8861774158729313
+      },
+      "source_fingerprint": "f1a22023840946e86a5cc797ba2d6c5709a336c725e10c8e0b293e05f2343f66",
+      "strategy_id": "LoserToWinnerRebalanceStrategy",
+      "strategy_name": "Loser-to-Winner Rebalance",
+      "strategy_version": "1"
+    },
+    {
+      "class_path": "quant_trading.strategies.MonthlyDipBuyStrategy",
+      "execution_semantics": "existing_strategy_same_session",
+      "functionparameter": {
+        "buy_low": -0.32701240712554697
+      },
+      "scope": null,
+      "sizerparameter": {
+        "buy": 0.11986390392153187
+      },
+      "source_fingerprint": "2b40ca6f328e29dabc46aea56f4c83bc99d294c8fe86edd682b6c7af313be239",
+      "strategy_id": "MonthlyDipBuyStrategy",
+      "strategy_name": "Monthly Dip Buy",
+      "strategy_version": "1"
+    },
+    {
+      "class_path": "quant_trading.strategies.SwingLevelBreakoutStrategy",
+      "execution_semantics": "existing_strategy_same_session",
+      "functionparameter": {
+        "breakout_gauge": 0.0664024245965631,
+        "effective_span": 100,
+        "pivot_width": 15
+      },
+      "scope": null,
+      "sizerparameter": {
+        "buy": 0.16335800492802752,
+        "sell": 0.7022842374717797
+      },
+      "source_fingerprint": "ca66967cea6fe0044eed0dc55eeee7ae0073c44cf49ba8319ccc944b03496c02",
+      "strategy_id": "SwingLevelBreakoutStrategy",
+      "strategy_name": "Swing Level Breakout",
+      "strategy_version": "1"
+    },
+    {
+      "class_path": "quant_trading.strategies.DownGapBreakoutStrategy",
+      "execution_semantics": "existing_strategy_same_session",
+      "functionparameter": {
+        "effective_span": 88,
+        "gauge": 0.025441696931804186
+      },
+      "scope": null,
+      "sizerparameter": {
+        "buy": 0.22615233503937035,
+        "sell": 1
+      },
+      "source_fingerprint": "5fe1a226bac3b2dec26ef298b3528e232af2e0b5cc73aa47bbaebb63e988797d",
+      "strategy_id": "DownGapBreakoutStrategy",
+      "strategy_name": "Down-Gap Breakout",
+      "strategy_version": "1"
+    },
+    {
+      "class_path": "quant_trading.strategies.OpeningGapStrategy",
+      "execution_semantics": "existing_strategy_same_session",
+      "functionparameter": {
+        "gauge": 0.06321118060939988
+      },
+      "scope": null,
+      "sizerparameter": {
+        "buy": 0.12842464627693734,
+        "sell": 0.7653113212321424
+      },
+      "source_fingerprint": "e75fc4bb15df8e7e030c46228f5fd9c17eaf8ab62ba1cdba918baba37afe5de5",
+      "strategy_id": "OpeningGapStrategy",
+      "strategy_name": "Opening Gap",
+      "strategy_version": "1"
+    },
+    {
+      "class_path": "quant_trading.strategies.BullishSellingStrategy",
+      "execution_semantics": "existing_strategy_same_session",
+      "functionparameter": {
+        "pct_change": 0.059835416620198846
+      },
+      "scope": null,
+      "sizerparameter": {
+        "sell": 0.9096181921474532
+      },
+      "source_fingerprint": "432f39ae030ddca4d986e10d22bccbb880aadafbd61062968c9608fecb5344ea",
+      "strategy_id": "BullishSellingStrategy",
+      "strategy_name": "Bullish Selling",
+      "strategy_version": "1"
+    },
+    {
+      "class_path": "quant_trading.strategies.StopLossStrategy",
+      "execution_semantics": "existing_strategy_same_session",
+      "functionparameter": {
+        "selllimit": 0.8600081333676635,
+        "stop_price": 0.0
+      },
+      "scope": null,
+      "sizerparameter": {
+        "selllimit": 1
+      },
+      "source_fingerprint": "d635ff6348cf7b9a6af0d576128be0062add2aae730607c28ebefd82f6ad2d72",
+      "strategy_id": "StopLossStrategy",
+      "strategy_name": "Stop Loss",
+      "strategy_version": "1"
+    },
+    {
+      "class_path": "quant_trading.strategies.TakeProfitStrategy",
+      "execution_semantics": "existing_strategy_same_session",
+      "functionparameter": {
+        "run_profit": 1.4148630621069493
+      },
+      "scope": null,
+      "sizerparameter": {
+        "selllimit": 0.5102422113266786
+      },
+      "source_fingerprint": "c19b7a3c7e3adb8caa91c04fda052554b023a0305ef49395b482000b240306e7",
+      "strategy_id": "TakeProfitStrategy",
+      "strategy_name": "Take Profit",
+      "strategy_version": "1"
+    }
+  ],
+  "symbols": [
+    "工业富联",
+    "中国铝业",
+    "立讯精密",
+    "华工科技",
+    "世运电路",
+    "捷佳伟创",
+    "紫金矿业",
+    "工商银行",
+    "巨化股份",
+    "大族数控",
+    "中国人寿",
+    "中国化学",
+    "中际旭创",
+    "沪电股份",
+    "兆易创新",
+    "招商银行",
+    "双环传动",
+    "中海油服",
+    "江西铜业",
+    "中金黄金",
+    "厦门钨业",
+    "思特威-W",
+    "移远通信",
+    "中信银行",
+    "建设银行",
+    "中国银行",
+    "交通银行",
+    "中国银河",
+    "中信证券",
+    "招商证券",
+    "国信证券",
+    "东方财富",
+    "国泰海通",
+    "300124.SZ",
+    "601857.SH",
+    "600309.SH",
+    "000725.SZ",
+    "002281.SZ",
+    "605111.SH",
+    "603799.SH",
+    "600150.SH",
+    "300750.SZ",
+    "000831.SZ",
+    "002384.SZ",
+    "603259.SH",
+    "601872.SH"
+  ],
+  "benchmark": {
+    "product_key": "szzs",
+    "symbol": "000001.SS"
+  },
+  "positions": [],
+  "strategy_state": {}
+}

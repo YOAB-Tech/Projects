@@ -1,14 +1,14 @@
 {
-  "name": "Quant Terminal Research Workspace",
-  "short_name": "Quant Terminal",
-  "description": "Local quantitative research and backtest workspace.",
+  "name": "Quant Studio — Research Terminal",
+  "short_name": "Quant Studio",
+  "description": "A local research terminal for A-share backtesting, forward testing and evidence review.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#080605",
-  "theme_color": "#0d0a09",
+  "background_color": "#101114",
+  "theme_color": "#101114",
   "icons": [
     {
-      "src": "/static/icon.svg",
+      "src": "/static/icon.svg?v=blue-bars",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

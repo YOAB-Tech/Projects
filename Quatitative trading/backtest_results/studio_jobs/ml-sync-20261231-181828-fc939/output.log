@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\ml\worker.py", line 121, in run
+    summary = self.ensure_aux(force=True)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\ml\worker.py", line 98, in ensure_aux
+    summary = aux.sync_symbols(codes, start=start, end=end, progress=progress, cancel=self.cancelled, datasets=needed)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\ml\aux.py", line 1066, in sync_symbols
+    written_dates = {record["date"] for record in valuation} | {record["date"] for record in klines}
+                     ~~~~~~^^^^^^^^
+TypeError: string indices must be integers, not 'str'

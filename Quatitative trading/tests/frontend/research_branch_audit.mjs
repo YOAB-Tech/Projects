@@ -199,6 +199,39 @@ await check("Keyboard Ctrl+3 and global search open Research content", async () 
   await page.waitForSelector("#researchPage:not([hidden])");
 });
 
+await check("Late research response cannot overwrite the requested run", async () => {
+  const select=page.locator("#researchRunSelect");
+  const current=await select.inputValue();
+  const options=await select.locator("option").evaluateAll(nodes=>nodes.map(node=>node.value).filter(Boolean));
+  const first=options.find(key=>key!==current), second=current||options.find(key=>key!==first);
+  assert(first&&second,"Fixture needs two completed runs");
+  await page.evaluate(first=>{
+    const [source,...parts]=first.split(":"), id=parts.join(":");
+    const prefix="/api/runs/"+encodeURIComponent(source)+"/"+encodeURIComponent(id)+"/research";
+    const original=window.fetch;
+    window.researchDelayDone=false;
+    window.fetch=async (input,init)=>{
+      const path=typeof input==="string"?input:input.url;
+      if(!path.startsWith(prefix))return original(input,init);
+      const {signal,...options}=init||{};
+      const response=await original(input,options);
+      await new Promise(resolve=>setTimeout(resolve,550));
+      window.researchDelayDone=true;
+      return response;
+    };
+    window.restoreResearchFetch=()=>{window.fetch=original};
+  },first);
+  try {
+    await select.selectOption(first);
+    await select.selectOption(second);
+    const expected=second.slice(second.indexOf(":")+1);
+    await page.waitForFunction(id=>document.querySelector("#researchContext")?.textContent.includes(id)&&window.researchDelayDone,expected);
+    await page.waitForTimeout(75);
+    assert((await select.inputValue())===second,"Selection was overwritten");
+    assert((await page.locator("#researchContext").innerText()).includes(expected),"Late result overwrote context");
+  }finally{await page.evaluate(()=>window.restoreResearchFetch());}
+});
+
 console.log(
   JSON.stringify(
     {

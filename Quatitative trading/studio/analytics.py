@@ -7,6 +7,8 @@ original engine outputs.
 
 from __future__ import annotations
 
+import json
+
 from collections import defaultdict
 from datetime import datetime
 import math
@@ -17,7 +19,7 @@ import numpy as np
 import pandas as pd
 
 from fool.core.Stock import cache_path
-from quant_trading import config
+from quant_trading import analyze as gauges, config, snapshots
 from quant_trading.analyze import TRADING_DAYS, YEAR_DAYS
 from studio import catalog
 
@@ -43,7 +45,7 @@ def _engine_settings(detail):
     )
 
 
-def derive_trades(operations, settings):
+def derive_trades(operations, settings, *, actions=()):
     """Reconstruct closed trades with the engine's average-cost convention.
 
     The portfolio records execution prices and volumes, while commission and
@@ -59,7 +61,51 @@ def derive_trades(operations, settings):
     total_costs = 0.0
     sequence = 0
 
+    pending = {}
+    if actions:
+        timeline = [(str(op.get("date",""))[:10], 2, i, op) for i,op in enumerate(operations)]
+        timeline += [(str(event["date"])[:10], 0 if event["kind"]=="bonus_entitlement" else 1, i,
+                      {"action":event}) for i,event in enumerate(actions)
+                     if event["kind"] in {"bonus_entitlement","bonus_listing"}]
+        operations = [row[-1] for row in sorted(timeline,key=lambda row: row[:3])]
+
+    def position_for(name):
+        return positions.setdefault(name, {"volume":0,"average_price":0.0,"entry_date":None,
+            "entry_sequence":None,"entry_contributions":[],"entries":[],"buy_fees":0.0})
+
     for operation in operations:
+        action = operation.get("action")
+        if action:
+            name = action["stock"]
+            key=(name,action["event_id"])
+            shares=int(action["quantity"])
+            pos=position_for(name)
+            if action["kind"]=="bonus_entitlement":
+                held=pos["volume"]
+                if held!=int(action["record_quantity"]) or held<=0:
+                    raise ValueError("Trade ledger does not reconcile with bonus entitlement")
+                unit=pos["average_price"]*held/(held+shares)
+                allocated_fee=pos["buy_fees"]*shares/(held+shares)
+                pos["average_price"]=unit
+                pos["buy_fees"]-=allocated_fee
+                pending[key]=(shares, shares*unit, allocated_fee)
+            else:
+                quantity,basis,fee=pending.pop(key)
+                if shares!=quantity:
+                    raise ValueError("Bonus listing quantity differs from entitlement")
+                if not quantity:
+                    continue
+                old=pos["volume"]
+                pos["average_price"]=(pos["average_price"]*old+basis)/(old+quantity)
+                pos["volume"]=old+quantity
+                pos["buy_fees"]+=fee
+                if old==0:
+                    pos["entry_date"]=action["date"]
+                    pos["entry_sequence"]=sequence
+                pos["entry_contributions"].append({"strategy_id":"corporate_action",
+                    "strategy_name":"Corporate action", "strategy_version":None,
+                    "quantity":quantity,"execution_ids":[]})
+            continue
         name = str(operation.get("name") or "")
         side = "BUY" if operation.get("buy") else "SELL"
         price = float(operation.get("price") or 0.0)
@@ -67,18 +113,7 @@ def derive_trades(operations, settings):
         if not name or price <= 0 or volume <= 0:
             continue
         day = str(operation.get("date") or "")
-        position = positions.setdefault(
-            name,
-            {
-                "volume": 0,
-                "average_price": 0.0,
-                "entry_date": None,
-                "entry_sequence": None,
-                "entry_contributions": [],
-                "entries": [],
-                "buy_fees": 0.0,
-            },
-        )
+        position = position_for(name)
         if side == "BUY":
             gross = price * volume
             fee = gross * commission_rate
@@ -254,7 +289,7 @@ def derive_trades(operations, settings):
     return trades, total_costs, positions
 
 
-def _rolling_stats(points, window=60):
+def _rolling_stats(points, window=60, initial=None):
     if len(points) < 2:
         return []
     values = pd.Series(
@@ -262,7 +297,7 @@ def _rolling_stats(points, window=60):
         index=pd.to_datetime([point["date"] for point in points]),
         dtype=float,
     )
-    returns = values.pct_change(fill_method=None)
+    returns = gauges.period_returns(values, initial)
     rolling_mean = returns.rolling(window).mean()
     rolling_std = returns.rolling(window).std(ddof=0)
     rolling_sharpe = (
@@ -295,6 +330,7 @@ def _period_returns(values, frequency, initial=None):
                 {
                     "year": int(year),
                     "month": int(month),
+                    "equity_pnl": _number(value - previous, 4),
                     "return": _number(value / previous - 1, 8)
                     if previous
                     else None,
@@ -348,17 +384,25 @@ def _histogram(values, edges, kind="percent"):
     return [{"label": label, "count": count} for label, count in zip(labels, counts)]
 
 
+def saved_prices(detail, group):
+    config_data = detail.get("run_config") or {}
+    payload = config_data.get("settings", config_data)
+    if not payload.get("input_snapshot"):
+        return None
+    run = detail["run"]
+    _, directory = catalog.resolve_run(run["source"], run["id"])
+    return snapshots.load(directory, payload, group=group)[group]
+
+
 def _benchmark_curve(points, detail):
     run_config = detail.get("run_config") or {}
-    weights = (
-        run_config.get("benchmark_index_weights")
-        or run_config.get("settings", {}).get("benchmark_index_weights")
-        or config.BENCHMARK_INDEX_WEIGHTS
-    )
+    saved = run_config.get("settings", run_config)
+    weights = saved.get("benchmark_index_weights", config.BENCHMARK_INDEX_WEIGHTS)
+    indexes = saved.get("indexes", config.INDEX_DICTIONARY)
     weights = {
         key: float(weight)
         for key, weight in dict(weights).items()
-        if key in config.INDEX_DICTIONARY and float(weight) > 0
+        if key in indexes and float(weight) > 0
     }
     if not weights or not points:
         return []
@@ -366,54 +410,70 @@ def _benchmark_curve(points, detail):
     weights = {key: weight / total_weight for key, weight in weights.items()}
     dates = pd.to_datetime([point["date"] for point in points])
     curves = {}
-    provider = run_config.get("settings", run_config).get("data_provider", "yfinance")
-    database = cache_path(config.DATABASE_PATH, provider)
-    if not database.is_file():
-        return []
-    connection = sqlite3.connect(str(database))
+    frozen = saved_prices(detail, 1)
+    if frozen is not None:
+        curves = {key: frame["Close"] for key, frame in frozen.items()}
+    else:
+        provider = run_config.get("settings", run_config).get("data_provider", "yfinance")
+        database = cache_path(config.DATABASE_PATH, provider)
+        if not database.is_file():
+            return []
+        connection = sqlite3.connect(str(database))
+        try:
+            for key in weights:
+                safe = key.replace('"', '""')
+                frame = pd.read_sql_query(
+                    f'SELECT Date, Close FROM "{safe}" ORDER BY Date',
+                    connection,
+                )
+                series = pd.Series(
+                    pd.to_numeric(frame["Close"], errors="coerce").to_numpy(),
+                    index=pd.to_datetime(frame["Date"], errors="coerce"),
+                ).dropna()
+                series = series.loc[dates[0]:dates[-1]]
+                if series.empty or (series <= 0).any():
+                    return []
+                curves[key] = series
+        except (pd.errors.DatabaseError, sqlite3.Error):
+            return []
+        finally:
+            connection.close()
     try:
-        for key in weights:
-            safe = key.replace('"', '""')
-            frame = pd.read_sql_query(
-                f'SELECT Date, Close FROM "{safe}" ORDER BY Date',
-                connection,
-            )
-            series = pd.Series(
-                pd.to_numeric(frame["Close"], errors="coerce").to_numpy(),
-                index=pd.to_datetime(frame["Date"], errors="coerce"),
-            ).dropna()
-            series = series.loc[dates[0]:dates[-1]]
-            if series.empty or (series <= 0).any():
-                return []
-            # Match the engine's calendar-year rebalance, using all index sessions.
-            aligned = series.reindex(series.index.union(dates)).ffill()
-            if aligned.empty:
-                return []
-            curves[key] = aligned
-    except (pd.errors.DatabaseError, sqlite3.Error):
+        weighted = gauges.benchmark_levels(dates, curves, weights) * 100
+    except ValueError:
         return []
-    finally:
-        connection.close()
-    combined = pd.DataFrame(curves).ffill()
-    relatives = combined.pct_change(fill_method=None).fillna(0).add(1)
-    cumulative = relatives.groupby(relatives.index.year).cumprod()
-    levels = cumulative.mul(pd.Series(weights)).sum(axis=1)
-    bases = levels.groupby(levels.index.year).last().cumprod().shift(1, fill_value=1)
-    weighted = (levels * levels.index.year.map(bases) * 100).reindex(dates)
     return [
-        {"date": date.strftime("%Y-%m-%d"), "value": _number(value, 6)}
+        {"date": date.strftime("%Y-%m-%d"), "value": float(value)}
         for date, value in weighted.items()
     ]
 
 
 def inspect_run(source, run_id, candidate=None):
-    detail = catalog.run_detail(source, run_id, candidate)
+    resolved = catalog.resolve_run(source, run_id)
+    detail = catalog.run_detail(source, run_id, candidate, resolved=resolved)
     selected = detail.get("candidate", candidate)
-    equity = catalog.run_equity(source, run_id, candidate_run=selected)
-    operations = catalog.run_operations(source, run_id, candidate_run=selected)
-    analysis = analyze_records(detail, equity, operations, selected)
-    if source == "search" and selected is not None and selected != detail["run"].get("best_run"):
+    equity = catalog.run_equity(source, run_id, candidate_run=selected, resolved=resolved)
+    operations = catalog.run_operations(source, run_id, candidate_run=selected, resolved=resolved)
+    directory = resolved[1]
+    action_path = None
+    if source == "studio":
+        action_path = directory / "corporate_actions.json"
+    elif source == "search" and (selected is None or str(selected) == str(detail["run"].get("best_run"))):
+        action_path = directory / "best_corporate_actions.json"
+    elif source == "replay":
+        try:
+            action_path = catalog._replay_path(directory, "operations", selected).with_suffix(".corporate_actions.json")
+        except FileNotFoundError:
+            pass
+    actions = json.loads(action_path.read_text(encoding="utf8")) if action_path and action_path.is_file() else []
+    analysis = analyze_records(detail, equity, operations, selected, actions=actions)
+    analysis["corporate_actions"] = actions
+    if ((source == "search" and selected is not None and str(selected) != str(detail["run"].get("best_run")))
+            or (not operations and (detail.get("metrics") or {}).get("operations"))):
         analysis["fills_unavailable"] = True
+        analysis["symbol_pnl"] = []
+        for month in analysis["monthly_returns"]:
+            month.update(trade_count=None, win_rate=None, realized_pnl=None, stocks=[])
         analysis["derived_metrics"] = {k: v for k, v in analysis["derived_metrics"].items()
                                        if k in {"volatility", "annualized_return", "initial_cash"}}
     return {"detail": detail, "equity": equity, "operations": operations, "analytics": analysis}
@@ -423,16 +483,22 @@ def analyze_run(source, run_id, candidate=None):
     return inspect_run(source, run_id, candidate)["analytics"]
 
 
-def analyze_records(detail, equity, operations, candidate=None):
+def analyze_records(detail, equity, operations, candidate=None, *, actions=()):
     source, run_id = detail["run"]["source"], detail["run"]["id"]
     points = equity.get("points") or []
     settings = _engine_settings(detail)
-    trades, derived_costs, positions = derive_trades(operations, settings)
+    trades, derived_costs, positions = derive_trades(operations, settings, actions=actions)
+    names = _stock_names(detail)
+    for trade in trades:
+        key = trade["symbol"]
+        trade["stock_name"] = names.get(key) or (key if any("\u4e00" <= c <= "\u9fff" for c in key) else "名称未记录")
 
     if not points:
         return catalog._json_safe(
             {
                 "trades": trades,
+                "symbol_pnl": symbol_pnl(trades),
+                "monthly_returns": _monthly_trades([], trades),
                 "derived_metrics": {"derived": True, "transaction_costs": derived_costs},
                 "has_daily_snapshots": False,
             }
@@ -442,9 +508,9 @@ def analyze_records(detail, equity, operations, candidate=None):
         index=pd.to_datetime([point["date"] for point in points]),
         dtype=float,
     )
-    returns = values.pct_change(fill_method=None).dropna()
     initial = float(detail.get("metrics", {}).get("initial_cash")
                     or values.iloc[0] - (points[0].get("profit") or 0))
+    returns = gauges.period_returns(values, initial).dropna()
     final = float(values.iloc[-1])
     elapsed_days = (values.index[-1] - values.index[0]).days
     total_return = final / initial - 1 if initial else None
@@ -478,9 +544,9 @@ def analyze_records(detail, equity, operations, candidate=None):
         ),
     }
     daily_returns = [float(value) for value in returns.dropna()]
-    monthly = _period_returns(values, "M", initial)
+    monthly = _monthly_trades(_period_returns(values, "M", initial), trades)
     yearly = _period_returns(values, "Y", initial)
-    rolling = _rolling_stats(points)
+    rolling = _rolling_stats(points, initial=initial)
     exposure = [
         {
             "date": point["date"],
@@ -498,13 +564,17 @@ def analyze_records(detail, equity, operations, candidate=None):
         {
             "date": point["date"],
             "portfolio": _number(
-                float(point["portfolio_value"]) / float(points[0]["portfolio_value"]) * 100,
+                float(point["portfolio_value"]) / initial * 100,
                 6,
             ),
         }
         for point in points
         if points[0].get("portfolio_value")
     ]
+    by_date = defaultdict(list)
+    for operation in operations:
+        by_date[str(operation.get("date"))].append(operation)
+    drawdowns = values / values.cummax().clip(lower=initial) - 1
     benchmark = _benchmark_curve(points, detail)
     return catalog._json_safe(
         {
@@ -515,7 +585,7 @@ def analyze_records(detail, equity, operations, candidate=None):
             "derived_metrics": derived_metrics,
             "has_daily_snapshots": True,
             "rolling": rolling,
-            "drawdown_episodes": drawdown_episodes(values),
+            "drawdown_episodes": drawdown_episodes(values, initial),
             "symbol_pnl": symbol_pnl(trades),
             "monthly_returns": monthly,
             "yearly_returns": yearly,
@@ -545,22 +615,8 @@ def analyze_records(detail, equity, operations, candidate=None):
                         "portfolio_value": point.get("portfolio_value"),
                         "cash": point.get("cash"),
                         "position_value": point.get("position_value"),
-                        "drawdown": _number(
-                            float(point["portfolio_value"])
-                            / max(
-                                float(item["portfolio_value"])
-                                for item in points[: index + 1]
-                            )
-                            - 1,
-                            8,
-                        )
-                        if index >= 0 and point.get("portfolio_value")
-                        else None,
-                        "operations": [
-                            operation
-                            for operation in operations
-                            if str(operation.get("date") or "") == str(point.get("date"))
-                        ],
+                        "drawdown": _number(drawdowns.iloc[index]),
+                        "operations": by_date[str(point["date"])],
                     }
                     for index, point in enumerate(points)
                 ],
@@ -574,8 +630,8 @@ def analyze_records(detail, equity, operations, candidate=None):
     )
 
 
-def drawdown_episodes(values):
-    peak = values.iloc[0]
+def drawdown_episodes(values, initial=None):
+    peak = initial if initial is not None else values.iloc[0]
     peak_date = values.index[0]
     episodes = []
     current = None
@@ -596,9 +652,54 @@ def drawdown_episodes(values):
     return sorted(episodes, key=lambda row: row["depth"])
 
 
+def _stock_names(detail):
+    """Resolve display names without changing the keys used to fetch prices or fills."""
+    names = {}
+    for item in catalog.products_catalog(include_inactive=True):
+        for key in (item["key"], item["symbol"], item["canonical"]):
+            names[key] = item["name"]
+    saved = detail.get("run_config") or {}
+    saved = saved.get("settings") or saved
+    mapping = saved.get("stocks") or saved.get("products")
+    if isinstance(mapping, dict):
+        for key, ticker in mapping.items():
+            if isinstance(ticker, str) and ticker in names:
+                names.setdefault(key, names[ticker])
+    return names
+
+
+def _trade_stats(rows):
+    return {
+        "trade_count": len(rows),
+        "win_rate": _number(sum(t["net_pnl"] > 0 for t in rows) / len(rows)) if rows else None,
+        "net_pnl": _number(math.fsum(t["net_pnl"] for t in rows), 4),
+    }
+
+
 def symbol_pnl(trades):
-    totals = defaultdict(float)
+    grouped = defaultdict(list)
     for trade in trades:
-        totals[trade["symbol"]] += trade["net_pnl"]
-    return [{"symbol": key, "net_pnl": value}
-            for key, value in sorted(totals.items(), key=lambda item: -item[1])]
+        grouped[trade["symbol"]].append(trade)
+    rows = [{"symbol": key, "name": group[0].get("stock_name", key), **_trade_stats(group)}
+            for key, group in grouped.items()]
+    return sorted(rows, key=lambda item: -item["net_pnl"])
+
+
+def _monthly_trades(periods, trades):
+    """One trade per matched sell, attributed to exit month, including partial exits."""
+    months = {(row["year"], row["month"]): row for row in periods}
+    groups = defaultdict(list)
+    for trade in trades:
+        try:
+            date = datetime.fromisoformat(trade["exit_date"])
+        except (TypeError, ValueError):
+            continue
+        key = date.year, date.month
+        groups[key].append(trade)
+        months.setdefault(key, {"year": date.year, "month": date.month, "return": None, "equity_pnl": None})
+    for key, month in months.items():
+        rows = groups[key]
+        stats = _trade_stats(rows)
+        month.update(trade_count=stats["trade_count"], win_rate=stats["win_rate"],
+                     realized_pnl=stats["net_pnl"], stocks=symbol_pnl(rows))
+    return [months[key] for key in sorted(months)]

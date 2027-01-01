@@ -1,5 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="18" fill="#0c0908"/>
-  <path d="M20 94V70h10v24zm19 0V49h10v45zm19 0V60h10v34zm19 0V28h10v66zm19 0V43h10v51z" fill="#f47a3d"/>
-  <path d="M16 104h96" stroke="#653a25" stroke-width="3"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Black rounded-square icon with four light blue bars">
+  <rect width="512" height="512" rx="93" fill="#000000"/>
+  <g fill="#7FDBFF">
+    <rect x="80" y="288" width="64" height="127"/>
+    <rect x="176" y="176" width="64" height="239"/>
+    <rect x="272" y="240" width="64" height="175"/>
+    <rect x="368" y="80" width="64" height="335"/>
+  </g>
 </svg>

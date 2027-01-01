@@ -1,0 +1,17 @@
+{
+  "job_id": "20261229_233614_633095",
+  "kind": "refresh",
+  "options": {
+    "confirmed": true,
+    "products": [
+      "东方财富"
+    ],
+    "benchmarks": [
+      "szzs",
+      "szcz"
+    ],
+    "data_provider": "yfinance"
+  },
+  "project_root": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading",
+  "output_directory": null
+}

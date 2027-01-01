@@ -1,0 +1,23 @@
+{
+  "name": "quant-studio-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build && vite build --config vite.test.config.ts",
+    "test": "node ../../tests/frontend/react_migration_audit.mjs && node ../../tests/frontend/react_entry_audit.mjs",
+    "test:components": "node ../../tests/frontend/studio_react_components_audit.mjs"
+  },
+  "dependencies": {
+    "@tanstack/query-core": "5.109.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "playwright-core": "1.66.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}

@@ -276,6 +276,14 @@ def change(body):
             state.setdefault("universes", {}).pop(_text(body.get("name")), None)
             return {"ok": True}
         known = symbols(state, include_inactive=action in ("delete", "restore"))
+        original = None
+        if action == "edit_universe":
+            saved = state.get("universes", {})
+            original = _text(body.get("original"))
+            if original not in saved or saved[original] != body.get("original_keys"):
+                raise ValueError("This universe changed or was deleted. Reload Studio before editing it again.")
+            # A rename may retain inactive members. Never activate them or add new inactive stocks.
+            known = set(known).union(saved[original])
         keys = body.get("keys")
         if not isinstance(keys, list) or not keys or any(
             not isinstance(k, str) or k not in known or k in config.INDEX_DICTIONARY for k in keys
@@ -295,12 +303,18 @@ def change(body):
                     _delete_prices(keys, _provider(body), db)
                 inactive.update(keys)
             state["inactive"] = sorted(inactive)
-        elif action == "save":
+        elif action in ("save", "edit_universe"):
             name = _text(body.get("name"))
             saved = state.setdefault("universes", {})
-            if name in saved:
+            if name in saved and name != original:
                 raise ValueError("This universe already exists")
-            saved[name] = keys
+            if original is None or original == name:
+                saved[name] = keys
+            else:
+                state["universes"] = {
+                    (name if key == original else key): (keys if key == original else members)
+                    for key, members in saved.items()
+                }
         elif action == "assign":
             if "category" in body:
                 category = body["category"]

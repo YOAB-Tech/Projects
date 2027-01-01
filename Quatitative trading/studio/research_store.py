@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 
 from quant_trading import config
+from studio.persistence import serialized_update
 
 
 STORE_PATH = Path(config.RESULTS_ROOT) / "studio_research.json"
@@ -68,6 +69,7 @@ def _validate_run_keys(values):
     return list(dict.fromkeys(keys))
 
 
+@serialized_update
 def save_collection(values):
     if not isinstance(values, dict):
         raise ValueError("Collection must be an object")
@@ -102,6 +104,7 @@ def save_collection(values):
     return item
 
 
+@serialized_update
 def delete_item(store, item_id):
     if store not in {"collections", "notebook", "lineage"}:
         raise ValueError("Unknown research store")
@@ -116,6 +119,7 @@ def delete_item(store, item_id):
     return {"deleted": str(item_id), "store": store}
 
 
+@serialized_update
 def save_notebook(values):
     if not isinstance(values, dict):
         raise ValueError("Notebook entry must be an object")
@@ -153,6 +157,7 @@ def save_notebook(values):
     return entry
 
 
+@serialized_update
 def save_lineage(values):
     if not isinstance(values, dict):
         raise ValueError("Lineage must be an object")

@@ -1,0 +1,49 @@
+[STUDIO] QUICK job 20270101_010629_523140
+Traceback (most recent call last):
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 763, in run_request
+    run_id = runner(options, output_directory)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 421, in _run_quick
+    settings, _, score_function, score_description, score_name = _build_settings(options)
+                                                                 ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 282, in _build_settings
+    settings = replay.build_replay_settings(
+        custom_module=custom,
+        product_keys=product_keys,
+        engine_overrides=_clean_engine(options),
+    )
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\replay.py", line 287, in build_replay_settings
+    _validate_database_tables(products, indexes, database)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\replay.py", line 236, in _validate_database_tables
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Missing cached product or index tables in stocks.tushare.db: ['688012.SH']. Enable Refresh market data to download them.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 201, in _run_module_as_main
+  File "<frozen runpy>", line 87, in _run_code
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 812, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 808, in main
+    run_request(request)
+    ~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 763, in run_request
+    run_id = runner(options, output_directory)
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 421, in _run_quick
+    settings, _, score_function, score_description, score_name = _build_settings(options)
+                                                                 ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\studio\worker.py", line 282, in _build_settings
+    settings = replay.build_replay_settings(
+        custom_module=custom,
+        product_keys=product_keys,
+        engine_overrides=_clean_engine(options),
+    )
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\replay.py", line 287, in build_replay_settings
+    _validate_database_tables(products, indexes, database)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\quant_trading\replay.py", line 236, in _validate_database_tables
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Missing cached product or index tables in stocks.tushare.db: ['688012.SH']. Enable Refresh market data to download them.

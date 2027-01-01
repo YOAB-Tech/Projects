@@ -1,0 +1,70 @@
+[STUDIO] REPLAY job 20261226_130616_070640
+[REPLAY] Source 20261219_174104_848387 | 3 saved configurations
+==============================================================================
+[CUSTOM REPLAY] Preparing customized engine and products
+[SETUP] products=90 | indexes=2 | cash=100000.0 | timespan=2y | commission=0.0002 | stamp=0.0 | slippage=0.0 | mode=t+1
+==============================================================================
+[yfinance] 002475.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 000988.SZ cache: 4 rows with invalid price ranges or volume
+[yfinance] 603920.SS cache: 1 rows with invalid price ranges or volume
+[yfinance] 300724.SZ cache: 1 rows with invalid price ranges or volume
+[yfinance] 002130.SZ cache: 3 rows with invalid price ranges or volume
+[yfinance] 301200.SZ cache: 4 rows with invalid price ranges or volume
+[yfinance] 002028.SZ cache: 1 rows with invalid price ranges or volume
+[yfinance] 300001.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 002241.SZ cache: 1 rows with invalid price ranges or volume
+[yfinance] 002938.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 002273.SZ cache: 1 rows with invalid price ranges or volume
+[yfinance] 300308.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 300502.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 002463.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 002001.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 300373.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 002156.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 002185.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 002352.SZ cache: 1 rows with invalid price ranges or volume
+[yfinance] 000951.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 002920.SZ cache: 1 rows with invalid price ranges or volume
+[yfinance] 002472.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 000960.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 000795.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 300790.SZ cache: 1 rows with invalid price ranges or volume
+[yfinance] 000977.SZ cache: 2 rows with invalid price ranges or volume
+[yfinance] 002736.SZ cache: 1 rows with invalid price ranges or volume
+[yfinance] 300059.SZ cache: 1 rows with invalid price ranges or volume
+[yfinance] 000333.SZ cache: 1 rows with invalid price ranges or volume
+[yfinance] 000001.SS cache: 1 rows with missing or non-finite OHLCV
+[yfinance] 399001.SZ cache: 1 rows with missing or non-finite OHLCV
+[PREPARE] Customized templates ready in 11.12 s. They will be reused for all replayed configurations.
+
+[REPLAY 1/3] source rank 1 | saved run 1384 | source score=20.7969 | saved return=317.06% | saved max DD=-20.49%
+           strategies: MACDStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+StopLossStrategy+TakeProfitStrategy
+           LoserToWinnerRebalanceStrategy: {"functionparameter": {"loss_limit": 0.98, "run_profit": 1.5}, "sizerparameter": {"adjust_lossing": 0.7}}
+           MACDStrategy: {"functionparameter": {"macd": 0.1, "macdbefore": 0.7}, "sizerparameter": {"buy_parameter": 0.2, "sell_parameter": 1}}
+           MonthlyDipBuyStrategy: {"functionparameter": {"buy_low": -0.4}, "sizerparameter": {"buy": 0.4}}
+           StopLossStrategy: {"functionparameter": {"selllimit": 0.85, "stop_price": 0.0}, "sizerparameter": {"selllimit": 1}}
+           TakeProfitStrategy: {"functionparameter": {"run_profit": 1.6}, "sizerparameter": {"selllimit": 0.67}}
+           VolumeSurgeMomentumStrategy: {"functionparameter": {"pct_change": 0.07, "volume_proportion": 1.3}, "sizerparameter": {"buy_parameter": 0.5}}
+           -> done in 1.34 s | custom score=14.4802 | return=211.05% | max DD=-17.83% | profit=211,049.54
+
+[REPLAY 2/3] source rank 2 | saved run 1115 | source score=16.1832 | saved return=246.88% | saved max DD=-25.04%
+           strategies: MACDStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+StopLossStrategy+TakeProfitStrategy
+           LoserToWinnerRebalanceStrategy: {"functionparameter": {"loss_limit": 0.95, "run_profit": 1.3}, "sizerparameter": {"adjust_lossing": 0.7}}
+           MACDStrategy: {"functionparameter": {"macd": 0.1, "macdbefore": 0.7}, "sizerparameter": {"buy_parameter": 0.3, "sell_parameter": 1}}
+           MonthlyDipBuyStrategy: {"functionparameter": {"buy_low": -0.3}, "sizerparameter": {"buy": 0.2}}
+           StopLossStrategy: {"functionparameter": {"selllimit": 0.88, "stop_price": 0.0}, "sizerparameter": {"selllimit": 1}}
+           TakeProfitStrategy: {"functionparameter": {"run_profit": 1.5}, "sizerparameter": {"selllimit": 1}}
+           VolumeSurgeMomentumStrategy: {"functionparameter": {"pct_change": 0.07, "volume_proportion": 1.3}, "sizerparameter": {"buy_parameter": 0.5}}
+           -> done in 1.13 s | custom score=11.6304 | return=172.91% | max DD=-24.08% | profit=172,914.24
+
+[REPLAY 3/3] source rank 3 | saved run 1104 | source score=14.4824 | saved return=219.87% | saved max DD=-24.71%
+           strategies: MACDStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+StopLossStrategy+TakeProfitStrategy
+           LoserToWinnerRebalanceStrategy: {"functionparameter": {"loss_limit": 0.95, "run_profit": 1.3}, "sizerparameter": {"adjust_lossing": 0.7}}
+           MACDStrategy: {"functionparameter": {"macd": 0.1, "macdbefore": 0.7}, "sizerparameter": {"buy_parameter": 0.3, "sell_parameter": 1}}
+           MonthlyDipBuyStrategy: {"functionparameter": {"buy_low": -0.3}, "sizerparameter": {"buy": 0.2}}
+           StopLossStrategy: {"functionparameter": {"selllimit": 0.88, "stop_price": 0.0}, "sizerparameter": {"selllimit": 1}}
+           TakeProfitStrategy: {"functionparameter": {"run_profit": 1.5}, "sizerparameter": {"selllimit": 1}}
+           VolumeSurgeMomentumStrategy: {"functionparameter": {"pct_change": 0.05, "volume_proportion": 1.5}, "sizerparameter": {"buy_parameter": 0.5}}
+           -> done in 1.38 s | custom score=3.1949 | return=43.80% | max DD=-20.39% | profit=43,795.31
+[DONE] Replay 20261226_130633_084549: C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\backtest_results\studio-output\20261226_130616_070640\custom_replays\runs\20261226_130633_084549
+[STUDIO] Completed in 15.15 s: 20261226_130633_084549

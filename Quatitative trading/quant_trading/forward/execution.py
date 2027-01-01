@@ -14,7 +14,7 @@ from types import SimpleNamespace
 import pandas as pd
 
 from fool.analysis import Indicators
-from fool.core import Portfolio, Stock
+from fool.core import Portfolio, Stock, corporate_actions
 from fool.strategy import Sizer
 from fool.utils import Helper
 from quant_trading import config
@@ -29,6 +29,7 @@ FORWARD_ENGINE_VERSION = "1.0.0"
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ENGINE_COMPONENT_PATHS = (
     "fool/core/Portfolio.py",
+    "fool/core/corporate_actions.py",
     "fool/core/Stock.py",
     "fool/strategy/Strategy.py",
     "fool/strategy/Sizer.py",
@@ -328,6 +329,8 @@ def rebuild_account(
     bars_by_product: dict[str, list[dict]],
     executions: list[dict],
     session_date: str,
+    *,
+    checkpoint_only: bool = False,
 ) -> RebuiltAccount:
     """Restore cash, positions, lots, fees and strategy state from the ledger."""
     assumptions = instance["assumptions"]
@@ -348,6 +351,7 @@ def rebuild_account(
             name=product_key,
             data=frame,
             database_activation=False,
+            provider=assumptions.get("data_provider", "yfinance"),
         )
         stock.tags = frozenset(assumptions.get("stock_tags", {}).get(product_key, []))
         stock.table_name = product_key
@@ -370,13 +374,7 @@ def rebuild_account(
     for stock in stock_objects:
         stock.Engine = engine_holder
 
-    for execution in sorted(
-        executions,
-        key=lambda item: (
-            str(item.get("trading_date") or ""),
-            int(str(item.get("execution_id") or "").rsplit(":", 1)[-1]),
-        ),
-    ):
+    def replay_execution(execution):
         product_key = execution["product_key"]
         stock = stocks.get(product_key)
         if stock is None:
@@ -408,6 +406,37 @@ def rebuild_account(
                 f"Could not replay execution {execution.get('execution_id')}"
             )
 
+    ordered = sorted(executions, key=lambda item: (
+        str(item.get("trading_date") or ""),
+        int(str(item.get("execution_id") or "").rsplit(":", 1)[-1]),
+    ))
+    if assumptions.get("data_provider") == "tushare":
+        pinned = assumptions.get("corporate_actions")
+        if not pinned or set(pinned) != set(stocks):
+            raise AccountStateError("Raw forward account lacks pinned corporate actions")
+        snapshots = {key: corporate_actions.ActionSnapshot.from_dict(item) for key, item in pinned.items()}
+        for key, snap in snapshots.items():
+            if snap.code != corporate_actions.canonical_symbol(stocks[key].symbol) or snap.through < session_date:
+                raise AccountStateError("Pinned corporate-action data does not cover this session")
+        portfolio.configure_dividends(snapshots, assumptions.get("dividend_tax", "gross"))
+        by_day = {}
+        for execution in ordered:
+            by_day.setdefault(execution["trading_date"], []).append(execution)
+        last = instance.get("last_processed_session")
+        for day in portfolio.all_dates:
+            key = corporate_actions.iso(day)
+            if not last or key > last:
+                break
+            portfolio.before_session(day)
+            for execution in by_day.pop(key, ()):
+                replay_execution(execution)
+            portfolio.after_session(day)
+        if by_day:
+            raise AccountStateError("Execution ledger references a missing processed session")
+    else:
+        for execution in ordered:
+            replay_execution(execution)
+
     restored_state = instance.get("strategy_state") or {}
     for product_key, stock in stocks.items():
         stock.attributes.clear()
@@ -415,6 +444,17 @@ def rebuild_account(
         if isinstance(saved, dict):
             stock.attributes.update(saved)
 
+    if checkpoint_only:
+        # End-of-day replay stops before initializing strategies or starting another session.
+        account = RebuiltAccount(portfolio, stocks, product_definitions, CaptureSizer(), [])
+        _validate_checkpoint(account, instance, executions)
+        return account
+
+    if assumptions.get("signal_basis") == "causal":
+        for key, stock in stocks.items():
+            factors = assumptions["signal_factors"][key]
+            stock.data["AdjFactor"] = [factors[corporate_actions.iso(day)] for day in stock.data.index]
+            stock.use_causal_signals()
     indicators = Indicators.Indicators(engine_holder)
     indicators.calculateallindex()
 
@@ -437,6 +477,7 @@ def rebuild_account(
         strategies=configured,
     )
     _validate_checkpoint(account, instance, executions)
+    portfolio.before_session(session_date)
     return account
 
 
@@ -542,8 +583,9 @@ def _position_mark(stock: Stock.Stock, date: pd.Timestamp, field="Open") -> floa
 
 def _equity_and_positions(account: RebuiltAccount, date: pd.Timestamp):
     portfolio = account.portfolio
-    equity = float(portfolio.cash)
-    gross = 0.0
+    pending_value, _ = portfolio.pending_bonus_value(date, "Open")
+    equity = float(portfolio.cash) + portfolio.dividend_receivable + pending_value
+    gross = pending_value
     open_count = 0
     for stock in account.stocks.values():
         held = int(stock.getheldvolume())
@@ -979,14 +1021,19 @@ def evaluate_and_execute(
     )
 
 
-def open_attribution(executions: list[dict]) -> dict[str, list[dict]]:
+def open_attribution(executions: list[dict], actions=()) -> dict[str, list[dict]]:
     """Allocate remaining open quantities to their entry strategy provenance."""
     state: dict[str, dict] = {}
+    additions = [{"trading_date":e["date"],"product_key":e["stock"],"quantity":e["quantity"],
+                  "side":"BUY","strategy_id":"corporate_action","strategy_name":"Corporate action",
+                  "_corporate":True}
+                 for e in actions if e["kind"]=="bonus_listing" and e["quantity"]>0]
     for execution in sorted(
-        executions,
+        [*executions,*additions],
         key=lambda item: (
             str(item.get("trading_date") or ""),
-            int(str(item.get("execution_id") or "").rsplit(":", 1)[-1]),
+            0 if item.get("_corporate") else 1,
+            0 if item.get("_corporate") else int(str(item.get("execution_id") or "").rsplit(":", 1)[-1]),
         ),
     ):
         product_key = execution["product_key"]
@@ -1046,7 +1093,7 @@ def snapshot_positions(
     date_text: str,
 ):
     date = pd.Timestamp(date_text)
-    attribution = open_attribution(executions)
+    attribution = open_attribution(executions, account.portfolio.dividend_ledger.records if account.portfolio.dividend_ledger else ())
     rows = []
     summary = []
     portfolio = account.portfolio

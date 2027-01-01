@@ -72,24 +72,33 @@ def _require_datetime_equity(equity_curve) -> pd.DataFrame:
     return equity.sort_index()
 
 
+def opening_cash(equity):
+    first = equity.iloc[0]
+    return float(first["portfolio_value"] - first["profit"]) if pd.notna(first.get("profit")) else None
+
+
+def period_returns(values, initial=None):
+    """Include the first close when the starting balance is known."""
+    returns = values.pct_change(fill_method=None)
+    if initial and not values.empty:
+        returns.iloc[0] = values.iloc[0] / initial - 1
+    return returns
+
+
 def daily_return_series(equity_curve) -> pd.Series:
-    """Simple daily returns of portfolio value; first observation is NaN."""
     equity = _require_datetime_equity(equity_curve)
-    return (
-        equity["portfolio_value"]
-        .astype(float)
-        .pct_change(fill_method=None)
-        .rename("daily_return")
-    )
+    return period_returns(equity["portfolio_value"].astype(float), opening_cash(equity)).rename("daily_return")
 
 
-def drawdown_series(equity_curve) -> pd.Series:
+def drawdown_series(equity_curve, initial=None) -> pd.Series:
     """Peak-to-current drawdown as a decimal (for example -0.12 = -12%)."""
     equity = _require_equity(equity_curve)
     values = equity["portfolio_value"].astype(float).dropna()
     if values.empty:
         raise ValueError("No valid portfolio values")
-    return (values / values.cummax() - 1.0).rename("drawdown")
+    if initial is None:
+        initial = opening_cash(equity)
+    return (values / values.cummax().clip(lower=initial) - 1.0).rename("drawdown")
 
 
 def cumulative_return_series(equity_curve, initial_cash=None) -> pd.Series:
@@ -134,12 +143,12 @@ def max_drawdown(equity_curve, show=False) -> dict:
     values = equity["portfolio_value"].astype(float).dropna().sort_index()
     if values.empty:
         raise ValueError("No valid portfolio values")
-    running_peak = values.cummax()
+    running_peak = values.cummax().clip(lower=opening_cash(equity))
     drawdown = values / running_peak - 1.0
     trough_date = drawdown.idxmin()
     peak_value = float(running_peak.loc[trough_date])
     trough_value = float(values.loc[trough_date])
-    peak_date = values.loc[:trough_date].idxmax()
+    peak_date = values.index[0] if peak_value > values.loc[:trough_date].max() else values.loc[:trough_date].idxmax()
     result = {
         "value": float(drawdown.min()),
         "amount": trough_value - peak_value,
@@ -196,34 +205,33 @@ def _benchmark_weights(index_stocks, parameter=None) -> dict[str, float]:
     return {name: value / total for name, value in raw.items()}
 
 
-def _weighted_index_daily_returns(
-    equity_curve,
-    index_stocks,
-    parameter,
-) -> pd.Series:
-    equity = _require_datetime_equity(equity_curve)
-    weights = _benchmark_weights(index_stocks, parameter)
-    target_index = equity.index
-    returns = {}
-    for stock in index_stocks:
-        if stock.name not in weights:
-            continue
-        data = stock.data.sort_index()
-        close = (
-            data["Close"]
-            .reindex(data.index.union(target_index))
-            .ffill()
-            .reindex(target_index)
-            .astype(float)
-        )
-        returns[stock.name] = close.pct_change(fill_method=None)
-    if not returns:
-        return pd.Series(dtype=float, name="benchmark_daily_return")
-    frame = pd.concat(returns, axis=1)
-    weights_series = pd.Series(weights, dtype=float).reindex(frame.columns)
-    return frame.mul(weights_series, axis=1).sum(
-        axis=1, min_count=len(weights_series)
-    ).rename("benchmark_daily_return")
+def benchmark_levels(dates, closes, weights):
+    """Base 1 at the first close, fixed weights reset each calendar year."""
+    dates = pd.DatetimeIndex(dates)
+    active = {k: float(w) for k, w in weights.items() if w}
+    if not active or any(w < 0 or not np.isfinite(w) for w in active.values()):
+        raise ValueError("Invalid benchmark weights")
+    series = {}
+    for name in active:
+        if name not in closes:
+            raise ValueError(f"Missing benchmark {name}")
+        close = closes[name].sort_index().loc[dates[0]:dates[-1]].astype(float)
+        if (close.empty or not close.index.is_unique or close.index[0] != dates[0]
+                or close.index[-1] != dates[-1] or not dates.isin(close.index).all()
+                or (close <= 0).any() or not np.isfinite(close).all()):
+            raise ValueError(f"Incomplete benchmark coverage for {name}")
+        series[name] = close
+    combined = pd.DataFrame(series).ffill()
+    relatives = combined.pct_change(fill_method=None).fillna(0).add(1)
+    cumulative = relatives.groupby(relatives.index.year).cumprod()
+    levels = cumulative.mul(pd.Series(active) / sum(active.values())).sum(axis=1)
+    bases = levels.groupby(levels.index.year).last().cumprod().shift(1, fill_value=1)
+    return (levels * levels.index.year.map(bases)).reindex(dates, method="ffill")
+
+
+def _index_levels(dates, index_stocks, parameter):
+    return benchmark_levels(dates, {s.name: s.data["Close"] for s in index_stocks},
+                            _benchmark_weights(index_stocks, parameter))
 
 
 def evaluate_engine(
@@ -255,7 +263,8 @@ def evaluate_engine(
     final_value = float(values.iloc[-1])
     final_profit = final_value - initial_cash
     total_return = final_profit / initial_cash if initial_cash else 0.0
-    drawdown = values / values.cummax() - 1.0
+    running_peak = values.cummax().clip(lower=initial_cash)
+    drawdown = values / running_peak - 1.0
     max_drawdown_value = float(drawdown.min())
     operations = portfolio.operations
     operation_counts = operations_gauge(operations)
@@ -282,14 +291,14 @@ def evaluate_engine(
 
     def daily_returns():
         if "daily_returns" not in cache:
-            cache["daily_returns"] = values.pct_change(fill_method=None).dropna()
+            cache["daily_returns"] = period_returns(values, initial_cash).dropna()
         return cache["daily_returns"]
 
     def drawdown_details():
         if "drawdown_details" not in cache:
-            running_peak = values.cummax()
             trough_date = drawdown.idxmin()
-            peak_date = values.loc[:trough_date].idxmax()
+            prior = values.loc[:trough_date]
+            peak_date = values.index[0] if initial_cash > prior.max() else prior.idxmax()
             cache["drawdown_details"] = {
                 "amount": float(
                     values.loc[trough_date] - running_peak.loc[trough_date]
@@ -321,9 +330,7 @@ def evaluate_engine(
         """Mean month-end-to-month-end portfolio return."""
         if "monthly_return" not in cache:
             monthly_values = values.resample("ME").last().dropna()
-            monthly_returns = monthly_values.pct_change(
-                fill_method=None
-            ).dropna()
+            monthly_returns = period_returns(monthly_values, initial_cash).dropna()
             cache["monthly_return"] = (
                 float(monthly_returns.mean())
                 if len(monthly_returns)
@@ -346,47 +353,24 @@ def evaluate_engine(
     def benchmark_stats():
         if "benchmark_stats" in cache:
             return cache["benchmark_stats"]
-        result = {
-            "benchmark_return": 0.0,
-            "excess_return": 0.0,
-            "information_ratio": 0.0,
-            "tracking_error": 0.0,
-        }
-        index_stocks = list(getattr(portfolio, "indexstock", None) or [])
-        if index_stocks:
+        stocks = list(getattr(portfolio, "indexstock", None) or [])
+        result = dict(benchmark_return=None, excess_return=None, information_ratio=None, tracking_error=None)
+        if stocks:
             try:
-                comparison = monthly_performance_comparison_index_related(
-                    equity, index_stocks, benchmark_weights, frequency="YE"
-                )
-                if not comparison.empty:
-                    bench_period = comparison["index_return"].dropna()
-                    benchmark_return = float(
-                        (1.0 + bench_period).prod() - 1.0
-                    )
-                    result["benchmark_return"] = benchmark_return
-                    result["excess_return"] = float(
-                        total_return - benchmark_return
-                    )
-                    benchmark_daily = _weighted_index_daily_returns(
-                        equity, index_stocks, benchmark_weights
-                    )
-                    active = daily_returns().subtract(
-                        benchmark_daily, axis=0
-                    ).dropna()
-                    if len(active) > 1:
-                        active_std = float(active.std(ddof=0))
-                        result["tracking_error"] = active_std * np.sqrt(
-                            TRADING_DAYS
-                        )
-                        result["information_ratio"] = (
-                            float(active.mean())
-                            / active_std
-                            * np.sqrt(TRADING_DAYS)
-                            if active_std > 0
-                            else 0.0
-                        )
-            except ValueError:
-                pass
+                levels = _index_levels(values.index, stocks, benchmark_weights)
+            except ValueError as exc:
+                metrics["benchmark_warning"] = str(exc)
+            else:
+                benchmark_return = float(levels.iloc[-1] - 1)
+                result.update(benchmark_return=benchmark_return, excess_return=total_return - benchmark_return)
+                active = daily_returns().subtract(levels.pct_change(fill_method=None)).dropna()
+                if len(active) > 1:
+                    std = float(active.std(ddof=0))
+                    result["tracking_error"] = std * np.sqrt(TRADING_DAYS)
+                    if std:
+                        result["information_ratio"] = float(active.mean()) / std * np.sqrt(TRADING_DAYS)
+        else:
+            metrics["benchmark_warning"] = "No benchmark configured"
         cache["benchmark_stats"] = result
         return result
 
@@ -492,7 +476,12 @@ def evaluate_engine(
     if score_function is not None:
         if not callable(score_function):
             raise TypeError("score_function must be callable")
-        metrics["score"] = float(score_function(metrics))
+        try:
+            metrics["score"] = float(score_function(metrics))
+        except TypeError as exc:
+            if "benchmark_warning" in metrics:
+                raise ValueError("Score requires a valid benchmark. " + metrics["benchmark_warning"]) from exc
+            raise
     else:
         metrics["score"] = float(total_return) / max(
             abs(max_drawdown_value), float(fallback_min_drawdown)
@@ -603,9 +592,7 @@ def yearly_returnrate(equity_curve) -> pd.Series:
     equity = _require_datetime_equity(equity_curve)
     portfolio_value = equity["portfolio_value"].astype(float).copy().sort_index()
     return (
-        portfolio_value.resample("YE")
-        .last()
-        .pct_change(fill_method=None)
+        period_returns(portfolio_value.resample("YE").last(), opening_cash(equity))
         .rename("yearly_return")
     )
 
@@ -615,9 +602,7 @@ def monthly_returnrate(equity_curve) -> pd.Series:
     equity = _require_datetime_equity(equity_curve)
     portfolio_value = equity["portfolio_value"].astype(float).copy().sort_index()
     return (
-        portfolio_value.resample("ME")
-        .last()
-        .pct_change(fill_method=None)
+        period_returns(portfolio_value.resample("ME").last(), opening_cash(equity))
         .rename("monthly_returnrate")
     )
 
@@ -637,34 +622,10 @@ def monthly_performance_comparison_index_related(
     equity = _require_datetime_equity(equity_curve)
     if not index_stocks:
         raise ValueError("No indexstock")
-    start_date = equity.index.min()
-    end_date = equity.index.max()
-    portfolio_value = equity["portfolio_value"].astype(float).copy().sort_index()
-    daily_return = portfolio_value.pct_change(fill_method=None)
-    portfolio_period_return = (
-        (1.0 + daily_return).resample(frequency).prod() - 1.0
-    ).rename("port_return")
-
-    weights = _benchmark_weights(index_stocks, parameter)
-    index_returns = {}
-    for index_stock in index_stocks:
-        if index_stock.name not in weights:
-            continue
-        data = index_stock.data.loc[start_date:end_date, "Close"].astype(float)
-        if data.empty:
-            continue
-        daily = data.pct_change(fill_method=None)
-        period = (1.0 + daily).resample(frequency).prod() - 1.0
-        index_returns[index_stock.name] = period
-    if not index_returns:
-        raise ValueError("No index return data")
-    index_frame = pd.concat(index_returns, axis=1)
-    if index_frame.empty:
-        raise ValueError("No index return data")
-    weight_series = pd.Series(weights, dtype="float64").reindex(index_frame.columns)
-    weighted_index_return = index_frame.mul(weight_series, axis=1).sum(
-        axis=1, min_count=len(weight_series)
-    ).rename("index_return")
+    daily_return = daily_return_series(equity)
+    portfolio_period_return = ((1.0 + daily_return).resample(frequency).prod() - 1).rename("port_return")
+    levels = _index_levels(equity.index, index_stocks, parameter)
+    weighted_index_return = period_returns(levels.resample(frequency).last().dropna(), 1).rename("index_return")
     comparison = pd.concat([weighted_index_return, portfolio_period_return], axis=1)
     comparison["excess_return"] = (
         comparison["port_return"] - comparison["index_return"]

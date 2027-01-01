@@ -1,0 +1,19 @@
+{
+  "job_id": "20261225_190327_765233",
+  "kind": "quick",
+  "label": "Quick backtest",
+  "status": "failed",
+  "created_at": "2026-12-25T19:03:27+08:00",
+  "started_at": "2026-12-25T19:03:28+08:00",
+  "completed_at": "2026-12-25T19:03:29+08:00",
+  "updated_at": "2026-12-25T19:03:29+08:00",
+  "pid": 13104,
+  "run_id": "20261225_190328_896870",
+  "error": "RuntimeError: Tushare daily failed for 601138.SH (code 40101). Check token, quota and permissions.",
+  "log_file": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading\\backtest_results\\studio_jobs\\20261225_190327_765233\\output.log",
+  "output_directory": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading\\backtest_results\\studio-output\\20261225_190327_765233",
+  "worker_protocol": 1,
+  "refresh": true,
+  "stage": "Loading market data",
+  "elapsed_seconds": 0.113
+}

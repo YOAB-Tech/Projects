@@ -46,18 +46,23 @@ class Sizer:
             if pd.isna(open_price):
                 continue
             position_value += volume * open_price
-        portfolio_value = self.portfolio.cash + position_value
+        pending_value, _ = self.portfolio.pending_bonus_value(date, "Open")
+        portfolio_value = self.portfolio.cash + position_value + pending_value + self.portfolio.dividend_receivable
         commission = max(float(self.portfolio.commission), 0.0)
-        cost_per_share = float(price) * (1 + commission)
+        cost_per_share = float(price) * (1 + self.portfolio.slippage) * (1 + commission)
+        if not 0 < cost_per_share < float("inf") or self.portfolio.cash <= 0:
+            return 0
         buying_volume = Helper.volumetransformation(
             portfolio_value // cost_per_share,
             ratio=weight,
         )
-        buying_cost = cost_per_share * buying_volume
-        while buying_cost > self.portfolio.cash:
-            buying_volume -= self.setbackvolume
-            buying_cost = cost_per_share * buying_volume
-        return buying_volume
+        # Equity includes receivables and shares not yet listed; neither is
+        # spendable. Compute the cash cap directly instead of iterating lots.
+        cash_lots = int(self.portfolio.cash / (cost_per_share * self.setbackvolume))
+        affordable = cash_lots * self.setbackvolume
+        if affordable * cost_per_share > self.portfolio.cash:
+            affordable = max(0, affordable - self.setbackvolume)
+        return min(buying_volume, affordable)
 
     def _queue(
         self,
@@ -72,6 +77,8 @@ class Sizer:
         on_fill=None,
         attribution=None,
     ):
+        if getattr(stock, "causal_signals", False):
+            price = stock.order_quote(price, date)
         if price <= 0:
             raise ValueError("Order price must be positive")
         if tag == "direct":
@@ -176,8 +183,8 @@ class Sizer:
                             on_fill()
             elif tag == "proportion_loss":
                 realindex = stock.getiindex(date)
-                openprice = stock.openprice(realindex)
-                lowprice = stock.lowprice(realindex)
+                openprice = stock.execution_price("Open", realindex)
+                lowprice = stock.execution_price("Low", realindex)
                 if lowprice <= price:
                     fill_price = min(price, openprice)
                     if size > 0:
@@ -204,8 +211,8 @@ class Sizer:
 
             elif tag == "proportion_profit":
                 realindex = stock.getiindex(date)
-                openprice = stock.openprice(realindex)
-                highprice = stock.highprice(realindex)
+                openprice = stock.execution_price("Open", realindex)
+                highprice = stock.execution_price("High", realindex)
                 if highprice >= price:
                     fill_price = max(price, openprice)
                     if size > 0:
@@ -248,7 +255,15 @@ class Sizer:
             else:
                 eligible = [s for s in stocks if strategy.accepts(s)] if limited else stocks
                 if eligible:
-                    strategy.applystrategy(strategy.functionparameter, eligible, date)
+                    # Portfolio-wide allocation compares actual proceeds across
+                    # symbols. Open quotes and orders must share currency units.
+                    for stock in eligible:
+                        stock.cash_quotes = True
+                    try:
+                        strategy.applystrategy(strategy.functionparameter, eligible, date)
+                    finally:
+                        for stock in eligible:
+                            stock.cash_quotes = False
         #now we have a bunch of messy orders
         #we need to sort it in the priority here: juncture: open> middle > close, phase: exit, managed, entry, rebalance, strategy priority
         #on the top of these, juncture > phase > strategy priority

@@ -1,0 +1,5 @@
+[ML] gru fold 1/1: train 673 / val 92 candidate sessions
+[ML] fold 1 epoch 12: early stop (no improvement for 8)
+[ML] fold 1: best epoch 4 / val loss 0.9779641149705726 / Rank IC 0.0363214498920633 / 15.67s
+[ML] test: MAE 0.03125776294219748 RMSE 0.044040160216951826 R2 -0.012447069120934406 dir 0.4867982568572161 IC -0.051156705720418374 RankIC -0.06313886229928317
+[ML] model published: m-20270101-091322-5ecf53 (GRU baseline)

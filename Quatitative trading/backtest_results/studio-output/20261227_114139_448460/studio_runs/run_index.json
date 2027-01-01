@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "latest_run_id": "20261227_114140_638403",
+  "runs": [
+    {
+      "run_id": "20261227_114140_638403",
+      "created_at": "2026-12-27T11:41:40+08:00",
+      "directory": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading\\backtest_results\\studio-output\\20261227_114139_448460\\studio_runs\\runs\\20261227_114140_638403",
+      "status": "completed",
+      "completed_at": "2026-12-27T11:41:52+08:00",
+      "strategy": "MACDStrategy+VolumeSurgeMomentumStrategy+SwingLevelBreakoutStrategy+OpeningGapStrategy+StopLossStrategy+TakeProfitStrategy",
+      "updated_at": "2026-12-27T11:41:52+08:00",
+      "score": 0.895602025030234,
+      "total_return": -0.0248215952270008,
+      "max_drawdown": -0.15303841916048366
+    }
+  ],
+  "updated_at": "2026-12-27T11:41:52+08:00"
+}

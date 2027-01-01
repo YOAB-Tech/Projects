@@ -1,0 +1,278 @@
+[
+  {
+    "correction_id": 890,
+    "instance_id": "377564",
+    "product_key": "沪电股份",
+    "date": "2026-12-30",
+    "detected_at": "2026-12-31T09:50:08.610068+00:00",
+    "policy": "preserve_original_processed_data",
+    "resolved": 0,
+    "old_values": {
+      "close": 67.66999816894531,
+      "high": 68.19999694824219,
+      "low": 65.80000305175781,
+      "open": 67.36000061035156,
+      "volume": 37626740.0
+    },
+    "new_values": {
+      "close": 67.66999816894531,
+      "high": 68.19999694824219,
+      "low": 65.80000305175781,
+      "open": 68.08000183105469,
+      "volume": 37626740.0
+    }
+  },
+  {
+    "correction_id": 889,
+    "instance_id": "377564",
+    "product_key": "大族数控",
+    "date": "2026-12-29",
+    "detected_at": "2026-12-31T09:50:08.537321+00:00",
+    "policy": "preserve_original_processed_data",
+    "resolved": 0,
+    "old_values": {
+      "close": 128.22999572753906,
+      "high": 135.8000030517578,
+      "low": 120.0,
+      "open": 120.16000366210938,
+      "volume": 5346146.0
+    },
+    "new_values": {
+      "close": 128.22999572753906,
+      "high": 135.8000030517578,
+      "low": 120.0,
+      "open": 120.9800033569336,
+      "volume": 5346146.0
+    }
+  },
+  {
+    "correction_id": 888,
+    "instance_id": "377564",
+    "product_key": "大族数控",
+    "date": "2026-12-30",
+    "detected_at": "2026-12-31T09:50:08.537276+00:00",
+    "policy": "preserve_original_processed_data",
+    "resolved": 0,
+    "old_values": {
+      "close": 122.5,
+      "high": 127.5,
+      "low": 116.0,
+      "open": 120.16000366210938,
+      "volume": 3622379.0
+    },
+    "new_values": {
+      "close": 122.5,
+      "high": 127.5,
+      "low": 116.0,
+      "open": 126.94999694824219,
+      "volume": 3622379.0
+    }
+  },
+  {
+    "correction_id": 887,
+    "instance_id": "377564",
+    "product_key": "华工科技",
+    "date": "2026-12-29",
+    "detected_at": "2026-12-31T09:50:08.504790+00:00",
+    "policy": "preserve_original_processed_data",
+    "resolved": 0,
+    "old_values": {
+      "close": 59.58000183105469,
+      "high": 60.599998474121094,
+      "low": 58.72999954223633,
+      "open": 60.560001373291016,
+      "volume": 22494882.0
+    },
+    "new_values": {
+      "close": 59.58000183105469,
+      "high": 60.599998474121094,
+      "low": 58.72999954223633,
+      "open": 59.150001525878906,
+      "volume": 22340213.0
+    }
+  },
+  {
+    "correction_id": 886,
+    "instance_id": "377564",
+    "product_key": "中际旭创",
+    "date": "2026-12-30",
+    "detected_at": "2026-12-31T09:50:08.478583+00:00",
+    "policy": "preserve_original_processed_data",
+    "resolved": 0,
+    "old_values": {
+      "close": 368.25,
+      "high": 378.79998779296875,
+      "low": 363.989990234375,
+      "open": 370.5,
+      "volume": 29236075.0
+    },
+    "new_values": {
+      "close": 368.25,
+      "high": 378.79998779296875,
+      "low": 363.989990234375,
+      "open": 376.0,
+      "volume": 29236075.0
+    }
+  },
+  {
+    "correction_id": 885,
+    "instance_id": "377564",
+    "product_key": "东方财富",
+    "date": "2026-12-30",
+    "detected_at": "2026-12-31T09:50:08.387819+00:00",
+    "policy": "preserve_original_processed_data",
+    "resolved": 0,
+    "old_values": {
+      "close": 17.790000915527344,
+      "high": 18.059999465942383,
+      "low": 17.709999084472656,
+      "open": 17.799999237060547,
+      "volume": 160756705.0
+    },
+    "new_values": {
+      "close": 17.790000915527344,
+      "high": 18.059999465942383,
+      "low": 17.709999084472656,
+      "open": 17.8799991607666,
+      "volume": 160756705.0
+    }
+  },
+  {
+    "correction_id": 884,
+    "instance_id": "377564",
+    "product_key": "300750.SZ",
+    "date": "2026-12-29",
+    "detected_at": "2026-12-31T09:50:08.318039+00:00",
+    "policy": "preserve_original_processed_data",
+    "resolved": 0,
+    "old_values": {
+      "close": 206.7100067138672,
+      "high": 210.5,
+      "low": 202.8000030517578,
+      "open": 206.1999969482422,
+      "volume": 29707574.0
+    },
+    "new_values": {
+      "close": 206.7100067138672,
+      "high": 210.5,
+      "low": 202.8000030517578,
+      "open": 208.8800048828125,
+      "volume": 29707574.0
+    }
+  },
+  {
+    "correction_id": 883,
+    "instance_id": "377564",
+    "product_key": "002384.SZ",
+    "date": "2026-12-29",
+    "detected_at": "2026-12-31T09:50:08.305968+00:00",
+    "policy": "preserve_original_processed_data",
+    "resolved": 0,
+    "old_values": {
+      "close": 67.08999633789062,
+      "high": 67.37000274658203,
+      "low": 64.30000305175781,
+      "open": 66.5,
+      "volume": 108252421.0
+    },
+    "new_values": {
+      "close": 67.08999633789062,
+      "high": 67.37000274658203,
+      "low": 64.30000305175781,
+      "open": 64.75,
+      "volume": 107094321.0
+    }
+  },
+  {
+    "correction_id": 882,
+    "instance_id": "377564",
+    "product_key": "002384.SZ",
+    "date": "2026-12-30",
+    "detected_at": "2026-12-31T09:50:08.305915+00:00",
+    "policy": "preserve_original_processed_data",
+    "resolved": 0,
+    "old_values": {
+      "close": 64.7699966430664,
+      "high": 66.66000366210938,
+      "low": 63.459999084472656,
+      "open": 66.5,
+      "volume": 83043590.0
+    },
+    "new_values": {
+      "close": 64.7699966430664,
+      "high": 66.66000366210938,
+      "low": 63.459999084472656,
+      "open": 66.16999816894531,
+      "volume": 83043590.0
+    }
+  },
+  {
+    "correction_id": 881,
+    "instance_id": "377564",
+    "product_key": "002281.SZ",
+    "date": "2026-12-29",
+    "detected_at": "2026-12-31T09:50:08.297392+00:00",
+    "policy": "preserve_original_processed_data",
+    "resolved": 0,
+    "old_values": {
+      "close": 89.94000244140625,
+      "high": 92.2300033569336,
+      "low": 88.33000183105469,
+      "open": 90.45999908447266,
+      "volume": 27742029.0
+    },
+    "new_values": {
+      "close": 89.94000244140625,
+      "high": 92.2300033569336,
+      "low": 88.33000183105469,
+      "open": 90.01000213623047,
+      "volume": 27524278.0
+    }
+  },
+  {
+    "correction_id": 880,
+    "instance_id": "377564",
+    "product_key": "000831.SZ",
+    "date": "2026-12-29",
+    "detected_at": "2026-12-31T09:50:08.288773+00:00",
+    "policy": "preserve_original_processed_data",
+    "resolved": 0,
+    "old_values": {
+      "close": 42.18000030517578,
+      "high": 43.150001525878906,
+      "low": 41.060001373291016,
+      "open": 42.4900016784668,
+      "volume": 28470214.0
+    },
+    "new_values": {
+      "close": 42.18000030517578,
+      "high": 43.150001525878906,
+      "low": 41.060001373291016,
+      "open": 42.380001068115234,
+      "volume": 28196373.0
+    }
+  },
+  {
+    "correction_id": 879,
+    "instance_id": "377564",
+    "product_key": "000831.SZ",
+    "date": "2026-12-30",
+    "detected_at": "2026-12-31T09:50:08.288041+00:00",
+    "policy": "preserve_original_processed_data",
+    "resolved": 0,
+    "old_values": {
+      "close": 42.599998474121094,
+      "high": 43.59000015258789,
+      "low": 41.619998931884766,
+      "open": 42.4900016784668,
+      "volume": 36218948.0
+    },
+    "new_values": {
+      "close": 42.599998474121094,
+      "high": 43.59000015258789,
+      "low": 41.619998931884766,
+      "open": 42.0,
+      "volume": 36218948.0
+    }
+  }
+]

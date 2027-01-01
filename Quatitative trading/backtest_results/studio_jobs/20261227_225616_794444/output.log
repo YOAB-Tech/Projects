@@ -1,0 +1,8 @@
+[STUDIO] QUICK job 20261227_225616_794444
+[Market data] Yahoo Finance · PyCharm
+[QUICK] Run 20261227_225620_409186 | MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+BullishSellingStrategy+StopLossStrategy+TakeProfitStrategy
+[QUICK] 46 products | score: final_profit/initial_cash - abs(max_drawdown)*3 + win_day_rate + sharpe + 5*excess_return
+[Market data] Saved 0 daily bar(s). Last simulation session: 2026-12-25.
+[QUICK] Price data and indicators ready; running one backtest.
+[DONE] score=-0.522 | return=-12.33% | max DD=-16.30%
+[STUDIO] Completed in 10.30 s: 20261227_225620_409186

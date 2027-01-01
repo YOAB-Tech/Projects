@@ -1,0 +1,23 @@
+[STUDIO] REPLAY job 20261227_230203_474334
+==============================================================================
+[CUSTOM REPLAY] Preparing customized engine and products
+[SETUP] products=46 | indexes=2 | cash=100000.0 | timespan=None | commission=0.0002 | stamp=0.0 | slippage=0.001 | mode=t+1
+==============================================================================
+[PREPARE] Customized templates ready in 0.00 s. They will be reused for all replayed configurations.
+
+[REPLAY 1/1] source rank 1 | saved run 949 | source score=16.4055 | saved return=217.50% | saved max DD=-12.71%
+           strategies: MACDStrategy+OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+SwingLevelBreakoutStrategy+DownGapBreakoutStrategy+OpeningGapStrategy+BullishSellingStrategy+StopLossStrategy+TakeProfitStrategy
+           BullishSellingStrategy: {"functionparameter": {"pct_change": 0.059835416620198846}, "sizerparameter": {"sell": 0.9096181921474532}}
+           DownGapBreakoutStrategy: {"functionparameter": {"effective_span": 88, "gauge": 0.025441696931804186}, "sizerparameter": {"buy": 0.22615233503937035, "sell": 1}}
+           LoserToWinnerRebalanceStrategy: {"functionparameter": {"loss_limit": 0.9463417145606843, "run_profit": 1.481489131017831}, "sizerparameter": {"adjust_lossing": 0.8861774158729313}}
+           MACDStrategy: {"functionparameter": {"macd": 0.1, "macdbefore": 0.7}, "sizerparameter": {"buy_parameter": 0.22279110185200535, "sell_parameter": 1}}
+           MonthlyDipBuyStrategy: {"functionparameter": {"buy_low": -0.32701240712554697}, "sizerparameter": {"buy": 0.11986390392153187}}
+           OpeningGapStrategy: {"functionparameter": {"gauge": 0.06321118060939988}, "sizerparameter": {"buy": 0.12842464627693734, "sell": 0.7653113212321424}}
+           OutsideBarReversalStrategy: {"functionparameter": {"body_length": 0.06516023702792122}, "sizerparameter": {"buy_parameter": 0.20535626643512453, "sell_parameter": 1}}
+           StopLossStrategy: {"functionparameter": {"selllimit": 0.8600081333676635, "stop_price": 0.0}, "sizerparameter": {"selllimit": 1}}
+           SwingLevelBreakoutStrategy: {"functionparameter": {"breakout_gauge": 0.0664024245965631, "effective_span": 100, "pivot_width": 15}, "sizerparameter": {"buy": 0.16335800492802752, "sell": 0.7022842374717797}}
+           TakeProfitStrategy: {"functionparameter": {"run_profit": 1.4148630621069493}, "sizerparameter": {"selllimit": 0.5102422113266786}}
+           VolumeSurgeMomentumStrategy: {"functionparameter": {"pct_change": 0.07564073523898668, "volume_proportion": 2.3988079832878104}, "sizerparameter": {"buy_parameter": 0.2766773253886095}}
+           -> done in 1.02 s | custom score=15.5459 | return=205.05% | max DD=-12.92% | profit=205,047.49
+[DONE] Replay 20261227_230214_319838: C:\Users\YOABC\Desktop\CS\Projects\Quatitative trading\backtest_results\studio-output\20261227_230203_474334\custom_replays\runs\20261227_230214_319838
+[STUDIO] Completed in 10.03 s: 20261227_230214_319838

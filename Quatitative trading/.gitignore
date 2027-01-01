@@ -6,3 +6,4 @@ __pycache__/
 .vscode/
 data/
 backups/
+studio/frontend/node_modules/

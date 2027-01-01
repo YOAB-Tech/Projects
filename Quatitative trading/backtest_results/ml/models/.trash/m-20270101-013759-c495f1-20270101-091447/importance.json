@@ -1,0 +1,60 @@
+{
+  "method": "permutation_validation_mse",
+  "features": [
+    {
+      "feature": "ohlcv_low",
+      "label": "Low",
+      "importance": 0.0021224139582744247
+    },
+    {
+      "feature": "ohlcv_high",
+      "label": "High",
+      "importance": 0.001490562143391922
+    }
+  ],
+  "detail": [
+    {
+      "name": "ohlcv_open",
+      "base": "ohlcv_open",
+      "label": "Open",
+      "stat": "",
+      "importance": -0.0003128488525406241
+    },
+    {
+      "name": "ohlcv_high",
+      "base": "ohlcv_high",
+      "label": "High",
+      "stat": "",
+      "importance": 0.001490562143391922
+    },
+    {
+      "name": "ohlcv_low",
+      "base": "ohlcv_low",
+      "label": "Low",
+      "stat": "",
+      "importance": 0.0021224139582744247
+    },
+    {
+      "name": "ohlcv_close",
+      "base": "ohlcv_close",
+      "label": "Close",
+      "stat": "",
+      "importance": -0.0007980078210109264
+    },
+    {
+      "name": "ohlcv_volume",
+      "base": "ohlcv_volume",
+      "label": "Volume",
+      "stat": "",
+      "importance": -0.000517714529033823
+    },
+    {
+      "name": "open_gap",
+      "base": "open_gap",
+      "label": "Opening gap",
+      "stat": "",
+      "importance": -0.00012283316152138173
+    }
+  ],
+  "n": 2400
+}

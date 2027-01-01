@@ -4,6 +4,9 @@ This document describes the persistent paper-trading subsystem added around the
 existing backtest engine. It is simulation only: there are no broker
 connections, real-money orders or exchange execution paths.
 
+For reviewed engine upgrades and preserving an existing account, see
+[Forward engine upgrades](FORWARD_ENGINE_UPGRADES.md).
+
 ## 1. Existing-system audit and reuse
 
 The implementation does not introduce a second strategy calculation engine.

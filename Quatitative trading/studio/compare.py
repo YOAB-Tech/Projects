@@ -33,7 +33,8 @@ def compare_runs(selections):
         points = equity.get("points") or []
         if not points:
             raise ValueError(f"No saved equity curve for {source}/{run_id}")
-        base = float(points[0].get("portfolio_value") or 0)
+        base = float((detail.get("metrics") or {}).get("initial_cash")
+                     or (points[0].get("portfolio_value") or 0) - (points[0].get("profit") or 0))
         if base == 0:
             raise ValueError(f"Equity curve starts at zero for {source}/{run_id}")
         normalized = [

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "latest_run_id": "20261225_192252_494510",
+  "runs": [
+    {
+      "run_id": "20261225_192252_494510",
+      "status": "completed",
+      "directory": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading\\backtest_results\\studio-output\\20261225_192240_538105\\custom_replays\\runs\\20261225_192252_494510",
+      "source_run_dir": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading\\backtest_results\\runs\\20261219_174104_848387",
+      "created_at": "2026-12-25T19:22:52+08:00",
+      "top_n_requested": 3,
+      "replayed_count": 3,
+      "best_source_run": 1384,
+      "best_custom_score": 17.398480029424412,
+      "engine_settings": {
+        "timespan": "2y",
+        "start_date": null,
+        "end_date": null,
+        "cash": 100000.0,
+        "commission": 0.0002,
+        "stamp": 0.0,
+        "slippage": 0.0,
+        "mode": "t+1",
+        "refresh": false
+      },
+      "product_count": 90
+    }
+  ],
+  "updated_at": "2026-12-25T19:22:52+08:00"
+}

@@ -1,0 +1,106 @@
+{
+  "run_id": "20261217_215359_989700",
+  "selection_metric": "final_profit/initial_cash - abs(max_drawdown)*2 + win_day_rate + sharpe + 5*excess_return",
+  "record": {
+    "run": 888,
+    "phase": "exhaustive_subset_2_VolumeSurgeMomentumStrategy",
+    "strategy": "OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+MonthlyDipBuyStrategy+StopLossStrategy+TakeProfitStrategy",
+    "configuration_json": "{\"MonthlyDipBuyStrategy\": {\"functionparameter\": {\"buy_low\": -0.3}, \"sizerparameter\": {\"buy\": 0.2}}, \"OutsideBarReversalStrategy\": {\"functionparameter\": {}, \"sizerparameter\": {\"buy_parameter\": 0.5, \"sell_parameter\": 1}}, \"StopLossStrategy\": {\"functionparameter\": {\"selllimit\": 0.88, \"stop_price\": 0.0}, \"sizerparameter\": {\"selllimit\": 1}}, \"TakeProfitStrategy\": {\"functionparameter\": {\"run_profit\": 1.5}, \"sizerparameter\": {\"selllimit\": 1}}, \"VolumeSurgeMomentumStrategy\": {\"functionparameter\": {\"pct_change\": 0.04, \"volume_proportion\": 2.0}, \"sizerparameter\": {\"buy_parameter\": 0.5}}}",
+    "initial_cash": 100000.0,
+    "final_value": 312086.38873141364,
+    "final_profit": 212086.38873141364,
+    "total_return": 2.1208638873141363,
+    "max_profit": 339392.45339129644,
+    "max_drawdown": -0.3083173934757214,
+    "operations": 166,
+    "buys": 98,
+    "sells": 68,
+    "excess_return": 2.0619627310245283,
+    "sharpe": 1.920781364996925,
+    "win_day_rate": 0.525987525987526,
+    "score": 14.260811646469786,
+    "runtime_seconds": 2.94305300002452,
+    "error": "",
+    "subset": "OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+MonthlyDipBuyStrategy+StopLossStrategy+TakeProfitStrategy",
+    "trial": -1,
+    "parameter_variant": "VolumeSurgeMomentumStrategy[buy_parameter=0.5, pct_change=0.04, volume_proportion=2.0]",
+    "annualized_return": 0.7749475088694115,
+    "cagr": 0.7749475088694115,
+    "max_drawdown_amount": -135472.3359425069,
+    "max_drawdown_peak_date": "2026-07-02",
+    "max_drawdown_trough_date": "2026-11-20",
+    "max_drawdown_duration_days": 141,
+    "longest_underwater_bars": 110,
+    "average_daily_return": 0.0025501772795900064,
+    "daily_volatility": 0.021076219304948927,
+    "annualized_volatility": 0.33457460915012077,
+    "sortino": 3.403263707171673,
+    "calmar": 2.513473210620001,
+    "return_to_drawdown": 6.878833086272652,
+    "positive_days": 253,
+    "negative_days": 228,
+    "flat_days": 0,
+    "best_day_return": 0.07492946965949687,
+    "worst_day_return": -0.0622754667526918,
+    "profit_factor": 1.3689852840153873,
+    "average_exposure": 0.9688518552443126,
+    "turnover": 56.83231340059717,
+    "transaction_cost": 1136.6462680119434,
+    "trading_days": 482,
+    "elapsed_days": 724.0,
+    "benchmark_return": 0.058901156289608014,
+    "information_ratio": 2.2015563033981236,
+    "tracking_error": 0.269630003248023
+  },
+  "configuration": {
+    "MonthlyDipBuyStrategy": {
+      "functionparameter": {
+        "buy_low": -0.3
+      },
+      "sizerparameter": {
+        "buy": 0.2
+      }
+    },
+    "OutsideBarReversalStrategy": {
+      "functionparameter": {},
+      "sizerparameter": {
+        "buy_parameter": 0.5,
+        "sell_parameter": 1
+      }
+    },
+    "StopLossStrategy": {
+      "functionparameter": {
+        "selllimit": 0.88,
+        "stop_price": 0.0
+      },
+      "sizerparameter": {
+        "selllimit": 1
+      }
+    },
+    "TakeProfitStrategy": {
+      "functionparameter": {
+        "run_profit": 1.5
+      },
+      "sizerparameter": {
+        "selllimit": 1
+      }
+    },
+    "VolumeSurgeMomentumStrategy": {
+      "functionparameter": {
+        "pct_change": 0.04,
+        "volume_proportion": 2.0
+      },
+      "sizerparameter": {
+        "buy_parameter": 0.5
+      }
+    }
+  },
+  "search": {
+    "stage1_candidates": 192,
+    "stage2_candidates": 824,
+    "top_subsets": [
+      "MACDStrategy+LoserToWinnerRebalanceStrategy+MonthlyDipBuyStrategy+StopLossStrategy+TakeProfitStrategy",
+      "OutsideBarReversalStrategy+VolumeSurgeMomentumStrategy+MonthlyDipBuyStrategy+StopLossStrategy+TakeProfitStrategy"
+    ]
+  }
+}

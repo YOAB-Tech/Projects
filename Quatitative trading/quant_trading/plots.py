@@ -215,7 +215,7 @@ class SearchProgressPrinter:
         self._emit("")
         self._emit(
             f"[STAGE 1/2] Complete in {seconds:.1f} s. "
-            f"Top {len(top_subsets)} combinations selected for exhaustive tuning:"
+            f"Top {len(top_subsets)} combinations selected for Stage 2 tuning:"
         )
         for rank, (subset, row) in enumerate(
             zip(top_subsets, subset_summary.head(top_count).itertuples()),
@@ -233,8 +233,8 @@ class SearchProgressPrinter:
         self._emit("")
         self._emit("-" * 78)
         self._emit(
-            f"[STAGE 2/2] Exhaustive Cartesian parameter sweeps for the top "
-            f"{len(top_subsets)} combinations ({planned_candidates} backtests planned)."
+            f"[STAGE 2/2] Optimizing the top "
+            f"{len(top_subsets)} combinations (up to {planned_candidates} backtests)."
         )
         self._emit("-" * 78)
 
@@ -444,8 +444,7 @@ def plot_best_strategy(
         analyze.cumulative_return_series(curve, initial_cash=initial_cash)
         * 100.0
     )
-    values = curve["portfolio_value"].astype(float).dropna()
-    drawdown = (values / values.cummax() - 1.0).reindex(curve.index) * 100.0
+    drawdown = analyze.drawdown_series(curve, initial_cash).reindex(curve.index) * 100.0
 
     plt = _pyplot(show=show)
     figure, (return_axis, drawdown_axis) = plt.subplots(

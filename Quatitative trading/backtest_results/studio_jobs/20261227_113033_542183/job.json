@@ -1,0 +1,22 @@
+{
+  "job_id": "20261227_113033_542183",
+  "kind": "refresh",
+  "label": "Full history refresh",
+  "status": "completed",
+  "created_at": "2026-12-27T11:30:33+08:00",
+  "started_at": "2026-12-27T11:30:34+08:00",
+  "completed_at": "2026-12-27T11:30:36+08:00",
+  "updated_at": "2026-12-27T11:30:36+08:00",
+  "pid": 72508,
+  "run_id": null,
+  "error": null,
+  "log_file": "C:\\Users\\YOABC\\Desktop\\CS\\Projects\\Quatitative trading\\backtest_results\\studio_jobs\\20261227_113033_542183\\output.log",
+  "output_directory": null,
+  "worker_protocol": 1,
+  "refresh": true,
+  "data_provider": "yfinance",
+  "product_count": 1,
+  "benchmark_count": 0,
+  "stage": null,
+  "elapsed_seconds": 2.196
+}

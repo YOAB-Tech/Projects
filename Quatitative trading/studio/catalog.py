@@ -11,7 +11,7 @@ import threading
 import numpy as np
 import pandas as pd
 
-from quant_trading import config, universe
+from quant_trading import config, universe, optimizers
 from studio import instruments
 
 
@@ -155,6 +155,14 @@ def _index_runs(path, managed_jobs, registered_roots, kind, relative_path):
         if job.get("kind") != kind:
             continue
         root = Path(job["output_directory"])
+        if job.get("recovered_directory"):
+            run_id = job["run_id"]
+            if run_id not in seen:
+                seen.add(run_id)
+                yield {"run_id": run_id, "directory": job["recovered_directory"],
+                       "status": job["status"], "created_at": job.get("created_at"),
+                       "completed_at": job.get("completed_at")}
+            continue
         index = _read_json_cached(root / relative_path)
         if not isinstance(index, dict):
             continue
@@ -190,10 +198,17 @@ def list_runs(*, trashed=False):
     runs = []
     seen = set()
     registered_roots = storage.result_roots()
-    managed_jobs = [
-        job for job in jobs.job_records()
-        if job.get("status") == "completed" and job.get("output_directory")
-    ]
+    managed_jobs = []
+    for job in jobs.job_records():
+        if not job.get("output_directory"):
+            continue
+        if job.get("status") != "completed":
+            try:
+                job = jobs.get_job(job["job_id"])
+            except (KeyError, ValueError):
+                continue
+        if job.get("status") == "completed" or job.get("recovered_directory"):
+            managed_jobs.append(job)
 
     # Registered search runs.
     if search_items := list(_index_runs(
@@ -224,9 +239,10 @@ def list_runs(*, trashed=False):
                 "has_subset_ranking": (directory / "subset_ranking.csv").exists(),
                 "has_leaderboard": (directory / "leaderboard.csv").exists(),
                 "resumable": (
-                    status == "running"
-                    and (directory / "subset_ranking.csv").exists()
-                    and not (directory / "leaderboard.csv").exists()
+                    status in {"running","failed","cancelled","interrupted"}
+                    and (directory / "candidates.jsonl").exists()
+                    and (directory / "run_config.json").exists()
+                    and not (directory / "publication.json").exists()
                 ),
             }
             best_path = directory / "best_strategy.json"
@@ -288,6 +304,7 @@ def list_runs(*, trashed=False):
                     "id": run_id,
                     "source": "studio",
                     "kind": "quick",
+                    "configuration_origin": item.get("configuration_origin"),
                     "status": item.get("status", "completed"),
                     "directory": str(directory),
                     "created_at": _normalize_timestamp(item.get("created_at")),
@@ -354,6 +371,9 @@ def resolve_run(source: str, run_id: str):
             directory = Path(run["directory"]).resolve()
             if not directory.exists():
                 raise FileNotFoundError(f"Run directory missing: {directory}")
+            from quant_trading import publication
+            if (directory/publication.MARKER).exists():
+                publication.committed(directory)
             return run, directory
     raise KeyError(f"Run not found: {source}/{run_id}")
 
@@ -486,8 +506,8 @@ def _replay_path(directory, folder, candidate):
     return matches[0]
 
 
-def run_detail(source: str, run_id: str, candidate=None):
-    run, directory = resolve_run(source, run_id)
+def run_detail(source: str, run_id: str, candidate=None, *, resolved=None):
+    run, directory = resolved if resolved is not None else resolve_run(source, run_id)
     base = {
         "run": run,
         "directory": str(directory),
@@ -585,8 +605,8 @@ def run_detail(source: str, run_id: str, candidate=None):
     })
 
 
-def run_equity(source: str, run_id: str, candidate_run=None):
-    run, directory = resolve_run(source, run_id)
+def run_equity(source: str, run_id: str, candidate_run=None, *, resolved=None):
+    run, directory = resolved if resolved is not None else resolve_run(source, run_id)
     if source == "studio":
         path = directory / "equity_curve.csv"
     elif source == "replay":
@@ -605,8 +625,8 @@ def run_equity(source: str, run_id: str, candidate_run=None):
     return payload
 
 
-def run_operations(source: str, run_id: str, candidate_run=None):
-    run, directory = resolve_run(source, run_id)
+def run_operations(source: str, run_id: str, candidate_run=None, *, resolved=None):
+    run, directory = resolved if resolved is not None else resolve_run(source, run_id)
     if source == "studio":
         path = directory / "operations.csv"
     elif source == "replay":
@@ -740,6 +760,7 @@ def defaults_catalog():
         "strategy_scopes": scopes,
         "data_provider": config.DATA_PROVIDER,
         "history_benchmarks": config.INDEX_DICTIONARY,
+        **optimizers.options(config),
         "stage1_activated": config.STAGE1_ACTIVATED,
         "engine": config.ENGINE_SETTINGS,
         "timespan": config.BACKTEST_TIMESPAN,
